@@ -67,10 +67,6 @@
 стиля 4 (`hud.style4.sampleplayer`), встроенное второе имя клиента (`client.name.alternate` =
 «Strange»). Имена модулей в списке модов — «Strange Visuals GUI: Style 7» и т. п.
 
-> **Изменено [ADR-0481](0481-own-style-names-for-the-player.md) (2026-12-06):** названия эталонов убраны и из
-> строк lang. Стили в игре называются своими именами («Компакт», «Аметист», …), псевдоним друга — «Друг»,
-> имя-образец — «Игрок»; `verifyModNames` проверяет и значения lang.
-
 ### 4. Совместимость конфигов
 
 Схема конфига 10 (`ConfigService.SCHEMA_VERSION`). `ConfigMigration.upgrade` для версий ниже 10

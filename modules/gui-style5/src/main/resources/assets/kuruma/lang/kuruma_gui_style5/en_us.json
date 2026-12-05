@@ -1,7 +1,7 @@
 {
-  "style.gui.style5.name": "Malachite",
+  "style.gui.style5.name": "Linken",
   "style.gui.style5.desc": "Docked categories, a card grid and a settings inspector",
-  "style.gui.style5_panel.name": "Malachite Panel",
+  "style.gui.style5_panel.name": "Linken Panel",
   "style.gui.style5_panel.desc": "A panel per category with its settings inside",
   "gui.style5.bind": "Key",
   "gui.style5.choose": "Choose",

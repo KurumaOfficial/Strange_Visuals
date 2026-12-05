@@ -45,42 +45,11 @@ class ModNamesTest {
     }
 
     @Test
-    fun `lang keys are checked like identifiers, values only for shown names`() {
+    fun `lang files are checked by their keys, not by what the player reads`() {
         val lang = "{\n  \"style.gui.style1.name\": \"Acme\",\n  \"setting.x.acmemode.name\": \"Mode\"\n}\n"
         val findings = ModNames.check(rules, "modules/gui-style1/src/main/resources/assets/kuruma/lang/kuruma_gui_style1/en_us.json", lang)
         assertEquals(listOf("acmemode"), findings.map { it.identifier })
         assertEquals(listOf(3), findings.map { it.line })
-    }
-
-    private val shownRules = ModNames.parse(
-        """
-        forbid acme
-        word zorkbow an ordinary word
-        shown Acme
-        shown Zork
-        keep setting.weather.* Zork the ordinary word here
-        """.trimIndent()
-    )
-    private val langPath = "modules/x/src/main/resources/assets/kuruma/lang/kuruma_x/en_us.json"
-
-    @Test
-    fun `a shown name in a lang value is found, letter case exact and at the start of a word`() {
-        val lang = "{\n  \"a.one\": \"From Acme\",\n  \"a.two\": \"AcmeFriend\",\n  \"a.three\": \"acme, Acmes, MyAcme, a Zorkbow\"\n}\n"
-        val findings = ModNames.check(shownRules, langPath, lang)
-        assertEquals(listOf("a.one: Acme", "a.two: Acme"), findings.map { it.identifier })
-        assertEquals(listOf(2, 3), findings.map { it.line })
-    }
-
-    @Test
-    fun `a kept value passes and a keep that matches nothing is stale`() {
-        val lang = "{\n  \"setting.weather.name\": \"Zork\",\n  \"setting.other.name\": \"Zork\"\n}\n"
-        assertEquals(listOf("setting.other.name: Zork"), ModNames.check(shownRules, langPath, lang).map { it.identifier })
-        assertTrue(ModNames.unusedKeeps(shownRules, mapOf(langPath to lang)).isEmpty())
-        assertEquals(
-            listOf("setting.weather.*"),
-            ModNames.unusedKeeps(shownRules, mapOf(langPath to "{\"setting.weather.name\": \"Rain\"}")).map { it.key }
-        )
-        assertThrows<IllegalArgumentException> { ModNames.parse("forbid acme\nkeep a.b Acme not shown") }
     }
 
     @Test

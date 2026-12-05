@@ -1,6 +1,6 @@
 {
-  "style.gui.style2.name": "Amethyst",
-  "style.gui.style2.desc": "The compact menu of the Amethyst style",
+  "style.gui.style2.name": "Strange Legacy",
+  "style.gui.style2.desc": "The compact menu of Strange Visuals",
   "gui.style2.edition": "LEGACY",
   "gui.style2.themes": "Themes",
   "gui.style2.enabled": "ENABLED",
@@ -27,7 +27,7 @@
   "gui.style2.items.global": "Global",
   "gui.style2.items.own": "Own theme",
   "gui.style2.items.open": "Open",
-  "style.gui.style2_new.name": "Amethyst New",
+  "style.gui.style2_new.name": "Strange Legacy New",
   "style.gui.style2_new.desc": "A panel per category, the settings open inside the panel",
   "gui.style2.hud": "HUD",
   "gui.style2.hint_search": "TAB or Ctrl+F - search",
