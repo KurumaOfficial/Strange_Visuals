@@ -126,3 +126,49 @@ hud-style1:style9 NotificationsView.icons the reference's notifications are bare
 hud-style1:style9 PotionsView.darkenHeader the reference's effects list has no header band to darken; the header is a line of bare text
 hud-style1:style9 GraphView.label the reference's graph is the bare line alone: it has no name to draw
 hud-style1:style9 GraphView.value the reference's graph is the bare line alone: it has no reading to draw
+
+# Music players (ADR-0466): what each layout's reference player does not show.
+hud-style1:style1 MusicView.artist no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style1:style1 MusicView.elapsed no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style1:style1 MusicView.expanded no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style1:style1 MusicView.length no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style1:style1 MusicView.line no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style1:style1 MusicView.notePrefix no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style1:style1 MusicView.playing no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style1:style1 MusicView.progress no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style1:style1 MusicView.remaining no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style1:style1 MusicView.title no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style1:style5 MusicView.line the one-line text and its note sign are style 9's bare-text form; this layout's player draws the title and the artist apart, ADR-0466
+hud-style1:style5 MusicView.notePrefix the one-line text and its note sign are style 9's bare-text form; this layout's player draws the title and the artist apart, ADR-0466
+hud-style1:style5 MusicView.remaining this layout's reference player shows the track's length, not the time left, ADR-0466
+hud-style1:style6 MusicView.line the one-line text and its note sign are style 9's bare-text form; this layout's player draws the title and the artist apart, ADR-0466
+hud-style1:style6 MusicView.notePrefix the one-line text and its note sign are style 9's bare-text form; this layout's player draws the title and the artist apart, ADR-0466
+hud-style1:style7 MusicView.line the one-line text and its note sign are style 9's bare-text form; this layout's player draws the title and the artist apart, ADR-0466
+hud-style1:style7 MusicView.notePrefix the one-line text and its note sign are style 9's bare-text form; this layout's player draws the title and the artist apart, ADR-0466
+hud-style1:style9 MusicView.artist the reference's Music is one line of bare text (line, note sign); it has no cover, time, controls or opened form, ADR-0466
+hud-style1:style9 MusicView.elapsed the reference's Music is one line of bare text (line, note sign); it has no cover, time, controls or opened form, ADR-0466
+hud-style1:style9 MusicView.expanded the reference's Music is one line of bare text (line, note sign); it has no cover, time, controls or opened form, ADR-0466
+hud-style1:style9 MusicView.length the reference's Music is one line of bare text (line, note sign); it has no cover, time, controls or opened form, ADR-0466
+hud-style1:style9 MusicView.playing the reference's Music is one line of bare text (line, note sign); it has no cover, time, controls or opened form, ADR-0466
+hud-style1:style9 MusicView.progress the reference's Music is one line of bare text (line, note sign); it has no cover, time, controls or opened form, ADR-0466
+hud-style1:style9 MusicView.remaining the reference's Music is one line of bare text (line, note sign); it has no cover, time, controls or opened form, ADR-0466
+hud-style1:style9 MusicView.title the reference's Music is one line of bare text (line, note sign); it has no cover, time, controls or opened form, ADR-0466
+hud-style2:style2 MusicView.line the one-line text and its note sign are style 9's bare-text form; this layout's player draws the title and the artist apart, ADR-0466
+hud-style2:style2 MusicView.notePrefix the one-line text and its note sign are style 9's bare-text form; this layout's player draws the title and the artist apart, ADR-0466
+hud-style2:style2 MusicView.remaining this layout's reference player shows the track's length, not the time left, ADR-0466
+hud-style2:style8 MusicView.line the one-line text and its note sign are style 9's bare-text form; this layout's player draws the title and the artist apart, ADR-0466
+hud-style2:style8 MusicView.notePrefix the one-line text and its note sign are style 9's bare-text form; this layout's player draws the title and the artist apart, ADR-0466
+hud-style2:style8 MusicView.remaining this layout's reference player shows the track's length, not the time left, ADR-0466
+hud-style2:style8_classic MusicView.line the one-line text and its note sign are style 9's bare-text form; this layout's player draws the title and the artist apart, ADR-0466
+hud-style2:style8_classic MusicView.notePrefix the one-line text and its note sign are style 9's bare-text form; this layout's player draws the title and the artist apart, ADR-0466
+hud-style2:style8_classic MusicView.remaining this layout's reference player shows the track's length, not the time left, ADR-0466
+hud-style4:style4 MusicView.artist no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style4:style4 MusicView.elapsed no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style4:style4 MusicView.expanded no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style4:style4 MusicView.length no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style4:style4 MusicView.line no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style4:style4 MusicView.notePrefix no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style4:style4 MusicView.playing no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style4:style4 MusicView.progress no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style4:style4 MusicView.remaining no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466
+hud-style4:style4 MusicView.title no music player in this layout's reference: it keeps its info card (value, detail, picture), ADR-0466

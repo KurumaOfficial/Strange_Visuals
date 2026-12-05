@@ -593,6 +593,9 @@ public final class RuntimeBridge {
         }
     }
 
+    /** The swayed view, reused every frame (P-15): the world pass reads it only within its frame. */
+    private static final Matrix4f SWAYED_VIEW = new Matrix4f();
+
     /**
      * The world's view matrix with the view sway applied, or {@code view} itself when there is none.
      * Feeds the sway this frame's camera direction.
@@ -605,7 +608,7 @@ public final class RuntimeBridge {
         net.minecraft.client.CameraType type = net.minecraft.client.Minecraft.getInstance().options.getCameraType();
         sway.update(camera.yRot(), camera.xRot(), delta.getGameTimeDeltaPartialTick(true), !type.isFirstPerson(),
             type.isMirrored(), override(dev.kuruma.api.client.OverrideSlots.FREE_LOOK) != null);
-        Matrix4f swayed = new Matrix4f(view);
+        Matrix4f swayed = SWAYED_VIEW.set(view);
         sway.applyToWorld(swayed);
         return swayed;
     }

@@ -74,12 +74,13 @@ public final class ArrowNametagFeature extends Feature implements WorldRender.Li
             if (!(entity instanceof AbstractArrow arrow) || arrow.getDeltaMovement().lengthSqr() > 1.0E-6) {
                 continue;
             }
-            Component name = name(arrow.getCustomName(), arrow.getPickupItemStackOrigin());
-            if (name == null) {
-                continue;
-            }
+            // Range first (P-13): the name is read only for arrows close enough to show.
             Vec3 at = arrow.getPosition(context.partialTick()).add(0, arrow.getBbHeight(), 0);
             if (at.distanceToSqr(eye) > limit * limit) {
+                continue;
+            }
+            Component name = name(arrow.getCustomName(), arrow.getPickupItemStackOrigin());
+            if (name == null) {
                 continue;
             }
             draw(context, mc, at, name);

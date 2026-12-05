@@ -248,9 +248,16 @@ public final class TrailsFeature extends Feature implements WorldRender.Listener
         style9Trail.clear();
     }
 
-    /** The players with trails now: the local player and, if wanted, friends in the world. */
+    /** Refilled by {@link #trailed} on every call; tick and render both run on the render thread. */
+    private final java.util.List<net.minecraft.world.entity.player.Player> trailedNow = new java.util.ArrayList<>();
+
+    /**
+     * The players with trails now: the local player and, if wanted, friends in the world. The list is reused
+     * (P-12): it holds until the next call.
+     */
     private java.util.List<net.minecraft.world.entity.player.Player> trailed(Minecraft minecraft) {
-        java.util.List<net.minecraft.world.entity.player.Player> result = new java.util.ArrayList<>();
+        java.util.List<net.minecraft.world.entity.player.Player> result = trailedNow;
+        result.clear();
         result.add(minecraft.player);
         if (friendTrails.get() && friends != null) {
             for (net.minecraft.world.entity.player.Player other : minecraft.level.players()) {

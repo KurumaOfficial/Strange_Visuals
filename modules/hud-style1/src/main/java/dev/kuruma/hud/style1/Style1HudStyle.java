@@ -111,7 +111,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(theme));
                 put(map, HudElements.TNT_TIMER, new InfoCardRenderer(theme));
                 put(map, HudElements.FALL_DAMAGE, new InfoCardRenderer(theme));
-                put(map, HudElements.MUSIC, new InfoCardRenderer(theme));
+                put(map, HudElements.MUSIC, new dev.kuruma.render.hud.MusicIsland(theme, dev.kuruma.render.SurfaceLook.STYLE5, new InfoCardRenderer(theme)));
             }
             case STYLE6 -> {
                 put(map, HudElements.GRAPH, new dev.kuruma.render.hud.GraphCard(theme, layout.look));
@@ -138,7 +138,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.KEYSTROKES, new Style6KeystrokesRenderer(theme));
                 put(map, HudElements.TNT_TIMER, new Style6InfoCardRenderer(theme));
                 put(map, HudElements.FALL_DAMAGE, new Style6InfoCardRenderer(theme));
-                put(map, HudElements.MUSIC, new Style6InfoCardRenderer(theme));
+                put(map, HudElements.MUSIC, new Style6MusicRenderer(theme));
             }
             case STYLE7 -> {
                 put(map, HudElements.GRAPH, new dev.kuruma.render.hud.GraphCard(theme, layout.look));
@@ -165,7 +165,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(theme));
                 put(map, HudElements.TNT_TIMER, new InfoCardRenderer(theme));
                 put(map, HudElements.FALL_DAMAGE, new InfoCardRenderer(theme));
-                put(map, HudElements.MUSIC, new InfoCardRenderer(theme));
+                put(map, HudElements.MUSIC, new Style7MusicRenderer(theme));
             }
             case STYLE9 -> {
                 put(map, HudElements.GRAPH, new Style9GraphRenderer(theme));
@@ -193,7 +193,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(theme));
                 put(map, HudElements.TNT_TIMER, new InfoCardRenderer(theme));
                 put(map, HudElements.FALL_DAMAGE, new InfoCardRenderer(theme));
-                put(map, HudElements.MUSIC, new InfoCardRenderer(theme));
+                put(map, HudElements.MUSIC, new Style9MusicRenderer(theme));
             }
         }
         this.renderers = Map.copyOf(map);

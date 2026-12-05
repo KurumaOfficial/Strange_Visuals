@@ -7,7 +7,7 @@ import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
-import dev.kuruma.api.hud.InfoCardView;
+import dev.kuruma.api.hud.MusicView;
 import dev.kuruma.api.hud.Style6BlurSetting;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.service.ServiceRegistry;
@@ -22,21 +22,24 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * The music card (ADR-0461): what the computer plays - title, artist, the time and the cover art - from the computer's
- * media controls, in every HUD layout's own info card. The music players of the references (the music island, the
- * players of the menus) share this one source; their own looks are listed as residuals in the ADR.
+ * media controls. Layouts whose reference has its own player draw it from {@link MusicView} (ADR-0466); the rest keep
+ * their info card.
  *
  * <p>Keys toggle playback and skip tracks. The service reads the media controls only while this feature is on; the frame
  * reads one volatile record and rebuilds its two strings only when the track or the shown second changes.
  */
-public final class MusicFeature extends Feature implements InfoCardView {
+public final class MusicFeature extends Feature implements MusicView {
 
     static final int TITLE_LIMIT = 32;
     static final int ARTIST_LIMIT = 24;
+    static final int PLAYER_TITLE_LIMIT = 48;
 
     private final Style6BlurSetting style6Blur = new Style6BlurSetting(settings());
     private final BooleanSetting whilePaused = settings().bool("whilepaused", true);
     private final BooleanSetting showCover = settings().bool("cover", true);
     private final BooleanSetting showTime = settings().bool("time", true);
+    private final BooleanSetting expanded = settings().bool("expanded", true);
+    private final BooleanSetting notePrefix = settings().bool("noteprefix", false);
     private final FloatSetting cardScale = settings().steppedFloat("cardscale", 1.0f, 0.8f, 2.0f, 0.1f);
     private final KeyBindSetting toggleKey = settings().keyBind("togglekey", KeyBindSetting.UNBOUND);
     private final KeyBindSetting nextKey = settings().keyBind("nextkey", KeyBindSetting.UNBOUND);
@@ -52,6 +55,14 @@ public final class MusicFeature extends Feature implements InfoCardView {
     private boolean builtTime;
     private String value = "";
     private String detail = "";
+    private String title = "";
+    private String artist = "";
+    private String line = "";
+    private String elapsed = "0:00";
+    private String length = "";
+    private String remaining = "";
+    private float progress;
+    private boolean playing;
     private float appear;
     /** Made on first draw, not when the class loads, so tests need no game bootstrap. */
     private ItemStack disc;
@@ -133,13 +144,18 @@ public final class MusicFeature extends Feature implements InfoCardView {
             shown.to(target, target > 0 ? 0.2 : 0.35, Tween.OUT_QUART, nowMillis);
         }
         appear = shown.value(nowMillis);
-        rebuild(track, System.nanoTime());
+        long now = System.nanoTime();
+        rebuild(track, now);
+        if (track.present()) {
+            playing = track.playing();
+            progress = track.duration() > 0 ? Math.min(1, track.positionAt(now) / (float) track.duration()) : 0;
+        }
     }
 
     /** Rebuilds the two lines when the track, or the second shown, changed; otherwise keeps the old strings. */
     private void rebuild(MediaPlayback.Track track, long nowNanos) {
         boolean time = showTime.get();
-        long second = time && track.present() ? track.positionAt(nowNanos) / 1000 : -1;
+        long second = track.present() ? track.positionAt(nowNanos) / 1000 : -1;
         if (track == builtFor && second == builtSecond && time == builtTime) {
             return;
         }
@@ -152,15 +168,23 @@ public final class MusicFeature extends Feature implements InfoCardView {
             // Keep the last lines while the card fades out; the editor shows a placeholder.
             if (value.isEmpty()) {
                 value = media != null && !media.supported() ? unsupported : nothing;
+                title = value;
+                line = value;
             }
             return;
         }
         if (!sameTrack || value.isEmpty()) {
             value = clip(track.title().isEmpty() ? nothing : track.title(), TITLE_LIMIT);
+            title = clip(track.title().isEmpty() ? nothing : track.title(), PLAYER_TITLE_LIMIT);
+            artist = clip(track.artist(), PLAYER_TITLE_LIMIT);
+            line = artist.isEmpty() ? title : artist + " - " + title;
         }
-        String artist = clip(track.artist(), ARTIST_LIMIT);
-        detail = time ? join(artist, clock(second * 1000) + (track.duration() > 0 ? " / " + clock(track.duration()) : ""))
-            : artist;
+        length = track.duration() > 0 ? clock(track.duration()) : "";
+        long millis = second * 1000;
+        elapsed = clock(millis);
+        remaining = track.duration() > 0 ? "-" + clock(track.duration() - millis) : "";
+        String shortArtist = clip(track.artist(), ARTIST_LIMIT);
+        detail = time ? join(shortArtist, elapsed + (track.duration() > 0 ? " / " + length : "")) : shortArtist;
     }
 
     private static String join(String artist, String time) {
@@ -222,6 +246,56 @@ public final class MusicFeature extends Feature implements InfoCardView {
     @Override
     public float danger() {
         return 0;
+    }
+
+    @Override
+    public String title() {
+        return title;
+    }
+
+    @Override
+    public String artist() {
+        return artist;
+    }
+
+    @Override
+    public String line() {
+        return line;
+    }
+
+    @Override
+    public String elapsed() {
+        return elapsed;
+    }
+
+    @Override
+    public String length() {
+        return length;
+    }
+
+    @Override
+    public String remaining() {
+        return remaining;
+    }
+
+    @Override
+    public float progress() {
+        return progress;
+    }
+
+    @Override
+    public boolean playing() {
+        return playing;
+    }
+
+    @Override
+    public boolean expanded() {
+        return expanded.get();
+    }
+
+    @Override
+    public boolean notePrefix() {
+        return notePrefix.get();
     }
 
     @Override
