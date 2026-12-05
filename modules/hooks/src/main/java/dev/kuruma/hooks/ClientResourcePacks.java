@@ -56,11 +56,12 @@ public final class ClientResourcePacks implements RepositorySource {
             for (Path root : mod.getRootPaths()) {
                 boolean sounds = Files.isRegularFile(root.resolve(SOUNDS_JSON)) || Files.isDirectory(root.resolve(SOUNDS_DIR));
                 boolean fonts = Files.isDirectory(root.resolve(FONT_DIR));
+                String id = mod.getMetadata().getId();
                 if (sounds) {
-                    output.accept(pack(root, mod.getMetadata().getId(), "_sounds", PRODUCT + " client sounds", ClientResourcePacks::sound));
+                    output.accept(pack(root, id, "_sounds", description("client sounds", id), ClientResourcePacks::sound));
                 }
                 if (fonts) {
-                    output.accept(pack(root, mod.getMetadata().getId(), "_fonts", PRODUCT + " client fonts", ClientResourcePacks::font));
+                    output.accept(pack(root, id, "_fonts", description("client fonts", id), ClientResourcePacks::font));
                 }
                 if (sounds || fonts) {
                     break;
@@ -87,6 +88,20 @@ public final class ClientResourcePacks implements RepositorySource {
         Pack.Metadata metadata = new Pack.Metadata(Component.literal(description),
             PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), java.util.List.of());
         return new Pack(location, resources, metadata, new PackSelectionConfig(true, Pack.Position.TOP, true));
+    }
+
+    /**
+     * The pack's second line: what it holds and the module it comes from, so two modules' packs of
+     * one kind do not read the same in the list (ADR-0465), e.g. "Product client sounds · hooks".
+     */
+    static String description(String kind, String module) {
+        return PRODUCT + " " + kind + " · " + moduleLabel(module);
+    }
+
+    /** The module id without the namespace prefix, words split by spaces: {@code kuruma_features_visuals} - "features visuals". */
+    static String moduleLabel(String module) {
+        String bare = module.startsWith(NAMESPACE + "_") ? module.substring(NAMESPACE.length() + 1) : module;
+        return bare.replace('_', ' ');
     }
 
     static boolean sound(String path) {

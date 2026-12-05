@@ -684,6 +684,9 @@ final class Style2Screen extends BrandedMenuScreen implements MenuStateCarrier, 
             }
         }
         if (search.typing()) {
+            if (event.hasControlDown() && key == GLFW.GLFW_KEY_A && search.selectAll()) {
+                return true;
+            }
             boolean wasSearching = searching();
             if (search.key(key, null, null)) {
                 if (wasSearching != searching()) {

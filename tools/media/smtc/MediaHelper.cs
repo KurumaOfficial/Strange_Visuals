@@ -26,6 +26,10 @@ internal static class MediaHelper
     private const int PollMillis = 400;
     private const int ResyncMillis = 5000;
     private const int CoverSize = 128;
+    // Players often publish the title before the art (a browser tab fetches it afterwards): a track whose
+    // cover is missing is asked again a few times, about a second apart (ADR-0465).
+    private const int CoverRetries = 4;
+    private const int CoverRetryMillis = 1000;
 
     private static readonly object Gate = new object();
     private static GlobalSystemMediaTransportControlsSessionManager manager;
@@ -53,6 +57,8 @@ internal static class MediaHelper
         string lastState = null;
         string lastTrack = null;
         long lastSent = 0;
+        int coverRetriesLeft = 0;
+        long nextCoverTry = 0;
         while (running)
         {
             try
@@ -65,6 +71,7 @@ internal static class MediaHelper
                         Emit("{\"t\":\"none\"}");
                         lastState = "none";
                         lastTrack = null;
+                        coverRetriesLeft = 0;
                     }
                 }
                 else
@@ -101,7 +108,22 @@ internal static class MediaHelper
                     if (track != lastTrack)
                     {
                         lastTrack = track;
-                        SendCover(props.Thumbnail);
+                        if (SendCover(props.Thumbnail))
+                        {
+                            coverRetriesLeft = 0;
+                        }
+                        else
+                        {
+                            Emit("{\"t\":\"nocover\"}");
+                            coverRetriesLeft = CoverRetries;
+                            nextCoverTry = now + CoverRetryMillis;
+                        }
+                    }
+                    else if (coverRetriesLeft > 0 && now - nextCoverTry >= 0)
+                    {
+                        // Only a found cover is sent: the game already shows the placeholder.
+                        coverRetriesLeft = SendCover(props.Thumbnail) ? 0 : coverRetriesLeft - 1;
+                        nextCoverTry = now + CoverRetryMillis;
                     }
                 }
             }
@@ -114,12 +136,12 @@ internal static class MediaHelper
         return 0;
     }
 
-    private static void SendCover(Windows.Storage.Streams.IRandomAccessStreamReference thumbnail)
+    /** Emits the cover and returns true, or returns false when the player has none (yet). */
+    private static bool SendCover(Windows.Storage.Streams.IRandomAccessStreamReference thumbnail)
     {
         if (thumbnail == null)
         {
-            Emit("{\"t\":\"nocover\"}");
-            return;
+            return false;
         }
         try
         {
@@ -153,10 +175,11 @@ internal static class MediaHelper
                     }
                 }
             }
+            return true;
         }
         catch (Exception)
         {
-            Emit("{\"t\":\"nocover\"}");
+            return false;
         }
     }
 

@@ -699,6 +699,9 @@ final class Style9MenuScreen extends BrandedMenuScreen implements MenuStateCarri
             refresh();
             return true;
         }
+        if (event.hasControlDown() && key == GLFW.GLFW_KEY_A && search.selectAll()) {
+            return true;
+        }
         if (search.key(key, null, null)) {
             refresh();
             return true;

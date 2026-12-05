@@ -7,7 +7,8 @@ import org.lwjgl.glfw.GLFW;
  * A one-line text field in the style's language, for the search, a friend's name and a config's
  * name: a rounded control-coloured box, the text in the menu's font with the blinking underscore of
  * the reference's text rows, a faint placeholder while empty and the rest of a completion after the
- * text. Text is typed and erased at its end, as in the reference's text rows.
+ * text. Text is typed and erased at its end, as in the reference's text rows; Ctrl+A marks the whole
+ * text, which the next erase, typed character or paste then replaces (ADR-0465).
  */
 public final class Field {
 
@@ -15,6 +16,7 @@ public final class Field {
     private final int maxLength;
     String text = "";
     boolean typing;
+    boolean selected;
 
     public Field(IntPredicate allowed, int maxLength) {
         this.allowed = allowed;
@@ -34,6 +36,9 @@ public final class Field {
             float shift = Math.max(0, textWidth - room);
             paint.text(Row.TEXT, text, x + 4 - shift, baseline, paint.text());
             float end = x + 4 - shift + textWidth;
+            if (selected) {
+                paint.rect(x + 3 - shift, y + 2, textWidth + 2, height - 4, 1, MenuPaint.alpha(paint.accent(), 90));
+            }
             if (completionRest != null && !completionRest.isEmpty()) {
                 paint.text(Row.TEXT, completionRest, end + 0.5f, baseline, MenuPaint.alpha(paint.text(), 100));
             }
@@ -47,6 +52,7 @@ public final class Field {
     /** A press: the field takes typing when it is inside, and leaves it otherwise. */
     public boolean click(double mouseX, double mouseY, float x, float y, float width, float height) {
         typing = Row.inside(mouseX, mouseY, x, y, width, height);
+        selected = false;
         return typing;
     }
 
@@ -60,9 +66,18 @@ public final class Field {
         }
         switch (key) {
             case GLFW.GLFW_KEY_BACKSPACE -> {
-                if (!text.isEmpty()) {
+                if (selected) {
+                    text = "";
+                } else if (!text.isEmpty()) {
                     text = text.substring(0, text.offsetByCodePoints(text.length(), -1));
                 }
+            }
+            case GLFW.GLFW_KEY_DELETE -> {
+                // Without a mark Delete is not the field's: text is erased at its end only.
+                if (!selected) {
+                    return false;
+                }
+                text = "";
             }
             case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> {
                 if (enter != null) {
@@ -79,12 +94,26 @@ public final class Field {
                 return false;
             }
         }
+        selected = false;
+        return true;
+    }
+
+    /** Ctrl+A while typing: marks the whole text; returns whether the field took the key. */
+    public boolean selectAll() {
+        if (!typing) {
+            return false;
+        }
+        selected = !text.isEmpty();
         return true;
     }
 
     public boolean type(int codePoint) {
         if (!typing) {
             return false;
+        }
+        if (selected && accepts(codePoint)) {
+            text = "";
+            selected = false;
         }
         if (accepts(codePoint) && text.length() + Character.charCount(codePoint) <= maxLength) {
             text += Character.toString(codePoint);
@@ -97,7 +126,8 @@ public final class Field {
         if (!typing) {
             return;
         }
-        StringBuilder result = new StringBuilder(text);
+        StringBuilder result = new StringBuilder(selected ? "" : text);
+        selected = false;
         for (int index = 0; index < value.length() && result.length() < maxLength;) {
             int codePoint = value.codePointAt(index);
             int units = Character.charCount(codePoint);
@@ -115,6 +145,7 @@ public final class Field {
 
     public void clear() {
         text = "";
+        selected = false;
     }
     public String text() {
         return text;
@@ -122,6 +153,11 @@ public final class Field {
 
     public void text(String value) {
         text = value;
+        selected = false;
+    }
+
+    public boolean selected() {
+        return selected;
     }
 
     public boolean typing() {
@@ -130,5 +166,6 @@ public final class Field {
 
     public void focus(boolean focused) {
         typing = focused;
+        selected = false;
     }
 }

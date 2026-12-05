@@ -760,14 +760,13 @@ public final class RuntimeBridge {
     }
 
     /**
-     * Draws the player list while it folds away after its key was let go - when vanilla would show
-     * it at all: on a server, with company, or with a list objective.
+     * Whether the player list is still folding away after its key was let go; {@link #drawActiveTab}
+     * then draws it only when vanilla would show it at all: on a server, with company, or with a list
+     * objective.
      */
-    public static void renderClosingTab(net.minecraft.client.gui.components.PlayerTabOverlay tab, GuiGraphics graphics) {
+    public static boolean tabClosing() {
         dev.kuruma.api.client.InterfaceMotion motion = override(OverrideSlots.INTERFACE_MOTION);
-        if (motion != null && motion.tabClosing() && !Minecraft.getInstance().options.keyPlayerList.isDown()) {
-            drawActiveTab(tab, graphics);
-        }
+        return motion != null && motion.tabClosing() && !Minecraft.getInstance().options.keyPlayerList.isDown();
     }
 
     public static boolean style4TabClosing() {

@@ -1,6 +1,8 @@
 package dev.kuruma.hooks;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -28,5 +30,15 @@ final class ClientResourcePacksTest {
         assertTrue(ClientResourcePacks.sound("sounds/click.ogg"));
         assertFalse(ClientResourcePacks.sound("font/emoji_19.json"));
         assertFalse(ClientResourcePacks.sound("textures/emoji/19/1f600.png"));
+    }
+
+    @Test
+    void twoModulesPacksOfOneKindReadDifferently() {
+        assertEquals("features visuals", ClientResourcePacks.moduleLabel("kuruma_features_visuals"));
+        assertEquals("hooks", ClientResourcePacks.moduleLabel("kuruma_hooks"));
+        assertEquals("other", ClientResourcePacks.moduleLabel("other"));
+        assertNotEquals(ClientResourcePacks.description("client sounds", "kuruma_hooks"),
+            ClientResourcePacks.description("client sounds", "kuruma_features_visuals"));
+        assertTrue(ClientResourcePacks.description("client sounds", "kuruma_hooks").endsWith("client sounds · hooks"));
     }
 }
