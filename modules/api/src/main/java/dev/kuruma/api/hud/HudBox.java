@@ -19,6 +19,7 @@ public final class HudBox {
     private float pinnedY;
     private boolean growsLeft;
     private boolean fitsHorizontally;
+    private boolean scalesAboutCentre;
     private boolean pinnedXOnly;
     private boolean pinnedYOnly;
     private boolean startsAt;
@@ -188,6 +189,19 @@ public final class HudBox {
         return growsLeft;
     }
 
+    /**
+     * Asks that the style's scale ({@link #scale}) grow the element about its centre instead of its top left corner,
+     * as an island pinned to the middle of the screen wants. Call it from {@code measure}.
+     */
+    public void scaleAboutCentre() {
+        scalesAboutCentre = true;
+    }
+
+    /** Whether {@link #scaleAboutCentre} was asked this frame. */
+    public boolean scalesAboutCentre() {
+        return scalesAboutCentre;
+    }
+
     /** Keeps the displayed box inside the screen without changing the saved position. */
     public void fitHorizontally() {
         fitsHorizontally = true;
@@ -206,6 +220,7 @@ public final class HudBox {
         startsAt = false;
         growsLeft = false;
         fitsHorizontally = false;
+        scalesAboutCentre = false;
     }
 
     /** Sets the appear progress; called by the core. */

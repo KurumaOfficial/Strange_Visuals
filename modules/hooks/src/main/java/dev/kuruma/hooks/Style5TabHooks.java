@@ -3,6 +3,7 @@ package dev.kuruma.hooks;
 import dev.kuruma.api.client.ClientTheme;
 import dev.kuruma.api.runtime.KurumaRuntime;
 import dev.kuruma.render.Draw;
+import dev.kuruma.render.HudBlur;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
@@ -21,6 +22,8 @@ public final class Style5TabHooks {
     static final long REOPEN_GAP_MILLIS = 200;
     static final float PAD = 2;
     static final float RADIUS = 6;
+    /** How strong the blur layer under the panel is, before the opening (the reference's alpha x0.6). */
+    private static final float BLUR = 0.6f;
     /** How far above its place the list starts when its bounds are not known yet. */
     static final float FIRST_SLIDE = 90;
 
@@ -63,8 +66,14 @@ public final class Style5TabHooks {
             int color = theme.style5TabColor();
             int alpha = Math.round((color >>> 24) * open);
             if (alpha > 0) {
-                Draw.roundRect(graphics, minX - PAD, minY - PAD, maxX - minX + PAD * 2, maxY - minY + PAD * 2, RADIUS,
-                    alpha << 24 | color & 0xFFFFFF);
+                float x = minX - PAD;
+                float y = minY - PAD;
+                float width = maxX - minX + PAD * 2;
+                float height = maxY - minY + PAD * 2;
+                // The reference's blur under the panel, its layer at 0.6 of the opening (ADR-0470); the HUD's own
+                // cascade, which the cards of style 6 share in the same GUI pass.
+                HudBlur.panel(graphics, x, y, width, height, RADIUS, BLUR * open);
+                Draw.roundRect(graphics, x, y, width, height, RADIUS, alpha << 24 | color & 0xFFFFFF);
             }
         }
     }

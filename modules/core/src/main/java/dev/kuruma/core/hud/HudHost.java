@@ -255,9 +255,14 @@ public final class HudHost implements Hud, HudSurface, ConfigSection {
         entry.box.opacity(opacity);
         if (opacity > VISIBLE) {
             if (scale != 1) {
-                // The style's scale grows the element about its top left corner (ADR-0445).
+                // The style's scale grows the element about its top left corner (ADR-0445), or about its centre
+                // when it asks (the notification island, ADR-0470).
                 float left = entry.box.x();
                 float top = entry.box.y();
+                if (entry.box.scalesAboutCentre()) {
+                    left += entry.box.width() / 2;
+                    top += entry.box.height() / 2;
+                }
                 pose.translate(left, top).scale(scale, scale).translate(-left, -top);
             }
             float viewScale = entry.view instanceof HudScaled scaled ? scaled.scale() : 1.0f;
