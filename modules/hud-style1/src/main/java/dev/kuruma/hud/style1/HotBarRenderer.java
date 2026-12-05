@@ -6,6 +6,7 @@ import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
+import dev.kuruma.render.hud.CachedFormat;
 import dev.kuruma.render.hud.HotbarSelection;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;
@@ -21,6 +22,11 @@ import net.minecraft.network.chat.Component;
  * pills, and, in the Bars mode, health and armour on the left and food and air on the right.
  */
 final class HotBarRenderer implements HudRenderer<HotBarView> {
+    /** The bar numbers, formatted only when they change (P-10). */
+    private static final CachedFormat HEALTH_TEXT = new CachedFormat(Locale.ROOT, "%.1f");
+    private static final CachedFormat ARMOR_TEXT = new CachedFormat(Locale.ROOT, "%.0f");
+    private static final CachedFormat FOOD_TEXT = new CachedFormat(Locale.ROOT, "%.0f");
+    private static final CachedFormat AIR_TEXT = new CachedFormat(Locale.ROOT, "%.0f");
 
     private static final float WIDTH = 182;
     private static final GuiTexture HEALTH = GuiTexture.classpath("/assets/kuruma/textures/hud/hotbar/hp.png");
@@ -153,22 +159,22 @@ final class HotBarRenderer implements HudRenderer<HotBarView> {
             float max = view.maxAbsorption() > 0 ? view.maxAbsorption() : 20;
             bar(graphics, left, barY, width, height, Math.min(absorption / max, 1), false, 0xFFFFAA00, 0xFFFFDD33, glow, false);
         }
-        label(graphics, text, String.format(Locale.ROOT, "%.1f", view.health() + view.absorption()), left, barY, width, height, 5);
+        label(graphics, text, HEALTH_TEXT.of(view.health() + view.absorption()), left, barY, width, height, 5);
         Draw.sprite(graphics, HEALTH, left + 2, barY + 1.5f, 6, 6, Style1Palette.text(1));
         if (view.armor() > 0) {
             int armorY = barY - 15;
             bar(graphics, left, armorY, width, height, Math.min(armor / 20, 1), false, 0xFF4488FF, 0xFF66AAFF, glow);
-            label(graphics, text, String.format(Locale.ROOT, "%.0f", view.armor()), left, armorY, width, height, 4.5f);
+            label(graphics, text, ARMOR_TEXT.of(view.armor()), left, armorY, width, height, 4.5f);
             Draw.sprite(graphics, ARMOR, left + 2, armorY + 1.5f, 6, 6, Style1Palette.text(1));
         }
         float totalFood = view.food() + view.saturation();
         bar(graphics, right, barY, width, height, Math.min((food + view.saturation()) / 40, 1), true, 0xFFFF8800, 0xFFFFAA33, glow);
-        label(graphics, text, String.format(Locale.ROOT, "%.0f", totalFood), right, barY, width, height, 5);
+        label(graphics, text, FOOD_TEXT.of(totalFood), right, barY, width, height, 5);
         Draw.sprite(graphics, FOOD, right + width - 8, barY + 1.5f, 6, 6, Style1Palette.text(1));
         if (view.air() < view.maxAir()) {
             int airY = barY - 15;
             bar(graphics, right, airY, width, height, Math.min(air / view.maxAir(), 1), true, 0xFF00AAFF, 0xFF33CCFF, glow);
-            label(graphics, text, String.format(Locale.ROOT, "%.0f", view.air()), right, airY, width, height, 4.5f);
+            label(graphics, text, AIR_TEXT.of(view.air()), right, airY, width, height, 4.5f);
             Draw.sprite(graphics, AIR, right + width - 8, airY + 1.5f, 6, 6, Style1Palette.text(1));
         }
         if (view.experienceBar()) {

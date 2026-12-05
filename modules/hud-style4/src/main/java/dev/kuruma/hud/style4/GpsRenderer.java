@@ -9,6 +9,7 @@ import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
 import dev.kuruma.render.SurfaceLook;
 import dev.kuruma.render.WaypointMarks;
+import dev.kuruma.render.hud.CachedFormat;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -29,6 +30,8 @@ import net.minecraft.client.gui.GuiGraphics;
  * look; the card and panel looks are drawn by {@link WaypointMarks} in the layout's design.
  */
 final class GpsRenderer implements HudRenderer<GpsView> {
+    /** The distance, formatted only when it changes (P-10). */
+    private static final CachedFormat METERS = new CachedFormat(Locale.ROOT, "%.1fm");
 
     private static final GuiTexture ARROW = Look.icon("arrow");
     private static final GuiTexture ARROW_OUTLINE = Look.icon("arrow_outline");
@@ -75,7 +78,7 @@ final class GpsRenderer implements HudRenderer<GpsView> {
         float middleH = window.getGuiScaledHeight() / 2f;
         int top = Argb.fade(look.accent() | 0xFF000000, opacity);
         int bottom = ColorCycles.fade(dark(top, 0.4f), 0.5f);
-        String distance = String.format(Locale.ROOT, "%.1fm", view.distance());
+        String distance = METERS.of(view.distance());
         if (view.arrowShown()) {
             float size = view.arrowSize();
             boolean point = view.anchor() == GpsView.Anchor.POINT;

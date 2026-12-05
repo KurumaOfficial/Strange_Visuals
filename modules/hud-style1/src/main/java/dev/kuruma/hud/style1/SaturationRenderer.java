@@ -3,6 +3,7 @@ package dev.kuruma.hud.style1;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.SaturationView;
+import dev.kuruma.render.hud.CachedFormat;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,6 +17,8 @@ import net.minecraft.resources.Identifier;
  * all of them. Over a style's status bars it moves up above the food bar.
  */
 final class SaturationRenderer implements HudRenderer<SaturationView> {
+    /** The number, formatted only when it changes (P-10). */
+    private static final CachedFormat NUMBER = new CachedFormat(Locale.ROOT, "%.1f");
 
     private static final Identifier EMPTY = Identifier.withDefaultNamespace("hud/food_empty");
     private static final Identifier HALF = Identifier.withDefaultNamespace("hud/food_half");
@@ -72,7 +75,7 @@ final class SaturationRenderer implements HudRenderer<SaturationView> {
         }
         if (view.showNumber()) {
             var font = Minecraft.getInstance().font;
-            String text = String.format(Locale.ROOT, "%.1f", view.saturation());
+            String text = NUMBER.of(view.saturation());
             int color = view.numberColor();
             color = Math.round((color >>> 24) * box.opacity()) << 24 | color & 0xFFFFFF;
             graphics.drawString(font, text, right - font.width(text), rowY - 10, color, true);
