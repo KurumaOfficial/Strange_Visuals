@@ -46,7 +46,7 @@
 | HitParticles | `HitParticlesFeature`, вариант `STYLE7` | Всё перенесено: режимы «Взрыв/Отскоки», 9 типов, гравитация, количество, размер, сила, время жизни. [ADR-0212](../ADR/0212-style7-particles-and-trails.md) |
 | HitColor | `HitColorFeature`, вариант `STYLE7` (цвет клиента или свой, прозрачность, «Плавность») | «Плавность» перенесена как перекраска ванильного оверлея урона с нарастанием по ряду и своим прогрессом у каждой сущности ([ADR-0434](../ADR/0434-style7-rest-3-game-check.md)). Слой брони (`style7armor`, [ADR-0454](../ADR/0454-style7-hitcolor-armor-layer.md)) перенесён, в игре не снят; красная вспышка в игре снята, ход «Плавности» по кадрам не оценён |
 | ItemHighliter | `HotBarFeature` (`highlightitems`, индивидуальные цвета, скорость пульсации и нижняя граница непрозрачности) | Открытые контейнеры и карточка Inventory используют ту же палитру. Тон лежит под предметом, как в `drawSlot` Rain ([ADR-0160](../ADR/0160-shared-slot-highlights.md)). Осталось сверить кадры с Rain |
-| ItemViewModel | `HandTweaksFeature` (позы рук) | интерактивное перемещение (перетаскивание мышью), [ADR-0455](../ADR/0455-style7-rest-4-remaining.md) |
+| ItemViewModel | `HandTweaksFeature` (позы рук) | перетаскивание мышью есть: ручки рук в общем редакторе HUD (`HandLayoutEditor`, коммит `003702d55`) двигают и поворачивают позу вида по умолчанию, куда перенесены значения эталона; отдельного экрана, как в эталоне, нет (2026-12-05, HANDOFF_2026-12-05). «Время» Blink до 5 с сделано ([ADR-0462](../ADR/0462-release-leftovers-blink-p09-links-ci.md)) |
 | JumpCircle | `JumpCirclesFeature`, вариант `STYLE7` (`Style7JumpCircles`: «Сияющий»/«Кольцо», размер, время жизни, появление, уход) | Всё перенесено ([ADR-0432](../ADR/0432-style7-hit-bubbles-and-jump-circles.md)) |
 | NameTags | `NameTagsFeature` | Всё перенесено: «Добавить тени» — `nametags.textshadow`; «Убрать фон» — `alpha` = 0 ([ADR-0402](../ADR/0402-style7-presets-and-small-settings.md)) |
 | NoFluid | `NoRenderFeature` (`wateroverlay`, `lavafog`) | «Под лавой» — `nofire.lavafog` ([ADR-0401](../ADR/0401-saturation-empty-and-nofluid-lava.md)); снятие подводного тумана вне объёма |
@@ -72,7 +72,7 @@
 
 | Rain | Что это | База для переноса |
 | --- | --- | --- |
-| MediaPlayerInfo | медиа в HUD | решение по медиа (B-RAIN-HUD) |
+| MediaPlayerInfo | медиа в HUD | решение по медиа (B-RAIN-HUD) **2026-12-05:** общий источник медиа (Windows SMTC через помощник) и общая карточка HUD «Музыка» во всех раскладках сделаны ([ADR-0461](../ADR/0461-media-smtc-helper-and-music-card.md)); собственный вид этого плеера эталона не перенесён (остаток, строится поверх `MediaPlayback`). |
 | CommandFix, CrosshairHp, FriendsColor, PingInChat | Раскладка команд, здоровье у прицела, друзья в цветной броне, звук упоминания | `chathelper`, `crosshair`, `hitboxes`, `notifications` |
 | Эмоции (`emote/EmoteController`, колесо `ui/emote/EmoteWheel`) | локальные эмоции и колесо | Каталог эмоций эталон скачивает со своего сервера (`social/emote/EmoteCatalog`); в снимке нет ни одной эмоции. Перенос — через `emotes` (ADR-0183), когда будет источник анимаций; причины — [ADR-0214](../ADR/0214-style7-emotes-not-transferred.md) |
 

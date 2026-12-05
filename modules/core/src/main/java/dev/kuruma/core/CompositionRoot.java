@@ -29,6 +29,7 @@ import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.PlayerDecorations;
 import dev.kuruma.api.client.ServerTicks;
 import dev.kuruma.api.client.ServerTimeUpdates;
+import dev.kuruma.api.client.MediaPlayback;
 import dev.kuruma.api.client.Sounds;
 import dev.kuruma.api.client.Sounds.InterfaceEvent;
 import dev.kuruma.api.client.Themes;
@@ -59,6 +60,7 @@ import dev.kuruma.api.start.StartScreenStyleProvider;
 import dev.kuruma.api.start.StartScreens;
 import dev.kuruma.api.style.StyleSelection;
 import dev.kuruma.api.style.StyleService;
+import dev.kuruma.core.client.PlatformMediaPlayback;
 import dev.kuruma.core.client.AttackDispatcher;
 import dev.kuruma.core.client.ChatDispatcher;
 import dev.kuruma.core.client.ChatTranslator;
@@ -214,6 +216,7 @@ public final class CompositionRoot {
             services.register(Overrides.class, overrides);
             Sounds sounds = new ClientSounds(overrides);
             services.register(Sounds.class, sounds);
+            services.register(MediaPlayback.class, new PlatformMediaPlayback(configDirectory.resolve("bin")));
             services.register(Attacks.class, attacks);
             services.register(WorldRender.class, new WorldRenderDispatcher(features));
             services.register(PlayerDecorations.class, new PlayerDecorationDispatcher(features));
@@ -253,7 +256,7 @@ public final class CompositionRoot {
                     }
                 }));
             services.register(ServerTimeUpdates.class, serverTicks);
-            ClientBrandingConfig branding = new ClientBrandingConfig(configDirectory,
+            ClientBrandingConfig branding = new ClientBrandingConfig(configDirectory, modules.productName(),
                 key -> services.require(LocalizationService.class).get(key));
             services.register(ClientBranding.class, branding);
             config.addSection(branding);

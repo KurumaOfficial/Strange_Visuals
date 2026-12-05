@@ -52,7 +52,7 @@
 | --- | --- | --- |
 | `ViewModel` | `HandTweaksFeature`: поза и масштаб по осям, покачивание Punchy | клипы Punchy подключены набором «Клипы рук» ([ADR-0307](../ADR/0307-hand-clips-view-model.md)–[0310](../ADR/0310-hand-clips-in-game.md), [0325](../ADR/0325-hand-clips-equip-and-moves.md)–[0328](../ADR/0328-hand-clips-in-game-2.md)); `PunchyConfigScreen` и поправки по предметам не перенесены |
 | `HandSwap` | `HandTweaksFeature` (`swaphandkey`, `swapafterattack`) | уведомление о смене руки |
-| `Freelook` | `FreeLookFeature` (режимы HOLD/TOGGLE, [ADR-0100](../ADR/0100-style6-camera-motion.md)) | строка устарела: режим есть; остальное «частично» сверено по настройкам в [ADR-0446](../ADR/0446-linken-partial-audit.md) |
+| `Freelook` | `FreeLookFeature` (режимы HOLD/TOGGLE, [ADR-0100](../ADR/0100-pulse-in-existing-features.md)) | строка устарела: режим есть; остальное «частично» сверено по настройкам в [ADR-0446](../ADR/0446-linken-partial-audit.md) |
 | `FogBlur` | `FogBlurFeature`, все девять настроек (с «Поздние слои») | сделано: размытие на позднем проходе после облаков, осадков и частиц, работает при Improved Transparency ([ADR-0359](../ADR/0359-frame-graph-extension.md), [0360](../ADR/0360-fogblur-late-layers.md)); не проверены в игре дождь, снег и частицы ([ADR-0077](../ADR/0077-linken-fog-blur.md)) |
 | `Optimization` | `OptimizationFeature` | уровни Low/Medium/Ultra, отсечение сущностей, предел дальности |
 | `ItemPhysics` | `ItemPhysicsFeature` (`itemscale`) | скорость вращения |
@@ -72,7 +72,7 @@
 | `FakePlayer` | `FakePlayerFeature` (копия экипировки, тотем) | имя, длительность, клавиша переноса |
 | `StreamerMode` | `NameProtectFeature` | скрытие анархии, доната, монет, ников друзей |
 | `TotemCounter`, `TotemTracker` | `ConsumableFeature`, `TotemPopFeature` | оформление и таймер Linken |
-| `UI` | раскладки `style5` и `style5_panel` ([ADR-0076](../ADR/0076-linken-layouts.md), [ADR-0079](../ADR/0079-linken-panel-layout.md)), стили и формы HUD ([ADR-0080](../ADR/0080-linken-hud-styles.md)) | сверено 2026-12-04 ([ADR-0445](../ADR/0445-style5-ui-module.md)): масштаб 0,75–1,5 с плавным ходом, прозрачность GUI 30–100 %, свой скорборд (радиус 0–18, фон), Boost FPS — в эталоне мёртв (всегда Default), настройки нет; не сделано: свой список игроков, масштаб острова, мягкая кромка панелей |
+| `UI` | раскладки `style5` и `style5_panel` ([ADR-0076](../ADR/0076-linken-layouts.md), [ADR-0079](../ADR/0079-linken-panel-layout.md)), стили и формы HUD ([ADR-0080](../ADR/0080-linken-hud-styles.md)) | сверено 2026-12-04 ([ADR-0445](../ADR/0445-style5-ui-module.md)): масштаб 0,75–1,5 с плавным ходом, прозрачность GUI 30–100 %, свой скорборд (радиус 0–18, фон), Boost FPS — в эталоне мёртв (всегда Default), настройки нет; не сделано: свой список игроков, масштаб острова, мягкая кромка панелей Свой список игроков (`customTab`) сделан 2026-12-05: одна скруглённая панель вместо фона строк и выезд сверху ([ADR-0463](../ADR/0463-style5-custom-tab.md); без размытия под панелью). |
 | `Elements` | раскладка HUD `style5`; DynamicIsland — вид «Динамический остров» функции `notifications` во всех раскладках ([ADR-0186](../ADR/0186-notification-island.md)) | медиаплеер острова (нет источника медиа) |
 
 ### Нет в Strange Visuals
@@ -83,7 +83,7 @@
 | `Sounds` | звуки боевых событий и низкого здоровья (`Sounds.onTick`, `onTotem`) | новая функция; серия убийств перенесена отдельно (`killstreak`, [ADR-0187](../ADR/0187-kill-streak.md)) |
 | `ScoreboardHealth` | публичный счёт под именем цели (`Server.getHealth`) | `TargetHudFeature` |
 | `Drochka` | поза и анимация модели в `LivingEntityRendererMixin` | ждёт решения владельца |
-| Стартовые экраны: музыкальный плеер | остальное сделано в `menu-screens/style5`: главное меню, пауза, вопрос перед выходом ([ADR-0188](../ADR/0188-style5-start-screens.md)), экран потери соединения ([ADR-0225](../ADR/0225-style5-disconnect-screen.md)), хаб настроек, авторы, язык, клавиши, паки, подключение, загрузка, список серверов ([ADR-0273](../ADR/0273-style5-start-screen-hooks.md)–[0278](../ADR/0278-server-list.md)), приветствие ([ADR-0280](../ADR/0280-style5-welcome-stroke.md)), загрузка уровня и «Переподключиться» проверены ([ADR-0299](../ADR/0299-style5-loading-reconnect-check.md)) | музыкальный плеер — решение по медиа (SMTC) |
+| Стартовые экраны: музыкальный плеер | остальное сделано в `menu-screens/style5`: главное меню, пауза, вопрос перед выходом ([ADR-0188](../ADR/0188-style5-start-screens.md)), экран потери соединения ([ADR-0225](../ADR/0225-style5-disconnect-screen.md)), хаб настроек, авторы, язык, клавиши, паки, подключение, загрузка, список серверов ([ADR-0273](../ADR/0273-style5-start-screen-hooks.md)–[0278](../ADR/0278-server-list.md)), приветствие ([ADR-0280](../ADR/0280-style5-welcome-stroke.md)), загрузка уровня и «Переподключиться» проверены ([ADR-0299](../ADR/0299-style5-loading-reconnect-check.md)) | музыкальный плеер — решение по медиа (SMTC) **2026-12-05:** общий источник медиа (Windows SMTC через помощник) и общая карточка HUD «Музыка» во всех раскладках сделаны ([ADR-0461](../ADR/0461-media-smtc-helper-and-music-card.md)); собственный вид этого плеера эталона не перенесён (остаток, строится поверх `MediaPlayback`). |
 
 ### За пределами визуального переноса
 

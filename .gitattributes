@@ -3,6 +3,7 @@
 *.jar binary
 *.png binary
 *.ogg binary
+*.exe binary
 # Rig and clip files are kept byte for byte as the reference ships them (THIRD_PARTY_NOTICES).
 *.bobj -whitespace
 # Hand clip sets are stored as the reference ships them (CRLF in the first one).

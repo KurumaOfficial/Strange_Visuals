@@ -1,5 +1,6 @@
 package dev.kuruma.api.hud;
 
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -19,6 +20,14 @@ public interface InfoCardView extends HudView, Style6Blurred {
 
     /** The item that leads the card. */
     ItemStack icon();
+
+    /**
+     * A picture drawn in place of {@link #icon()}, such as a track's cover art (ADR-0461); {@code null} draws the
+     * item. Called on the render thread.
+     */
+    default Identifier picture() {
+        return null;
+    }
 
     /** The figure, for example {@code 3.2s} or {@code 12.4}. */
     String value();

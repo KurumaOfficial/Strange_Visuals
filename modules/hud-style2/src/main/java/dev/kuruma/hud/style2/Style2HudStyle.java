@@ -51,6 +51,7 @@ final class Style2HudStyle implements HudStyle {
         put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(kit));
         put(map, HudElements.TNT_TIMER, new InfoCardRenderer(kit));
         put(map, HudElements.FALL_DAMAGE, new InfoCardRenderer(kit));
+        put(map, HudElements.MUSIC, new InfoCardRenderer(kit));
         put(map, HudElements.KILL_STREAK, new dev.kuruma.render.hud.KillStreakCard(kit.theme(),
             dev.kuruma.render.SurfaceLook.STYLE2));
         put(map, HudElements.DIRECTION, new dev.kuruma.render.hud.DirectionCard(kit.theme(),

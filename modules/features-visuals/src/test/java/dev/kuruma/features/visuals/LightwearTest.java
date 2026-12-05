@@ -239,7 +239,7 @@ final class LightwearTest {
 
         @Override
         public VertexConsumer setColor(int argb) {
-            text.append(String.format(Locale.ROOT, "%s %.9g %.9g %.9g %08x%n", tag, x, y, z, argb));
+            text.append(String.format(Locale.ROOT, "%s %.9g %.9g %.9g %08x\n", tag, x, y, z, argb));
             return this;
         }
 

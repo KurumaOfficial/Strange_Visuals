@@ -1,5 +1,6 @@
 package dev.kuruma.core.module;
 
+import dev.kuruma.api.client.ClientBranding;
 import java.util.List;
 import java.util.Objects;
 
@@ -21,6 +22,14 @@ public interface ModuleSource {
 
     /** Ids of every Kuruma module that is loaded, the core first. */
     List<String> moduleIds();
+
+    /**
+     * The product name the player sees (ADR-0460): the build's {@code product_name}, carried in the core module's
+     * metadata. Without it, as in a test, the code name.
+     */
+    default String productName() {
+        return ClientBranding.DEFAULT_NAME;
+    }
 
     /**
      * What the root {@code fabric.mod.json} of the bundle records about the styles of the build (ADR-0366).

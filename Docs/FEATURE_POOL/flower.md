@@ -29,7 +29,7 @@ BUILD.zip`, 2026-11-28). Minecraft 1.21.11, Fabric.
 | Fullbright | `bright` | есть |
 | JumpCircles, ChinaHat, ClientSounds, NameProtect | `jumpcircles`, `chinahat`, `modulesounds`, `nameprotect` | есть |
 | Interface: Effects, TargetHUD, ArmorHUD, Keybinds, Notifications, Watermark, Info | `potions`, `targethud`, `armor`, `hotkeys`, `notifications`, `watermark`, `playerinfo` | есть |
-| Interface: MusicHUD и тексты песен | — | ждёт решения по SMTC и сети |
+| Interface: MusicHUD и тексты песен | — | ждёт решения по SMTC и сети **2026-12-05:** общий источник медиа (Windows SMTC через помощник) и общая карточка HUD «Музыка» во всех раскладках сделаны ([ADR-0461](../ADR/0461-media-smtc-helper-and-music-card.md)); собственный вид этого плеера эталона не перенесён (остаток, строится поверх `MediaPlayback`). |
 | Particles, Trails, искры с неба | `hitparticles`, `totemparticles`, `ambientparticles`, `trails` | по описанию, формул и спрайтов нет — не переносится |
 | Removals | `nofire` | сверить перечень отдельным срезом; камера сквозь блоки, прозрачная лава и снятие слепоты — нет |
 | TargetESP (Souls, Lightning, Circle, Jello, Fog) | `targetrender` | по описанию — не переносится |

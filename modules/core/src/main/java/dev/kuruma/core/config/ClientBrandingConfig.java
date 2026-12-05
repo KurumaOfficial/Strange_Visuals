@@ -43,12 +43,13 @@ public final class ClientBrandingConfig implements ClientBranding, ConfigSection
 
     /**
      * @param directory the config directory holding {@value #FILE_NAME}
+     * @param productName the name shown by the built-in default option, the build's product name (ADR-0460)
      * @param translate looks up a localisation key; called when a translated name is shown, never before
      */
-    public ClientBrandingConfig(Path directory, UnaryOperator<String> translate) {
+    public ClientBrandingConfig(Path directory, String productName, UnaryOperator<String> translate) {
         this.translate = translate;
         Map<String, String> entries = new LinkedHashMap<>();
-        entries.put(DEFAULT_ID, DEFAULT_NAME);
+        entries.put(DEFAULT_ID, productName);
         entries.put(ALTERNATE_ID, ALTERNATE_KEY);
         Path file = directory.resolve(FILE_NAME);
         try {

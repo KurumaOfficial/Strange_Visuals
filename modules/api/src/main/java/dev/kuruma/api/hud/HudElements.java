@@ -89,6 +89,9 @@ public final class HudElements {
     /** The height fallen so far and what the landing would cost; moved by the user. */
     public static final HudElementType<InfoCardView> FALL_DAMAGE =
         new HudElementType<>("falldamage", InfoCardView.class, 110, 235);
+    /** What the computer plays: title, artist, time and cover art (ADR-0461); moved by the user. */
+    public static final HudElementType<InfoCardView> MUSIC =
+        new HudElementType<>("music", InfoCardView.class, 110, 270);
 
     /** The player's face, name and role (ADR-0239). */
     public static final HudElementType<PlayerBadgeView> PLAYER_BADGE =
