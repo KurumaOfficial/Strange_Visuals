@@ -10,6 +10,7 @@ import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.OverrideSlots.TabView;
 import dev.kuruma.hooks.RuntimeBridge;
+import dev.kuruma.hooks.Style5TabHooks;
 import dev.kuruma.hooks.TabLookHooks;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
@@ -120,11 +121,23 @@ abstract class PlayerTabOverlayMixin {
                                net.minecraft.world.scores.Objective objective, org.spongepowered.asm.mixin.injection.callback.CallbackInfo callback) {
         graphics.pose().pushMatrix();
         dev.kuruma.hooks.RuntimeBridge.transformTab(graphics.pose(), width);
+        Style5TabHooks.begin(graphics);
     }
 
     @Inject(method = "render", at = @At("RETURN"))
     private void kuruma$unfolded(net.minecraft.client.gui.GuiGraphics graphics, int width, net.minecraft.world.scores.Scoreboard scoreboard,
                                  net.minecraft.world.scores.Objective objective, org.spongepowered.asm.mixin.injection.callback.CallbackInfo callback) {
+        Style5TabHooks.end(graphics);
         graphics.pose().popMatrix();
+    }
+
+    /** Style 5's own list swallows every background rectangle and draws one panel instead (ADR-0463). */
+    @WrapOperation(method = "render", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V"))
+    private void kuruma$style5Panel(GuiGraphics graphics, int x1, int y1, int x2, int y2, int color,
+                                    Operation<Void> original) {
+        if (!Style5TabHooks.fill(x1, y1, x2, y2)) {
+            original.call(graphics, x1, y1, x2, y2, color);
+        }
     }
 }
