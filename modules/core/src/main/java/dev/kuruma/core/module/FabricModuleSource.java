@@ -21,6 +21,8 @@ public final class FabricModuleSource implements ModuleSource {
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/modules");
     private static final String ROOT_ID = "kuruma";
     private static final String STYLES_KEY = "kuruma:styles";
+    private static final String CORE_ID = "kuruma_core";
+    private static final String PRODUCT_KEY = "kuruma:product";
 
     @Override
     public <T> List<Entry<T>> find(Class<T> type, String entrypointKey) {
@@ -59,6 +61,15 @@ public final class FabricModuleSource implements ModuleSource {
     }
 
     @Override
+    public String productName() {
+        return FabricLoader.getInstance().getModContainer(CORE_ID).map(core -> {
+            CustomValue value = core.getMetadata().getCustomValue(PRODUCT_KEY);
+            return value != null && value.getType() == CustomValue.CvType.STRING && !value.getAsString().isBlank()
+                ? value.getAsString().strip() : null;
+        }).orElse(ModuleSource.super.productName());
+    }
+
+    @Override
     public List<String> moduleIds() {
         List<String> ids = new ArrayList<>();
         for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
@@ -67,7 +78,7 @@ public final class FabricModuleSource implements ModuleSource {
                 ids.add(id);
             }
         }
-        ids.sort(Comparator.comparing((String id) -> !id.equals("kuruma_core")).thenComparing(Comparator.naturalOrder()));
+        ids.sort(Comparator.comparing((String id) -> !id.equals(CORE_ID)).thenComparing(Comparator.naturalOrder()));
         return ids;
     }
 }

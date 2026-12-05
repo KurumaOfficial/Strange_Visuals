@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
+import net.fabricmc.loader.api.metadata.CustomValue;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
@@ -39,6 +40,12 @@ public final class ClientResourcePacks implements RepositorySource {
     private static final String SOUNDS_JSON = "assets/" + NAMESPACE + "/sounds.json";
     private static final String SOUNDS_DIR = "assets/" + NAMESPACE + "/sounds";
     private static final String FONT_DIR = "assets/" + NAMESPACE + "/font";
+    /** The pack title: the build's product name from the core metadata (ADR-0460), the code name without it. */
+    private static final String PRODUCT = FabricLoader.getInstance().getModContainer(NAMESPACE + "_core")
+        .map(core -> core.getMetadata().getCustomValue(NAMESPACE + ":product"))
+        .filter(value -> value.getType() == CustomValue.CvType.STRING && !value.getAsString().isBlank())
+        .map(value -> value.getAsString().strip())
+        .orElse("Kuruma");
 
     @Override
     public void loadPacks(Consumer<Pack> output) {
@@ -50,10 +57,10 @@ public final class ClientResourcePacks implements RepositorySource {
                 boolean sounds = Files.isRegularFile(root.resolve(SOUNDS_JSON)) || Files.isDirectory(root.resolve(SOUNDS_DIR));
                 boolean fonts = Files.isDirectory(root.resolve(FONT_DIR));
                 if (sounds) {
-                    output.accept(pack(root, mod.getMetadata().getId(), "_sounds", "Kuruma client sounds", ClientResourcePacks::sound));
+                    output.accept(pack(root, mod.getMetadata().getId(), "_sounds", PRODUCT + " client sounds", ClientResourcePacks::sound));
                 }
                 if (fonts) {
-                    output.accept(pack(root, mod.getMetadata().getId(), "_fonts", "Kuruma client fonts", ClientResourcePacks::font));
+                    output.accept(pack(root, mod.getMetadata().getId(), "_fonts", PRODUCT + " client fonts", ClientResourcePacks::font));
                 }
                 if (sounds || fonts) {
                     break;
@@ -64,7 +71,7 @@ public final class ClientResourcePacks implements RepositorySource {
 
     /** One pack per module and kind of resource it ships. */
     private static Pack pack(Path root, String module, String suffix, String description, Predicate<String> shown) {
-        PackLocationInfo location = new PackLocationInfo(module + suffix, Component.literal("Kuruma"),
+        PackLocationInfo location = new PackLocationInfo(module + suffix, Component.literal(PRODUCT),
             PackSource.BUILT_IN, Optional.empty());
         Pack.ResourcesSupplier resources = new Pack.ResourcesSupplier() {
             @Override

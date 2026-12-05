@@ -253,7 +253,7 @@ public final class CompositionRoot {
                     }
                 }));
             services.register(ServerTimeUpdates.class, serverTicks);
-            ClientBrandingConfig branding = new ClientBrandingConfig(configDirectory,
+            ClientBrandingConfig branding = new ClientBrandingConfig(configDirectory, modules.productName(),
                 key -> services.require(LocalizationService.class).get(key));
             services.register(ClientBranding.class, branding);
             config.addSection(branding);

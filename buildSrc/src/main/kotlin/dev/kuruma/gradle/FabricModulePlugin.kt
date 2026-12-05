@@ -78,6 +78,7 @@ class FabricModulePlugin : Plugin<Project> {
                     tokens + mapOf(
                         "module_name" to ProductName.moduleDisplayName(productName.get(), extension.displayName.get()),
                         "module_description" to extension.description.get(),
+                        "product_name" to productName.get(),
                     )
                 )
             }

@@ -6,6 +6,9 @@
   "description": "${module_description}",
   "environment": "client",
   "license": "All-Rights-Reserved",
+  "custom": {
+    "kuruma:product": "${product_name}"
+  },
   "entrypoints": {
     "client": [
       "dev.kuruma.core.KurumaCore"
