@@ -101,6 +101,12 @@ abstract class AvatarRendererMixin extends LivingEntityRenderer<net.minecraft.wo
         }
     }
 
+    @Inject(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V",
+        at = @At("TAIL"))
+    private void kuruma$leanBody(AvatarRenderState state, PoseStack pose, float bodyRot, float scale, CallbackInfo callback) {
+        RuntimeBridge.leanBody(state, pose);
+    }
+
     @Inject(method = "submitNameTag(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
         at = @At("HEAD"), cancellable = true)
     private void kuruma$nameplate(AvatarRenderState state, PoseStack pose, SubmitNodeCollector nodes,

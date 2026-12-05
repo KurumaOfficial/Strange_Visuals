@@ -95,9 +95,13 @@ public final class OverrideSlots {
     public static final OverrideSlot<PlayerBones> PLAYER_BONES = new OverrideSlot<>("player_bones", PlayerBones.class);
     /** Arms of humanoid models posed after vanilla (PlayerAnimations). */
     public static final OverrideSlot<ArmPose> ARM_POSE = new OverrideSlot<>("arm_pose", ArmPose.class);
+    /** A whole-body pose of one's own player (the ninja run, ADR-0474), over the arm pose and under animations. */
+    public static final OverrideSlot<BodyPose> BODY_POSE = new OverrideSlot<>("body_pose", BodyPose.class);
     /** Optional death effect models submitted in the entity pass. */
     public static final OverrideSlot<WorldRender.EntityEffect> DEATH_EFFECT_MODEL =
         new OverrideSlot<>("death_effect_model", WorldRender.EntityEffect.class);
+    /** Another picture for a living entity's model: the raven companion is a parrot in black (ADR-0474). */
+    public static final OverrideSlot<EntityTexture> ENTITY_TEXTURE = new OverrideSlot<>("entity_texture", EntityTexture.class);
     /** Players' capes drawn as waving cloth in place of the game's stiff board (ADR-0473). */
     public static final OverrideSlot<CapeLook> CAPE_LOOK = new OverrideSlot<>("cape_look", CapeLook.class);
     /** The worn companion creature, submitted in the entity pass beside the death effect (ADR-0425). */

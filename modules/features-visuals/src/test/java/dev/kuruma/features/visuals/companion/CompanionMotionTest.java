@@ -38,7 +38,9 @@ final class CompanionMotionTest {
             assertEquals(kind, CompanionKind.of(kind.id()));
             assertTrue(ru.has("cosmetics.companion." + kind.id()) && en.has("cosmetics.companion." + kind.id()), kind.id());
         }
-        assertEquals(11, ids.size());
+        assertEquals(12, ids.size());
+        assertNotNull(CompanionMotionTest.class.getResource(CompanionKind.RAVEN.picture()), "the raven's picture is bundled");
+        assertNull(CompanionKind.PARROT.picture());
         assertEquals(CompanionKind.Gait.FLY, CompanionKind.PUFFERFISH.gait());
         assertNull(CompanionKind.of(""));
         assertNull(CompanionKind.of("nothing"));

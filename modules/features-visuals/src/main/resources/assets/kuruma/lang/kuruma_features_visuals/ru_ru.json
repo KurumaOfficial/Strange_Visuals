@@ -3973,5 +3973,9 @@
   "setting.wavecape.others.name": "Плащи других игроков",
   "setting.wavecape.others.desc": "Плащи игроков рядом (до 64 блоков) тоже развеваются; иначе — только свой",
   "setting.wavecape.wind.name": "Ветер",
-  "setting.wavecape.wind.desc": "Лёгкая волна бежит по плащу, даже когда игрок стоит"
+  "setting.wavecape.wind.desc": "Лёгкая волна бежит по плащу, даже когда игрок стоит",
+  "cosmetics.category.poses": "Позы",
+  "feature.ninjarun.name": "Бег ниндзя",
+  "feature.ninjarun.desc": "На бегу корпус наклоняется вперёд, руки отведены назад, голова чуть опущена",
+  "cosmetics.companion.raven": "Ворон"
 }

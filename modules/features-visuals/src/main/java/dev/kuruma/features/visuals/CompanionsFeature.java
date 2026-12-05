@@ -1,7 +1,9 @@
 package dev.kuruma.features.visuals;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.kuruma.api.client.Cosmetics;
+import dev.kuruma.api.client.EntityTexture;
 import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.Overrides;
 import dev.kuruma.api.client.WorldRender;
@@ -14,6 +16,8 @@ import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.setting.StringSetting;
 import dev.kuruma.features.visuals.companion.CompanionKind;
 import dev.kuruma.features.visuals.companion.CompanionMotion;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -22,6 +26,8 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -34,7 +40,10 @@ import org.slf4j.LoggerFactory;
 
 /**
  * A creature that follows one's own player - a bat, a parrot, a fairy, a bee, a vex, an axolotl, a
- * fox, a pig, a frog, a pufferfish or a slime - drawn with the game's own model of it, on the client only (ADR-0425, ADR-0473).
+ * fox, a pig, a frog, a pufferfish, a slime or a raven - drawn with the game's own model of it, on the client only
+ * (ADR-0425, ADR-0473, ADR-0474). The raven is the parrot's model in a picture of our own: the picture is put in the
+ * texture manager when the raven is made and taken out when it goes, and only this creature's render state is drawn
+ * with it, so parrots in the world keep their own.
  * Each is an item of the cosmetics menu; one is worn at a time. The creature is a client-side entity
  * that never joins the world: it is ticked here at the game's rate, placed by {@link CompanionMotion}
  * and submitted in the entity pass, so nothing is sent and nothing else sees it.
@@ -58,6 +67,8 @@ public final class CompanionsFeature extends Feature implements WorldRender.Enti
 
     private final CompanionMotion motion = new CompanionMotion();
     private final Quaternionf turn = new Quaternionf();
+    private final EntityTexture pictureSwap = state -> state == this.renderState ? this.picture : null;
+    private Identifier picture;
     private Overrides overrides;
     private Entity creature;
     private CompanionKind creatureKind;
@@ -129,6 +140,7 @@ public final class CompanionsFeature extends Feature implements WorldRender.Enti
             overrides.clear(OverrideSlots.COMPANION_MODEL);
             installed = false;
             release();
+            dropPicture();
         }
         if (!worn.value().equals(failed)) {
             failed = "";
@@ -214,6 +226,7 @@ public final class CompanionsFeature extends Feature implements WorldRender.Enti
             creature = made;
             creatureKind = kind;
             creatureLevel = level;
+            usePicture(kind);
             return true;
         } catch (RuntimeException e) {
             failed = kind.id();
@@ -221,6 +234,39 @@ public final class CompanionsFeature extends Feature implements WorldRender.Enti
             LOGGER.error("Companion '{}' cannot be made; it is not drawn", kind.id(), e);
             return false;
         }
+    }
+
+    /**
+     * Puts the picture of {@code kind}, if it has one, in the texture manager and the entity texture slot; takes out
+     * the one of a kind worn before. Render thread, once per creature made.
+     */
+    private void usePicture(CompanionKind kind) {
+        dropPicture();
+        if (kind.picture() == null) {
+            return;
+        }
+        try (InputStream in = CompanionsFeature.class.getResourceAsStream(kind.picture())) {
+            if (in == null) {
+                LOGGER.error("The picture {} of companion '{}' is missing; it keeps the creature's own", kind.picture(), kind.id());
+                return;
+            }
+            NativeImage image = NativeImage.read(in);
+            Identifier id = Identifier.fromNamespaceAndPath("kuruma", "companions/" + kind.id());
+            Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "kuruma companion", image));
+            picture = id;
+            overrides.set(OverrideSlots.ENTITY_TEXTURE, pictureSwap);
+        } catch (IOException e) {
+            LOGGER.error("The picture {} of companion '{}' cannot be read; it keeps the creature's own", kind.picture(), kind.id(), e);
+        }
+    }
+
+    private void dropPicture() {
+        if (picture == null) {
+            return;
+        }
+        overrides.clear(OverrideSlots.ENTITY_TEXTURE);
+        Minecraft.getInstance().getTextureManager().release(picture);
+        picture = null;
     }
 
     /** Ticks the creature for the time that has passed, at most a few ticks at once; returns how far into the next tick it is. */

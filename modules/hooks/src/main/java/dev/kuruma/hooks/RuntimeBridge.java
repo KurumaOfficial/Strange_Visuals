@@ -658,6 +658,37 @@ public final class RuntimeBridge {
         }
     }
 
+    /** Lets the body pose (ADR-0474) pose a humanoid model's parts, after the arm pose and before animations. */
+    public static void poseBody(net.minecraft.client.renderer.entity.state.HumanoidRenderState state,
+                                net.minecraft.client.model.HumanoidModel<?> model) {
+        dev.kuruma.api.client.BodyPose pose = override(dev.kuruma.api.client.OverrideSlots.BODY_POSE);
+        if (pose != null) {
+            pose.pose(state, model);
+        }
+    }
+
+    /** Hips of a player model above its feet, in blocks once the model's own scale is applied (12 of 24 texels × 0.9375 scale, measured from the model's top). */
+    private static final float HIP_HEIGHT = (1.501f - 0.75f) * 0.9375f;
+    private static final org.joml.Quaternionf LEAN = new org.joml.Quaternionf();
+
+    /**
+     * Leans the player of {@code state} forward about the hips by the body pose's angle (ADR-0474). Called right after
+     * the body is turned, before the model is flipped into its own space, so a lean forward is a negative turn about x.
+     */
+    public static void leanBody(net.minecraft.client.renderer.entity.state.AvatarRenderState state,
+                                com.mojang.blaze3d.vertex.PoseStack pose) {
+        dev.kuruma.api.client.BodyPose body = override(dev.kuruma.api.client.OverrideSlots.BODY_POSE);
+        if (body == null) {
+            return;
+        }
+        float lean = body.lean(state);
+        if (lean != 0.0f) {
+            pose.translate(0.0f, HIP_HEIGHT, 0.0f);
+            pose.mulPose(LEAN.rotationX(-lean));
+            pose.translate(0.0f, -HIP_HEIGHT, 0.0f);
+        }
+    }
+
     /** Lets a playing animation pose the model's parts, after vanilla and the arm pose. */
     public static void animateParts(net.minecraft.client.renderer.entity.state.HumanoidRenderState state,
                                     net.minecraft.client.model.HumanoidModel<?> model) {

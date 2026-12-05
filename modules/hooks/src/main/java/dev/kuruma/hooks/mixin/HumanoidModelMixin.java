@@ -26,6 +26,7 @@ abstract class HumanoidModelMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V", at = @At("TAIL"))
     private void kuruma$poseArms(HumanoidRenderState state, CallbackInfo ci) {
         RuntimeBridge.poseArms(state, rightArm, leftArm);
+        RuntimeBridge.poseBody(state, (HumanoidModel<?>) (Object) this);
         RuntimeBridge.animateParts(state, (HumanoidModel<?>) (Object) this);
     }
 }

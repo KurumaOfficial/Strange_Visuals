@@ -39,6 +39,19 @@ abstract class LivingEntityRendererMixin {
 
     @Shadow protected EntityModel<?> model;
 
+    /** Another picture for the model, when a feature asks for one (ADR-0474); the game's render type rules stay. */
+    @ModifyExpressionValue(method = "getRenderType", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getTextureLocation(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;)Lnet/minecraft/resources/Identifier;"))
+    private net.minecraft.resources.Identifier kuruma$entityTexture(net.minecraft.resources.Identifier original,
+                                                                   @Local(argsOnly = true) LivingEntityRenderState state) {
+        dev.kuruma.api.client.EntityTexture swap = RuntimeBridge.override(OverrideSlots.ENTITY_TEXTURE);
+        if (swap == null) {
+            return original;
+        }
+        net.minecraft.resources.Identifier texture = swap.texture(state);
+        return texture == null ? original : texture;
+    }
+
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V",
         at = @At("TAIL"))
     private void kuruma$captureHitColor(LivingEntity entity, LivingEntityRenderState state, float partialTick, CallbackInfo ci) {

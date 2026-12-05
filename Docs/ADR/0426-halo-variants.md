@@ -30,8 +30,8 @@
 | Что | Эталон | Что нужно |
 | --- | --- | --- |
 | Персонаж «Руди» | Linken: `RudyCharacter`, `rudy.mesh` 177 КБ, `rudy_0/1.png`, `rudy.json` (CC BY 4.0, указать автора) | заменить модель игрока сеткой из шести жёстких частей; нужна невидимая основная модель и свой слой отрисовки; кадры в игре |
-| Поза «Наруто» | Linken: бег с руками назад, наклон корпуса и головы | слот `ARM_POSE` один и занят `PlayerAnimations`; нужен хук на позу всего тела, лучше режимом анимаций |
-| Ворон и сцена | Linken: `Raven`, `voron.png`, `pero.png`, `oblok.png`, `itachi.ogg`, `naruto_shadow_clones.ogg` | подмена текстуры существа и сцена из теней; звук и иллюзии |
+| ~~Поза «Наруто»~~ | Linken: бег с руками назад, наклон корпуса и головы | **сделана 2026-12-05**: `ninjarun`, свой слот `BODY_POSE` ([ADR-0474](0474-ninja-run-and-raven-companion.md)) |
+| Ворон ~~и~~ сцена | Linken: `Raven`, `voron.png`, `pero.png`, `oblok.png`, `itachi.ogg`, `naruto_shadow_clones.ogg` | **ворон сделан 2026-12-05** (`companion_raven`, слот `ENTITY_TEXTURE`, [ADR-0474](0474-ninja-run-and-raven-companion.md)); сцена из теней, звук и иллюзии — остаток |
 | ~~Иглобрюх~~ | Linken: `PetSkin.PUFFERFISH` | **сделан 2026-12-05** ([ADR-0473](0473-pufferfish-companion-and-waving-cape.md)) |
 | ~~Волновой плащ~~ | Linken: `CapeSimulation`, `WaveCapeRenderer` | **сделан 2026-12-05**: `wavecape` ([ADR-0473](0473-pufferfish-companion-and-waving-cape.md)) |
 | Плащ «Linken», плащи laby | Linken | не переносятся: логотип; сеть |

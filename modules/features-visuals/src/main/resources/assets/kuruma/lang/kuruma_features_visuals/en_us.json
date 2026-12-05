@@ -3973,5 +3973,9 @@
   "setting.wavecape.others.name": "Other players' capes",
   "setting.wavecape.others.desc": "Capes of players nearby (up to 64 blocks) wave too; otherwise only your own",
   "setting.wavecape.wind.name": "Wind",
-  "setting.wavecape.wind.desc": "A light wave runs down the cape even while you stand still"
+  "setting.wavecape.wind.desc": "A light wave runs down the cape even while you stand still",
+  "cosmetics.category.poses": "Poses",
+  "feature.ninjarun.name": "Ninja Run",
+  "feature.ninjarun.desc": "While running, the body leans forward with both arms streaming back and the head dipped",
+  "cosmetics.companion.raven": "Raven"
 }
