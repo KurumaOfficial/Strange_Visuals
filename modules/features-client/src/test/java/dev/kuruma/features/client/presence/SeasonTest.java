@@ -20,6 +20,18 @@ class SeasonTest {
     }
 
     @Test
+    void theNewYearHolidaysRunFromTheTwentiethOfDecemberToTheOldNewYear() {
+        assertEquals(Season.WINTER, Season.of(LocalDate.of(2026, 12, 19)));
+        assertEquals(Season.NEW_YEAR, Season.of(LocalDate.of(2026, 12, 20)));
+        assertEquals(Season.NEW_YEAR, Season.of(LocalDate.of(2026, 12, 31)));
+        assertEquals(Season.NEW_YEAR, Season.of(LocalDate.of(2027, 1, 1)));
+        assertEquals(Season.NEW_YEAR, Season.of(LocalDate.of(2027, 1, 14)));
+        assertEquals(Season.WINTER, Season.of(LocalDate.of(2027, 1, 15)));
+        assertEquals(Season.NEW_YEAR, SeasonChoice.NEW_YEAR.resolve(Season.SUMMER));
+        assertEquals(Season.SUMMER, SeasonChoice.AUTO.resolve(Season.of(LocalDate.of(2027, 7, 1))));
+    }
+
+    @Test
     void autoFollowsTheDateAndAFixedChoiceIgnoresIt() {
         assertEquals(Season.SUMMER, SeasonChoice.AUTO.resolve(Season.SUMMER));
         assertEquals(Season.AUTUMN, SeasonChoice.AUTUMN.resolve(Season.SUMMER));

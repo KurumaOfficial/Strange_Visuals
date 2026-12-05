@@ -33,8 +33,23 @@ class PresenceArtTest {
         assertEquals("summer_3", PresenceArt.largeImage(Season.SUMMER, 2));
         assertEquals("autumn_4", PresenceArt.largeImage(Season.AUTUMN, 3));
         List<String> keys = PresenceArt.allImageKeys();
-        assertEquals(19, keys.size());
-        assertEquals(19, new HashSet<>(keys).size());
-        assertTrue(keys.containsAll(List.of("state_menu", "state_single", "state_server")));
+        assertEquals(20, keys.size());
+        assertEquals(20, new HashSet<>(keys).size());
+        assertTrue(keys.containsAll(List.of("newyear", "state_menu", "state_single", "state_server")));
+    }
+
+    @Test
+    void theNewYearLinksItsAnimatedPictureFromTheBuildForEveryFrame() {
+        String picture = PresenceArt.largeImage(Season.NEW_YEAR, 0);
+        assertTrue(picture.startsWith("https://") && picture.endsWith("/tools/discord/newyear.webp"), picture);
+        for (int frame = 1; frame < PresenceArt.FRAMES; frame++) {
+            assertEquals(picture, PresenceArt.largeImage(Season.NEW_YEAR, frame));
+        }
+    }
+
+    @Test
+    void withoutAUsableLinkTheUploadedStillPictureIsUsed() {
+        assertEquals("newyear", PresenceArt.linkOr("/no/such/pictures.properties", "newyear", "newyear"));
+        assertEquals("newyear", PresenceArt.linkOr(PresenceArt.PICTURES_RESOURCE, "missing", "newyear"));
     }
 }

@@ -36,6 +36,9 @@ skip modules/render/src/main/resources/META-INF/licenses/style8-shaders.txt the 
 # The product name (ADR-0459). "Strange" is the name of a reference, forbidden in code; it is also the name of the product, by the
 # owner's decision, and it stands only in the value of the product_name property. No Java or Kotlin file may use it.
 allow Strange gradle.properties product name, the owner's decision of 2026-12-02 13:50
+# The repository on GitHub carries the product name; the link to the New Year picture of the Discord status (ADR-0477)
+# names it, in gradle.properties only. The code reads the link from a resource the build makes.
+allow Strange_Visuals gradle.properties the repository's address in the link to the New Year status picture (ADR-0477)
 
 # Foreign APIs and ordinary words.
 allow System modules/** java.lang.System
