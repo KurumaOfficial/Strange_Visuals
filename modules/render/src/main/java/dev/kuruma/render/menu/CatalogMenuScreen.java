@@ -546,6 +546,9 @@ public final class CatalogMenuScreen extends BrandedMenuScreen implements MenuSt
             refreshFeatures();
             return true;
         }
+        if (event.hasControlDown() && key == GLFW.GLFW_KEY_A && search.selectAll()) {
+            return true;
+        }
         if (search.key(key, null, null)) {
             refreshFeatures();
             return true;

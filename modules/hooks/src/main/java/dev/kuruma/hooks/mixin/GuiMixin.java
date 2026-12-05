@@ -48,39 +48,44 @@ public abstract class GuiMixin {
     private PlayerTabOverlay tabList;
 
     @Unique
-    private boolean kuruma$style4TabPending;
+    private boolean kuruma$tabPending;
 
     @Inject(method = "render", at = @At("HEAD"))
     private void kuruma$beginHud(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        kuruma$style4TabPending = false;
+        kuruma$tabPending = false;
     }
 
     @Inject(method = "render", at = @At("TAIL"))
     private void kuruma$renderHud(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         RuntimeBridge.renderHud(graphics);
-        if (kuruma$style4TabPending) {
+        if (kuruma$tabPending) {
             RuntimeBridge.drawActiveTab(tabList, graphics);
         }
     }
 
-    // A wide style 4 tab list must remain above the style's HUD widgets.
+    // The player list stays above the client's HUD cards in every layout, as it does above vanilla's
+    // HUD (ADR-0465): it is drawn after them, on its own stratum. Before the runtime is up there are
+    // no cards and the vanilla call runs where it is.
     @WrapWithCondition(method = "renderTabList", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;render(Lnet/minecraft/client/gui/GuiGraphics;ILnet/minecraft/world/scores/Scoreboard;Lnet/minecraft/world/scores/Objective;)V"))
     private boolean kuruma$showTabNow(PlayerTabOverlay tab, GuiGraphics graphics, int width, Scoreboard scoreboard,
                                       Objective objective) {
-        if (RuntimeBridge.override(OverrideSlots.TAB_VIEW) == null) {
+        if (!KurumaRuntime.isReady()) {
             return true;
         }
-        kuruma$style4TabPending = true;
+        kuruma$tabPending = true;
         return false;
     }
 
     @Inject(method = "renderTabList", at = @At("TAIL"))
     private void kuruma$foldingTab(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci) {
+        if (!KurumaRuntime.isReady()) {
+            return;
+        }
         if (RuntimeBridge.override(OverrideSlots.TAB_VIEW) != null) {
-            kuruma$style4TabPending |= RuntimeBridge.style4TabClosing();
+            kuruma$tabPending |= RuntimeBridge.style4TabClosing();
         } else {
-            RuntimeBridge.renderClosingTab(tabList, graphics);
+            kuruma$tabPending |= RuntimeBridge.tabClosing();
         }
     }
 
