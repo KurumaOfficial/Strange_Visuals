@@ -15,6 +15,8 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO;
+using System.Runtime;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using Windows.Foundation;
@@ -30,6 +32,16 @@ internal static class MediaHelper
     // cover is missing is asked again a few times, about a second apart (ADR-0465).
     private const int CoverRetries = 4;
     private const int CoverRetryMillis = 1000;
+    // Every poll leaves a few WinRT wrappers and strings behind; the heap creeps up by ~0.04 MB/s until a GC.
+    // Once a minute (and after start-up and each cover) the helper collects and hands its idle pages back to
+    // Windows, so it stays at a few MB of working set instead of tens (ADR-0471).
+    private const int TrimMillis = 60000;
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr GetCurrentProcess();
+
+    [DllImport("kernel32.dll")]
+    private static extern bool SetProcessWorkingSetSize(IntPtr process, IntPtr minimum, IntPtr maximum);
 
     private static readonly object Gate = new object();
     private static GlobalSystemMediaTransportControlsSessionManager manager;
@@ -42,6 +54,8 @@ internal static class MediaHelper
         // A windowless helper has no console to set encodings on: wrap the redirected handles directly.
         Out = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false));
         In = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));
+        // No background GC thread: a helper this small has nothing to gain from concurrent collections.
+        GCSettings.LatencyMode = GCLatencyMode.Batch;
         try
         {
             manager = Await(GlobalSystemMediaTransportControlsSessionManager.RequestAsync());
@@ -59,8 +73,17 @@ internal static class MediaHelper
         long lastSent = 0;
         int coverRetriesLeft = 0;
         long nextCoverTry = 0;
+        bool trimSoon = true;
+        long nextTrim = Environment.TickCount + TrimMillis;
         while (running)
         {
+            long tick = Environment.TickCount;
+            if (trimSoon || tick - nextTrim >= 0)
+            {
+                Trim();
+                trimSoon = false;
+                nextTrim = tick + TrimMillis;
+            }
             try
             {
                 GlobalSystemMediaTransportControlsSession session = manager.GetCurrentSession();
@@ -108,6 +131,7 @@ internal static class MediaHelper
                     if (track != lastTrack)
                     {
                         lastTrack = track;
+                        trimSoon = true;
                         if (SendCover(props.Thumbnail))
                         {
                             coverRetriesLeft = 0;
@@ -134,6 +158,21 @@ internal static class MediaHelper
             Thread.Sleep(PollMillis);
         }
         return 0;
+    }
+
+    /** Collects the garbage of past polls and returns the idle pages to Windows (they come back on demand). */
+    private static void Trim()
+    {
+        try
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+            SetProcessWorkingSetSize(GetCurrentProcess(), new IntPtr(-1), new IntPtr(-1));
+        }
+        catch (Exception)
+        {
+        }
     }
 
     /** Emits the cover and returns true, or returns false when the player has none (yet). */
