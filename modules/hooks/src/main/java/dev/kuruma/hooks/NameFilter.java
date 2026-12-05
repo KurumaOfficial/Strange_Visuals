@@ -20,11 +20,47 @@ final class NameFilter {
     private Pattern pattern;
     private Map<String, String> aliases = Map.of();
 
+    // P-14: most lines hold no protected name, so the scan reuses one buffer, one style list, one matcher and one
+    // sink - on the thread that first used the filter (the render thread); any other thread gets fresh ones.
+    private Thread owner;
+    private final StringBuilder plainScratch = new StringBuilder();
+    private final List<StyledRange> stylesScratch = new ArrayList<>();
+    private Matcher matcherScratch;
+    private StringBuilder sinkPlain;
+    private List<StyledRange> sinkStyles;
+    private final net.minecraft.util.FormattedCharSink sink = (index, style, codePoint) -> {
+        if (sinkStyles.isEmpty() || !sinkStyles.getLast().style().equals(style)) {
+            sinkStyles.add(new StyledRange(sinkPlain.length(), style));
+        }
+        sinkPlain.appendCodePoint(codePoint);
+        return true;
+    };
+
+    private boolean owned() {
+        Thread current = Thread.currentThread();
+        if (owner == null) {
+            owner = current;
+        }
+        return owner == current;
+    }
+
+    /** A matcher over {@code text}: the kept one, reset, on the owning thread. */
+    private Matcher matcher(CharSequence text, boolean owned) {
+        if (!owned) {
+            return pattern.matcher(text);
+        }
+        if (matcherScratch == null || matcherScratch.pattern() != pattern) {
+            matcherScratch = pattern.matcher(text);
+            return matcherScratch;
+        }
+        return matcherScratch.reset(text);
+    }
+
     CharSequence apply(CharSequence text, NameProtectValue value) {
         if (text.isEmpty() || !hasAliases(value)) {
             return text;
         }
-        Matcher matcher = pattern.matcher(text);
+        Matcher matcher = matcher(text, owned());
         if (!matcher.find()) {
             return text;
         }
@@ -39,16 +75,30 @@ final class NameFilter {
         if (!hasAliases(value) || text == FormattedCharSequence.EMPTY) {
             return text;
         }
-        StringBuilder plain = new StringBuilder();
-        List<StyledRange> styles = new ArrayList<>();
-        text.accept((index, style, codePoint) -> {
-            if (styles.isEmpty() || !styles.getLast().style().equals(style)) {
-                styles.add(new StyledRange(plain.length(), style));
+        boolean owned = owned();
+        StringBuilder plain = owned ? plainScratch : new StringBuilder();
+        List<StyledRange> styles = owned ? stylesScratch : new ArrayList<>();
+        plain.setLength(0);
+        styles.clear();
+        if (owned) {
+            sinkPlain = plain;
+            sinkStyles = styles;
+            try {
+                text.accept(sink);
+            } finally {
+                sinkPlain = null;
+                sinkStyles = null;
             }
-            plain.appendCodePoint(codePoint);
-            return true;
-        });
-        Matcher matcher = pattern.matcher(plain);
+        } else {
+            text.accept((index, style, codePoint) -> {
+                if (styles.isEmpty() || !styles.getLast().style().equals(style)) {
+                    styles.add(new StyledRange(plain.length(), style));
+                }
+                plain.appendCodePoint(codePoint);
+                return true;
+            });
+        }
+        Matcher matcher = matcher(plain, owned);
         if (!matcher.find()) {
             return text;
         }

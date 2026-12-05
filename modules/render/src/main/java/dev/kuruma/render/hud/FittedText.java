@@ -29,14 +29,19 @@ public final class FittedText {
     }
 
     static String cut(FontFamily family, float size, String text, float maxWidth) {
-        if (text.isEmpty() || Fonts.width(family, size, text) <= maxWidth) {
+        return cut(text, maxWidth, line -> Fonts.width(family, size, line));
+    }
+
+    /** {@code text} cut a code point at a time, trailing spaces dropped, until it and "…" fit {@code maxWidth}. */
+    static String cut(String text, float maxWidth, java.util.function.ToDoubleFunction<String> width) {
+        if (text.isEmpty() || width.applyAsDouble(text) <= maxWidth) {
             return text;
         }
         int end = text.length();
         while (end > 0) {
             end = text.offsetByCodePoints(end, -1);
             String candidate = text.substring(0, end).stripTrailing() + "…";
-            if (Fonts.width(family, size, candidate) <= maxWidth) {
+            if (width.applyAsDouble(candidate) <= maxWidth) {
                 return candidate;
             }
         }

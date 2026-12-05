@@ -2,6 +2,7 @@ package dev.kuruma.features.hud;
 
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.hud.CachedFormat;
 import dev.kuruma.api.hud.GraphView;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
@@ -19,6 +20,13 @@ import net.minecraft.client.Minecraft;
  * change, not the size; the latest reading is written beside the name.
  */
 public final class GraphFeature extends Feature implements GraphView {
+    /** The language keys of the sources, built once (P-16). */
+    private static final String[] SOURCE_KEYS = java.util.Arrays.stream(Source.values())
+        .map(source -> "feature.graph.source." + source.name().toLowerCase(Locale.ROOT)).toArray(String[]::new);
+    /** The reading, formatted only when it changes (P-16). */
+    private final CachedFormat speedText = new CachedFormat(Locale.ROOT, "%.1f");
+    private final CachedFormat wholeText = new CachedFormat(Locale.ROOT, "%d");
+
 
     /** What the graph draws. */
     public enum Source {
@@ -101,8 +109,8 @@ public final class GraphFeature extends Feature implements GraphView {
         }
         raw[count++] = reading;
         normalise(raw, count, levels);
-        label = lang.get("feature.graph.source." + which.name().toLowerCase(Locale.ROOT));
-        value = which == Source.SPEED ? String.format(Locale.ROOT, "%.1f", reading) : Integer.toString(Math.round(reading));
+        label = lang.get(SOURCE_KEYS[which.ordinal()]);
+        value = which == Source.SPEED ? speedText.of(reading) : wholeText.of(Math.round(reading));
     }
 
     @Override

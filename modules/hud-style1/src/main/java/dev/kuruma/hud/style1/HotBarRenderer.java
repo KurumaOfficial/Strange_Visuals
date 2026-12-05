@@ -1,12 +1,12 @@
 package dev.kuruma.hud.style1;
 
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.hud.CachedFormat;
 import dev.kuruma.api.hud.HotBarView;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.render.Argb;
 import dev.kuruma.render.Draw;
-import dev.kuruma.render.hud.CachedFormat;
 import dev.kuruma.render.hud.HotbarSelection;
 import dev.kuruma.render.FontFamily;
 import dev.kuruma.render.Fonts;

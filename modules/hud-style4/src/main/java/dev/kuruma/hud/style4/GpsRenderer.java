@@ -1,5 +1,6 @@
 package dev.kuruma.hud.style4;
 
+import dev.kuruma.api.hud.CachedFormat;
 import dev.kuruma.render.Argb;
 import dev.kuruma.api.anim.ColorCycles;
 import dev.kuruma.api.hud.GpsView;
@@ -9,7 +10,6 @@ import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
 import dev.kuruma.render.SurfaceLook;
 import dev.kuruma.render.WaypointMarks;
-import dev.kuruma.render.hud.CachedFormat;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;

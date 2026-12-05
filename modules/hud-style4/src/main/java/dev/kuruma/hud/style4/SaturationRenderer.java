@@ -1,9 +1,9 @@
 package dev.kuruma.hud.style4;
 
+import dev.kuruma.api.hud.CachedFormat;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.SaturationView;
-import dev.kuruma.render.hud.CachedFormat;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;

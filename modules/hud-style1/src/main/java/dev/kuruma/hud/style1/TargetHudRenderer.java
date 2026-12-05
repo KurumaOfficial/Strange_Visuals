@@ -1,6 +1,7 @@
 package dev.kuruma.hud.style1;
 
 import dev.kuruma.api.client.ClientTheme;
+import dev.kuruma.api.hud.CachedFormat;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.TargetHudView;
@@ -11,7 +12,6 @@ import dev.kuruma.render.Style7Font;
 import dev.kuruma.render.Style7Look;
 import dev.kuruma.render.Style7Tones;
 import dev.kuruma.render.TargetHudParticles;
-import dev.kuruma.render.hud.CachedFormat;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;

@@ -447,27 +447,41 @@ final class KillFormEffect {
         }
     }
 
+    /** The edge weights of a spike triangle's three corners. */
+    private static final float[][] SPIKE_EDGES = {{0, 1, 1}, {1, 0, 1}, {1, 1, 0}};
+    /** Scratch for {@link #spike}, render thread only (P-11): the same arithmetic as fresh vectors, none made. */
+    private static final Vector3f SPIKE_BASE = new Vector3f();
+    private static final Vector3f SPIKE_DIR = new Vector3f();
+    private static final Vector3f SPIKE_SIDE = new Vector3f();
+    private static final Vector3f SPIKE_OTHER = new Vector3f();
+    private static final Vector3f SPIKE_TIP = new Vector3f();
+    private static final Vector3f SPIKE_PIVOT = new Vector3f();
+    private static final Vector3f[] SPIKE_RING = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
+
     /** A four-sided ice spike, its triangles as one chunk with the spike's random number. */
     private static int spike(ByteBuffer buffer, Form form, float[] s, float grow) {
-        Vector3f base = new Vector3f(s[0], s[1], s[2]);
-        Vector3f dir = new Vector3f(s[3], s[4], s[5]);
-        Vector3f side = new Vector3f(dir).cross(0.0f, 1.0f, 0.0f);
+        Vector3f base = SPIKE_BASE.set(s[0], s[1], s[2]);
+        Vector3f dir = SPIKE_DIR.set(s[3], s[4], s[5]);
+        Vector3f side = SPIKE_SIDE.set(dir).cross(0.0f, 1.0f, 0.0f);
         if (side.lengthSquared() < 1.0e-4f) {
             side.set(1.0f, 0.0f, 0.0f);
         }
         side.normalize();
-        Vector3f other = new Vector3f(dir).cross(side).normalize();
+        Vector3f other = SPIKE_OTHER.set(dir).cross(side).normalize();
         float width = 0.055f * (0.6f + s[6]);
-        Vector3f tip = new Vector3f(base).fma(s[6] * grow, dir);
-        Vector3f[] ring = {new Vector3f(base).fma(width, side), new Vector3f(base).fma(width, other),
-            new Vector3f(base).fma(-width, side), new Vector3f(base).fma(-width, other)};
-        Vector3f pivot = new Vector3f(base).fma(s[6] * 0.4f, dir);
+        Vector3f tip = SPIKE_TIP.set(base).fma(s[6] * grow, dir);
+        Vector3f[] ring = SPIKE_RING;
+        ring[0].set(base).fma(width, side);
+        ring[1].set(base).fma(width, other);
+        ring[2].set(base).fma(-width, side);
+        ring[3].set(base).fma(-width, other);
+        Vector3f pivot = SPIKE_PIVOT.set(base).fma(s[6] * 0.4f, dir);
         for (int i = 0; i < 4; i++) {
-            Vector3f[] triangle = {ring[i], ring[(i + 1) % 4], tip};
-            float[][] edges = {{0, 1, 1}, {1, 0, 1}, {1, 1, 0}};
             for (int k = 0; k < 3; k++) {
-                ModelForms.put(buffer, triangle[k].x, triangle[k].y, triangle[k].z, 0, 0, pivot.x, pivot.y, pivot.z,
-                    s[7], 2.0f, 0.25f, s[7], edges[k][0], edges[k][1], edges[k][2], 1, 1, 1);
+                Vector3f corner = k == 0 ? ring[i] : k == 1 ? ring[(i + 1) % 4] : tip;
+                float[] edge = SPIKE_EDGES[k];
+                ModelForms.put(buffer, corner.x, corner.y, corner.z, 0, 0, pivot.x, pivot.y, pivot.z,
+                    s[7], 2.0f, 0.25f, s[7], edge[0], edge[1], edge[2], 1, 1, 1);
             }
         }
         return 12;

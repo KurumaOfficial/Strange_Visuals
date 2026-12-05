@@ -3,6 +3,7 @@ package dev.kuruma.features.hud;
 import dev.kuruma.api.client.ServerTicks;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCategory;
+import dev.kuruma.api.hud.CachedFormat;
 import dev.kuruma.api.hud.Hud;
 import dev.kuruma.api.hud.HudElements;
 import dev.kuruma.api.hud.MetricsView;
@@ -24,6 +25,15 @@ import net.minecraft.world.item.ItemStack;
  * by {@link ContainerTally}; both are off by default, and nothing is counted while both are off.
  */
 public final class MetricsFeature extends Feature implements MetricsView {
+    /** The numbers of the lines, formatted only when they change (P-16). */
+    private final CachedFormat fpsText = new CachedFormat(Locale.ROOT, "%d");
+    private final CachedFormat pingText = new CachedFormat(Locale.ROOT, "%d ms");
+    private final CachedFormat tpsText = new CachedFormat(Locale.ROOT, "%.2f");
+    private final CachedFormat speedText = new CachedFormat(Locale.ROOT, "%.2f %s");
+    private final CachedFormat durabilityText = new CachedFormat(Locale.ROOT, "%d/%d");
+    private final CachedFormat chestsText = new CachedFormat(Locale.ROOT, "%d");
+    private final CachedFormat shulkersText = new CachedFormat(Locale.ROOT, "%d");
+
 
     /** Ticks the speed is averaged over. */
     static final int SPEED_WINDOW = 10;
@@ -99,21 +109,21 @@ public final class MetricsFeature extends Feature implements MetricsView {
         stepCount = Math.min(stepCount + 1, SPEED_WINDOW);
         int line = 0;
         if (fps.get()) {
-            line = put(line, "feature.metrics.fps", Integer.toString(minecraft.getFps()), 0);
+            line = put(line, "feature.metrics.fps", fpsText.of(minecraft.getFps()), 0);
         }
         var connection = minecraft.getConnection();
         var info = connection == null ? null : connection.getPlayerInfo(player.getUUID());
         if (ping.get() && info != null && !minecraft.isLocalServer()) {
-            line = put(line, "feature.metrics.ping", info.getLatency() + " ms", 0);
+            line = put(line, "feature.metrics.ping", pingText.of(info.getLatency()), 0);
         }
         if (tps.get()) {
-            line = put(line, "feature.metrics.tps", String.format(Locale.ROOT, "%.2f", serverTicks.tps()), 0);
+            line = put(line, "feature.metrics.tps", tpsText.of(serverTicks.tps()), 0);
         }
         if (speed.get()) {
             double bps = meanSpeed(steps, stepCount);
             boolean blocks = blocksPerSecond.get();
             line = put(line, "feature.metrics.speed",
-                String.format(Locale.ROOT, "%.2f %s", blocks ? bps : bps * 3.6, lang.get(blocks
+                speedText.of(blocks ? bps : bps * 3.6, lang.get(blocks
                     ? "feature.metrics.unit.bps" : "feature.metrics.unit.kmh")), 0);
         }
         String serverBrand = connection == null ? null : connection.serverBrand();
@@ -122,14 +132,13 @@ public final class MetricsFeature extends Feature implements MetricsView {
         }
         ItemStack held = player.getMainHandItem();
         if (durability.get() && held.isDamageableItem()) {
-            line = put(line, "feature.metrics.durability", held.getMaxDamage() - held.getDamageValue() + "/"
-                + held.getMaxDamage(), held.getBarColor() | 0xFF000000);
+            line = put(line, "feature.metrics.durability", durabilityText.of(held.getMaxDamage() - held.getDamageValue(), held.getMaxDamage()), held.getBarColor() | 0xFF000000);
         }
         if (chests.get()) {
-            line = put(line, "feature.metrics.chests", Integer.toString(tally.chests(doubleChests.get())), 0);
+            line = put(line, "feature.metrics.chests", chestsText.of(tally.chests(doubleChests.get())), 0);
         }
         if (shulkers.get()) {
-            line = put(line, "feature.metrics.shulkers", Integer.toString(tally.shulkers()), 0);
+            line = put(line, "feature.metrics.shulkers", shulkersText.of(tally.shulkers()), 0);
         }
         size = line;
     }
