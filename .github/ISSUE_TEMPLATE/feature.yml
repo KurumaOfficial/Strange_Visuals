@@ -1,0 +1,21 @@
+name: Функция или стиль
+description: Новая функция, элемент HUD или доработка стиля
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Что нужно
+      description: Как это должно выглядеть и вести себя в игре.
+    validations:
+      required: true
+  - type: input
+    id: style
+    attributes:
+      label: Стиль
+      description: Номер стиля (1–9) или «все».
+  - type: textarea
+    id: reference
+    attributes:
+      label: Как это сделано в эталоне
+      description: Кадр или описание поведения. Код эталонов сюда не переносится, только поведение и вид.

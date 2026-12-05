@@ -1,0 +1,38 @@
+name: Баг
+description: Что-то работает не так, как должно
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Что происходит
+      description: Что видно в игре и чего вы ожидали вместо этого.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как повторить
+      placeholder: |
+        1. Стиль меню / HUD: …
+        2. Включить функцию …
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версия
+      description: Коммит или имя jar.
+      placeholder: Strange-0.1.0.jar, f2143ac7a
+  - type: textarea
+    id: log
+    attributes:
+      label: Лог
+      description: Строки из `logs/latest.log` с ошибкой. Уберите из них имя пользователя и пути.
+      render: text
+  - type: textarea
+    id: shots
+    attributes:
+      label: Кадры
+      description: Скриншот или видео, если баг видно.
