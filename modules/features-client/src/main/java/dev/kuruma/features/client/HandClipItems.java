@@ -37,9 +37,11 @@ final class HandClipItems {
 
     /**
      * The stack to draw in a hand: {@code real} unless the clip leaves its item out ({@code hidden}) or puts another one in
-     * ({@code marked}, an item id or {@code null}). A hand that uses an item keeps it.
+     * ({@code marked}, an item id or {@code null}). A hand that uses an item keeps it. {@code baseHidden} (ADR-0472)
+     * takes away only the real item: a marked one still shows.
      */
-    static ItemStack shown(Player player, InteractionHand hand, ItemStack real, String marked, boolean hidden) {
+    static ItemStack shown(Player player, InteractionHand hand, ItemStack real, String marked, boolean hidden,
+                           boolean baseHidden) {
         if (player.isUsingItem() && player.getUsedItemHand() == hand) {
             return real;
         }
@@ -52,6 +54,6 @@ final class HandClipItems {
                 return named;
             }
         }
-        return real;
+        return baseHidden ? ItemStack.EMPTY : real;
     }
 }

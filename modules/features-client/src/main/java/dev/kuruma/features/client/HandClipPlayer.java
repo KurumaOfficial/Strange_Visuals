@@ -88,6 +88,11 @@ final class HandClipPlayer {
     /** The clip drives both arms. */
     private static final int BOTH = -1;
 
+    /** The shield's use clip: it moves both arms but leaves the other hand's item where it is. */
+    private static final String SHIELD_USE = "use_shield";
+    /** The trident's throw clips ({@code use_trident_throw}, with loyalty, with riptide): the item has left the hand. */
+    private static final String TRIDENT_THROW = "use_trident_throw";
+
     /** How long one pose blends into the next when the clip changes, seconds. */
     static final float BLEND = 0.12f;
 
@@ -248,6 +253,23 @@ final class HandClipPlayer {
     /** Whether the playing clip moves both arms, so that the off hand is drawn although the game would leave it out. */
     boolean bothArmsShown() {
         return clip != null && clip.dualHanded();
+    }
+
+    /**
+     * Whether arm {@code arm}'s own item is out of sight because the clip needs that hand (ADR-0472): while an item is
+     * used with a {@code dual_handed} clip, the other hand's item goes (both hands are on the bow, the crossbow, the
+     * spear), except for the shield's clip, which leaves the other hand free; while the trident's throw plays, the
+     * throwing hand is empty. An item a mark puts in the hand still shows; this only hides the hand's real one.
+     */
+    boolean baseItemHidden(int arm) {
+        if (clip == null) {
+            return false;
+        }
+        int acting = actingLeft ? 1 : 0;
+        if (phase == Phase.USE_START || phase == Phase.USE_LOOP) {
+            return clip.dualHanded() && arm != acting && !SHIELD_USE.equals(clip.name());
+        }
+        return phase == Phase.MOMENT && arm == acting && clip.name().startsWith(TRIDENT_THROW);
     }
 
     private void moveTuning(double now) {

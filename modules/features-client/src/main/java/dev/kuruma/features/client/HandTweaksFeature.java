@@ -708,7 +708,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         ItemStack real = draw.stack();
         boolean marks = clipItems.get();
         ItemStack held = marks ? HandClipItems.shown(player, draw.hand(), real, clipPlayer.markedItem(side),
-            clipPlayer.markedHidden(side)) : real;
+            clipPlayer.markedHidden(side), clipPlayer.baseItemHidden(side)) : real;
         if (marks && offHand && real.isEmpty() && clipPlayer.offhandArmHidden()) {
             return true;
         }

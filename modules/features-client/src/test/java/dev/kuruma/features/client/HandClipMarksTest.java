@@ -35,8 +35,55 @@ class HandClipMarksTest {
                          "0.7083": "left_switch_item_minecraft:diamond_ore;show_offhand_if_empty;",
                          "7.4167": "left_switch_item_minecraft:diamond;",
                          "12.0": "show_left_switch_item;hide_offhand_if_empty;"},
-            "bones": {"right_arm": {"rotation": {"0": [0, 0, 0], "20": [1, 0, 0]}}}}
+            "bones": {"right_arm": {"rotation": {"0": [0, 0, 0], "20": [1, 0, 0]}}}},
+          "use_crossbow_right": {"animation_length": 1.0, "loop": true, "timeline": {"0.0": "dual_handed;"},
+            "bones": {"right_arm": {"rotation": {"0": [0, 0, 0], "1": [1, 0, 0]}}}},
+          "use_shield": {"animation_length": 1.0, "loop": true, "timeline": {"0.0": "dual_handed;"},
+            "bones": {"right_arm": {"rotation": {"0": [0, 0, 0], "1": [1, 0, 0]}}}},
+          "use_trident": {"animation_length": 1.0, "loop": true,
+            "bones": {"right_arm": {"rotation": {"0": [0, 0, 0], "1": [1, 0, 0]}}}},
+          "use_trident_throw": {"animation_length": 0.5,
+            "bones": {"right_arm": {"rotation": {"0": [0, 0, 0], "0.5": [1, 0, 0]}}}}
         }}""").getAsJsonObject(), "test"));
+
+    private static Input using(Use use, boolean left, int ticks) {
+        return new Input(false, false, use, left, Kind.OTHER, false, left, Move.NONE, Moment.NONE, ticks, false);
+    }
+
+    @Test
+    void aTwoHandedUseTakesTheOtherHandsOwnItemButNotTheShieldsClip() {
+        HandClipPlayer player = new HandClipPlayer();
+        // ADR-0472: the crossbow in the right hand needs both hands, so the left hand's item goes.
+        player.update(0, CLIPS, 1, true, using(Use.CROSSBOW, false, 2));
+        assertEquals("use_crossbow_right", player.playing());
+        assertTrue(player.baseItemHidden(1));
+        assertFalse(player.baseItemHidden(0));
+        // The shield's clip moves both arms too, but leaves the other hand's item alone.
+        player.update(0.1, CLIPS, 1, true, using(Use.SHIELD, false, 2));
+        assertEquals("use_shield", player.playing());
+        assertFalse(player.baseItemHidden(1));
+        assertFalse(player.baseItemHidden(0));
+        // Using nothing: nothing is hidden.
+        player.update(0.2, CLIPS, 1, true, using(Use.NONE, false, 0));
+        assertFalse(player.baseItemHidden(1));
+    }
+
+    @Test
+    void theThrowingHandIsEmptyWhileTheTridentsThrowPlays() {
+        HandClipPlayer player = new HandClipPlayer();
+        player.update(0, CLIPS, 1, true, using(Use.TRIDENT, false, 20));
+        assertEquals("use_trident", player.playing());
+        // Not dual_handed: neither hand loses its item while the trident is held back.
+        assertFalse(player.baseItemHidden(0));
+        assertFalse(player.baseItemHidden(1));
+        player.update(0.1, CLIPS, 1, true, using(Use.NONE, false, 0));
+        assertEquals("use_trident_throw", player.playing());
+        assertTrue(player.baseItemHidden(0));
+        assertFalse(player.baseItemHidden(1));
+        // The throw is over: the hand shows its item again.
+        player.update(0.8, CLIPS, 1, true, using(Use.NONE, false, 0));
+        assertFalse(player.baseItemHidden(0));
+    }
 
     private static Input bow(boolean left) {
         return new Input(false, false, Use.BOW, left, Kind.OTHER, false, left, Move.NONE, Moment.NONE, 4, false);

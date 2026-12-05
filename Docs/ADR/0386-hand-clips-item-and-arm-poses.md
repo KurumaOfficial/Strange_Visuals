@@ -65,4 +65,4 @@
 поза пустой руки в долях `factor`. `HandClipCuesTest`: уступка позы и возврат за заданное время, `keep_arm_tuning`, `dual_handed`.
 Игра — [ADR-0389](0389-hand-clips-sounds-and-game-check.md).
 
-**Продолжение 2026-12-04:** маятник лампы и частицы таблицы теперь читаются ([ADR-0443](0443-hand-clips-pendulum-and-particles.md)); `betterCombat` по-прежнему нет.
+**Продолжение 2026-12-04:** маятник лампы и частицы таблицы теперь читаются ([ADR-0443](0443-hand-clips-pendulum-and-particles.md)); `betterCombat` по-прежнему нет — и не будет: это совместимость со сторонним модом Better Combat ([ADR-0472](0472-hand-clips-other-hand-item-and-better-combat.md)).
