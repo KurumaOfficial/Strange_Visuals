@@ -49,9 +49,26 @@ public final class ModulesListFeature extends Feature implements ModulesListView
     }
 
     /** When a line last switched on or off. */
+    /**
+     * One feature's or group's row: whether it is on and since when, and its shown name and line, kept between ticks
+     * and rebuilt only when the translated name, the lower-case setting or the number of settings changes (P-09).
+     */
     private static final class Switch {
         boolean on;
         long at = Long.MIN_VALUE / 2;
+        String source;
+        boolean lowered;
+        String shown;
+        Line line;
+    }
+
+    /** The keys of the grouped rows, made once instead of on every tick. */
+    private static final String[] GROUP_KEYS = new String[GROUPED.length];
+
+    static {
+        for (int i = 0; i < GROUPED.length; i++) {
+            GROUP_KEYS[i] = "#" + GROUPED[i].name();
+        }
     }
 
     public ModulesListFeature() {
@@ -80,14 +97,27 @@ public final class ModulesListFeature extends Feature implements ModulesListView
         return category == FeatureCategory.HUD || category == FeatureCategory.WORLD;
     }
 
-    private void track(String key, String name, int settings, FeatureCategory category, boolean on, long now) {
-        Switch state = switches.computeIfAbsent(key, k -> new Switch());
+    /** Adds the row's shown name to the candidates and its line when it is on or fading; no allocation once cached. */
+    private void track(String key, String source, int settings, FeatureCategory category, boolean on, long now) {
+        Switch state = switches.get(key);
+        if (state == null) {
+            state = new Switch();
+            switches.put(key, state);
+        }
+        boolean lower = lowercase.get();
+        if (state.line == null || !source.equals(state.source) || state.lowered != lower || state.line.settings() != settings) {
+            state.source = source;
+            state.lowered = lower;
+            state.shown = display(source);
+            state.line = new Line(key, state.shown, settings, category);
+        }
+        candidates.add(state.shown);
         if (state.on != on) {
             state.on = on;
             state.at = now;
         }
         if (on || now - state.at < FADE_MILLIS) {
-            lines.add(new Line(key, name, settings, category));
+            lines.add(state.line);
         }
     }
 
@@ -112,18 +142,15 @@ public final class ModulesListFeature extends Feature implements ModulesListView
             if (grouped(feature.category())) {
                 continue;
             }
-            String name = display(lang.get(feature.nameKey()));
-            candidates.add(name);
-            track(feature.id(), name, feature.settingList().size(), feature.category(), on, now);
+            track(feature.id(), lang.get(feature.nameKey()), feature.settingList().size(), feature.category(), on, now);
         }
-        for (FeatureCategory category : GROUPED) {
+        for (int group = 0; group < GROUPED.length; group++) {
+            FeatureCategory category = GROUPED[group];
             boolean any = false;
             for (Feature feature : catalog.all()) {
                 any |= feature.category() == category && !feature.alwaysEnabled() && catalog.isEnabled(feature.id());
             }
-            String name = display(lang.get(category.nameKey()));
-            candidates.add(name);
-            track("#" + category.name(), name, 0, category, any, now);
+            track(GROUP_KEYS[group], lang.get(category.nameKey()), 0, category, any, now);
         }
         placeholder = lang.get(enabled == 0 ? "hud.moduleslist.none"
             : enabled == enabledHud ? "hud.moduleslist.onlyhud" : "hud.moduleslist.title");

@@ -1,6 +1,6 @@
 # ADR-0437 — Graph, Indicator и PlayerModel стиля 9 голым текстом
 
-**Статус:** принято · 2026-12-04 · ветка `agent/mio-rest-2`. Дополняет [ADR-0230](0230-hud-graph-indicator-playermodel.md) и [ADR-0411](0411-style9-own-hud-cards-partial.md).
+**Статус:** принято · 2026-12-04 · ветка `agent/mio-rest-2`. Дополняет [ADR-0230](0230-mio-hud-elements-2.md) и [ADR-0411](0411-style9-own-hud-cards-partial.md).
 
 До этого раскладка `style9` рисовала три элемента общими карточками. Теперь у неё свои рендереры в `hud-style1` (в остальных раскладках всё как было, три общие карточки вынесены в их ветки `switch`).
 
