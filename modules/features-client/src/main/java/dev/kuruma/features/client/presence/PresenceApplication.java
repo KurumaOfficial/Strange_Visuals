@@ -2,12 +2,13 @@ package dev.kuruma.features.client.presence;
 
 /**
  * The chat application the presence belongs to. Its id is public (it is in the address of the application's
- * page); it is empty until the owner adds the application, and with no id the presence does nothing.
+ * page); with no valid id the presence does nothing. Only the id is needed: the application's secret and keys stay
+ * in its settings and never belong here.
  */
 public final class PresenceApplication {
 
-    /** The id of the application, built in. Empty until the application is created (ADR-0420). */
-    public static final String BUILT_IN_ID = "";
+    /** The id of the owner's application, given on 2026-12-05 (ADR-0478). */
+    public static final String BUILT_IN_ID = "1481201879961567264";
 
     private static final int MIN_DIGITS = 17;
     private static final int MAX_DIGITS = 20;

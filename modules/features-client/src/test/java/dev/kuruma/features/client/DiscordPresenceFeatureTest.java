@@ -55,9 +55,10 @@ class DiscordPresenceFeatureTest {
     }
 
     @Test
-    void theBuiltInIdIsEmptyUntilTheOwnerAddsTheApplicationAndThenAValidOne() {
-        String id = PresenceApplication.BUILT_IN_ID;
-        assertTrue(id.isEmpty() || PresenceApplication.isValid(id), "the built-in id must be empty or 17 to 20 digits");
+    void theBuiltInIdIsTheOwnersApplication() {
+        assertEquals("1481201879961567264", PresenceApplication.BUILT_IN_ID);
+        assertTrue(PresenceApplication.isValid(PresenceApplication.BUILT_IN_ID));
+        assertEquals(PresenceApplication.BUILT_IN_ID, PresenceApplication.resolve("", PresenceApplication.BUILT_IN_ID));
     }
 
     @Test
