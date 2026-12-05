@@ -35,6 +35,7 @@ public final class HudFeatureProvider implements FeatureProvider {
         registry.register(new TotemBarFeature(saturation));
         registry.register(new UseProgressFeature());
         registry.register(new KeystrokesFeature());
+        registry.register(new MusicFeature());
         registry.register(new DirectionFeature());
         registry.register(new MetricsFeature());
         registry.register(new GraphFeature());

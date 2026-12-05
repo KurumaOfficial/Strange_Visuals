@@ -1,5 +1,7 @@
 package dev.kuruma.hud.style2;
 
+import net.minecraft.resources.Identifier;
+import dev.kuruma.render.hud.CardPicture;
 import dev.kuruma.api.hud.HudBox;
 import dev.kuruma.api.hud.HudRenderer;
 import dev.kuruma.api.hud.InfoCardView;
@@ -53,7 +55,12 @@ final class InfoCardRenderer implements HudRenderer<InfoCardView> {
         graphics.pose().scale(scale, scale);
         float width = width(view);
         Kit.round(graphics, 0, 0, width, HEIGHT, 4, kit.background(opacity));
-        Kit.item(graphics, view.icon(), PAD, (HEIGHT - ICON) / 2, ICON / 16f);
+        Identifier picture = view.picture();
+        if (picture != null) {
+            CardPicture.draw(graphics, picture, PAD, (HEIGHT - ICON) / 2, ICON, opacity);
+        } else {
+            Kit.item(graphics, view.icon(), PAD, (HEIGHT - ICON) / 2, ICON / 16f);
+        }
         float textX = PAD + ICON + 4;
         boolean detail = !view.detail().isEmpty();
         float block = detail ? VALUE + DETAIL + 1 : VALUE;

@@ -84,6 +84,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(theme));
                 put(map, HudElements.TNT_TIMER, new InfoCardRenderer(theme));
                 put(map, HudElements.FALL_DAMAGE, new InfoCardRenderer(theme));
+                put(map, HudElements.MUSIC, new InfoCardRenderer(theme));
             }
             case STYLE5 -> {
                 put(map, HudElements.GRAPH, new dev.kuruma.render.hud.GraphCard(theme, layout.look));
@@ -110,6 +111,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(theme));
                 put(map, HudElements.TNT_TIMER, new InfoCardRenderer(theme));
                 put(map, HudElements.FALL_DAMAGE, new InfoCardRenderer(theme));
+                put(map, HudElements.MUSIC, new InfoCardRenderer(theme));
             }
             case STYLE6 -> {
                 put(map, HudElements.GRAPH, new dev.kuruma.render.hud.GraphCard(theme, layout.look));
@@ -136,6 +138,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.KEYSTROKES, new Style6KeystrokesRenderer(theme));
                 put(map, HudElements.TNT_TIMER, new Style6InfoCardRenderer(theme));
                 put(map, HudElements.FALL_DAMAGE, new Style6InfoCardRenderer(theme));
+                put(map, HudElements.MUSIC, new Style6InfoCardRenderer(theme));
             }
             case STYLE7 -> {
                 put(map, HudElements.GRAPH, new dev.kuruma.render.hud.GraphCard(theme, layout.look));
@@ -162,6 +165,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(theme));
                 put(map, HudElements.TNT_TIMER, new InfoCardRenderer(theme));
                 put(map, HudElements.FALL_DAMAGE, new InfoCardRenderer(theme));
+                put(map, HudElements.MUSIC, new InfoCardRenderer(theme));
             }
             case STYLE9 -> {
                 put(map, HudElements.GRAPH, new Style9GraphRenderer(theme));
@@ -189,6 +193,7 @@ final class Style1HudStyle implements HudStyle {
                 put(map, HudElements.KEYSTROKES, new KeystrokesRenderer(theme));
                 put(map, HudElements.TNT_TIMER, new InfoCardRenderer(theme));
                 put(map, HudElements.FALL_DAMAGE, new InfoCardRenderer(theme));
+                put(map, HudElements.MUSIC, new InfoCardRenderer(theme));
             }
         }
         this.renderers = Map.copyOf(map);
@@ -220,7 +225,7 @@ final class Style1HudStyle implements HudStyle {
     private static final java.util.Set<HudElementType<?>> STYLE6_UNIT = java.util.Set.of(HudElements.WATERMARK,
         HudElements.POTIONS, HudElements.HOT_KEYS, HudElements.COOLDOWNS, HudElements.TARGET_HUD,
         HudElements.INVENTORY, HudElements.LOW_HP, HudElements.HIT_COUNTER, HudElements.USE_PROGRESS,
-        HudElements.KEYSTROKES, HudElements.TNT_TIMER, HudElements.FALL_DAMAGE);
+        HudElements.KEYSTROKES, HudElements.TNT_TIMER, HudElements.FALL_DAMAGE, HudElements.MUSIC);
 
     @Override
     public String id() {
