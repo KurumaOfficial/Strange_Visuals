@@ -1,7 +1,7 @@
 {
-  "style.gui.style5.name": "Linken",
+  "style.gui.style5.name": "Малахит",
   "style.gui.style5.desc": "Док категорий, сетка карточек и панель настроек",
-  "style.gui.style5_panel.name": "Linken Panel",
+  "style.gui.style5_panel.name": "Малахит Панель",
   "style.gui.style5_panel.desc": "Панель на каждую категорию, настройки внутри панели",
   "gui.style5.bind": "Клавиша",
   "gui.style5.choose": "Выберите",

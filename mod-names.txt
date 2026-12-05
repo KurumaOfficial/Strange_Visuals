@@ -1,10 +1,13 @@
-# Names of other mods and clients that the code must not use (ADR-0085), checked by
-# `gradlew verifyModNames` (part of `check`). Styles are numbered in code; the names stay in the
-# display values of the lang files and in Docs/ (STYLE_PORTS, THIRD_PARTY_NOTICES, ADR-0085).
+# Names of other mods and clients that the code must not use (ADR-0085) and the player must not read
+# (ADR-0481), checked by `gradlew verifyModNames` (part of `check`). Styles are numbered in code; the
+# player reads the project's own style names; the references are named in Docs/ only (STYLE_PORTS,
+# THIRD_PARTY_NOTICES, ADR-0085).
 #
 #     forbid <word>                          found anywhere inside an identifier, any letter case
 #     allow <identifier> <path glob> <reason>  exactly this identifier, in these files
 #     skip <path glob> <reason>                the file's text is not checked, its path still is
+#     shown <Word>                           not in a lang value: letter case exact, at a word's start
+#     keep <lang key glob> <Word> <reason>     a lang value where the word is an ordinary one
 #
 # An allow that matches nothing any more fails the build too.
 
@@ -17,6 +20,35 @@ forbid system
 forbid mio
 forbid dento
 forbid holo
+
+# Names the player must not read in any language (ADR-0481). A name is found at the start of a word and
+# not before a small letter: "SystemFriend" is caught, "Flowers" is not.
+shown SOUP
+shown Soup
+shown Strange
+shown Linken
+shown Pulse
+shown Rain
+shown System
+shown Mio
+shown Dento
+shown Holo
+shown Punchy
+shown Flower
+shown Neverlose
+shown Rise
+shown Beta
+
+# Lang values where such a word is an ordinary one, or the product's name.
+keep discordrpc.large.* Strange the product's name in the Discord status picture's caption (ADR-0459, ADR-0477)
+keep setting.theme.thememode.option.os System the operating system's light or dark theme
+keep setting.watermark.systeminfo.* System system information: FPS, ping, time
+keep setting.time.weather.option.rain Rain weather
+keep setting.time.downpour*.name Rain weather: the look, strength and colour of the rain
+keep setting.time.smoothweather.desc Rain weather
+keep setting.time.shaderweather.desc Rain weather
+keep setting.trinket.icontype.option.flower Flower a flower icon
+keep setting.damagenumbers.rise.name Rise damage numbers that rise
 
 # Ordinary words that contain a forbidden one; taken out of an identifier before it is checked.
 word rainbow rainbow colours

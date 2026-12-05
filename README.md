@@ -157,20 +157,21 @@ flowchart LR
 
 ## Стили
 
-| № | Эталон | Меню | HUD | Стартовый экран |
-|:---:|---|---|---|:---:|
-| 1 | SOUP | `style1` | `style1` | |
-| 2 | Strange Legacy | `style2`, `style2_new` | `style2` | ✓ |
-| 3 | Strange 2.0 Beta | `style3` | | |
-| 4 | System | `style4` | `style4` | |
-| 5 | Linken | `style5`, `style5_panel` | `style5` | ✓ |
-| 6 | Pulse | `style6` | `style6` | ✓ |
-| 7 | Rain | `style7` | `style7` | ✓ |
-| 8 | Strange 2.0 | | `style8`, `style8_classic` | ✓ |
-| 9 | Mio | `style9` | `style9` | |
+| № | В игре | Эталон | Меню | HUD | Стартовый экран |
+|:---:|---|---|---|---|:---:|
+| 1 | Компакт / Compact | SOUP | `style1` | `style1` | |
+| 2 | Аметист / Amethyst | Strange Legacy | `style2`, `style2_new` | `style2` | ✓ |
+| 3 | Капсула / Capsule | Strange 2.0 Beta | `style3` | | |
+| 4 | Графит / Graphite | System | `style4` | `style4` | |
+| 5 | Малахит / Malachite | Linken | `style5`, `style5_panel` | `style5` | ✓ |
+| 6 | Сумрак / Dusk | Pulse | `style6` | `style6` | ✓ |
+| 7 | Обсидиан / Obsidian | Rain | `style7` | `style7` | ✓ |
+| 8 | Кварц / Quartz | Strange 2.0 | | `style8`, `style8_classic` | ✓ |
+| 9 | Лаванда / Lavender | Mio | `style9` | `style9` | |
 
-В коде стили называются только номерами ([ADR-0085](Docs/ADR/0085-numbered-style-names.md)): названий
-чужих модов в исходниках нет, это проверяет гейт `verifyModNames`. Покрытие каждого эталона —
+В коде стили называются только номерами ([ADR-0085](Docs/ADR/0085-numbered-style-names.md)), игрок видит
+свои названия из столбца «В игре» ([ADR-0481](Docs/ADR/0481-own-style-names-for-the-player.md)): названий
+чужих модов нет ни в исходниках, ни в текстах игры, это проверяет гейт `verifyModNames`. Покрытие каждого эталона —
 [`Docs/REFERENCE_STATUS.md`](Docs/REFERENCE_STATUS.md) и [`Docs/TRANSFER_QUEUE.md`](Docs/TRANSFER_QUEUE.md).
 
 ## Гейты сборки

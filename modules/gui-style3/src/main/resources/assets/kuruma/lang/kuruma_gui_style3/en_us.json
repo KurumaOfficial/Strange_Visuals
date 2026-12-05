@@ -1,6 +1,6 @@
 {
-  "style.gui.style3.name": "Strange Beta",
-  "style.gui.style3.desc": "Strange 2.0 menu with a separate settings pane",
+  "style.gui.style3.name": "Capsule",
+  "style.gui.style3.desc": "Quartz menu with a separate settings pane",
   "gui.style3.bind": "Key",
   "gui.style3.choose": "Choose",
   "gui.style3.configs": "Configs",
