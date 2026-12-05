@@ -1,6 +1,7 @@
 package dev.kuruma.features.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -34,6 +35,16 @@ class HandClipPlayerTest {
 
     private static Input input(float swing, boolean mining, Use use, Kind kind) {
         return new Input(swing > 0, mining, use, false, kind, false, false);
+    }
+
+    @Test
+    void usingAShieldPlaysNoClipAndEveryOtherUseStillDoes() {
+        assertFalse(HandClipPlayer.playsClip(Use.SHIELD));
+        for (Use use : Use.values()) {
+            if (use != Use.SHIELD) {
+                assertTrue(HandClipPlayer.playsClip(use), use.name());
+            }
+        }
     }
 
     @Test

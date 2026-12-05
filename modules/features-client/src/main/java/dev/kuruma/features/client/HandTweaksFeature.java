@@ -447,7 +447,7 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
         HandClipPlayer.Use use = HandClipPlayer.Use.NONE;
         boolean useLeft = false;
         ItemStack acting = player.getMainHandItem();
-        if (player.isUsingItem()) {
+        if (player.isUsingItem() && HandClipPlayer.playsClip(useOf(player.getUseItem()))) {
             ItemStack used = player.getUseItem();
             use = useOf(used);
             boolean mainUsed = player.getUsedItemHand() == InteractionHand.MAIN_HAND;
@@ -703,9 +703,13 @@ public final class HandTweaksFeature extends Feature implements HandTransform, A
             // A map in the main hand and nothing in the other: the game holds it in both hands, and so do we (ADR-0442).
             return offHand;
         }
+        ItemStack real = draw.stack();
+        if (real.is(Items.SHIELD)) {
+            // The game draws a shield and raises it (ADR-0480): through the rig it hung edge-on or out of sight.
+            return false;
+        }
         boolean right = draw.arm() == HumanoidArm.RIGHT;
         int side = right ? 0 : 1;
-        ItemStack real = draw.stack();
         boolean marks = clipItems.get();
         ItemStack held = marks ? HandClipItems.shown(player, draw.hand(), real, clipPlayer.markedItem(side),
             clipPlayer.markedHidden(side), clipPlayer.baseItemHidden(side)) : real;

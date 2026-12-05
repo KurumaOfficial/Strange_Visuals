@@ -498,6 +498,15 @@ final class HandClipPlayer {
         return "attack_" + (combo % count + 1);
     }
 
+    /**
+     * Whether using an item plays a clip. The shield's does not (ADR-0480): the game draws the shield hand and raises
+     * the shield itself, and the other hand goes on with its own clip; the set's {@code use_shield} turned both arms a
+     * quarter round, which showed the shield edge-on.
+     */
+    static boolean playsClip(Use use) {
+        return use != Use.SHIELD;
+    }
+
     /** Start, loop and end clip of using an item, each {@code null} when the use does not have it. */
     static String[] useClips(Use use, boolean left) {
         return useClips(use, left, 0);
