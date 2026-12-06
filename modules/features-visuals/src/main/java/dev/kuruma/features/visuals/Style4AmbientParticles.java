@@ -131,8 +131,10 @@ final class Style4AmbientParticles {
                 if (alpha <= 0.01f || !particle.near(eye, reachSquared)) {
                     continue;
                 }
+                // Turned in the world's axes, not the camera's: a shape locked to the camera looked the same from every
+                // side, flat, as if painted (ADR-0497).
                 model.set(pose).translate((float) (particle.x - eye.x), (float) (particle.y - eye.y), (float) (particle.z - eye.z))
-                    .rotate(camera.rotation()).rotateXYZ(particle.rx, particle.ry, particle.rz).scale(particle.size);
+                    .rotateXYZ(particle.rx, particle.ry, particle.rz).scale(particle.size);
                 ParticleSystem.style4Wireframe(lines, model, mode == Style4Mode.CUBES, ColorCycles.fade(color, alpha));
             }
         }

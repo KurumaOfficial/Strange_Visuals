@@ -269,6 +269,11 @@ final class DockRows {
             return false;
         }
 
+        /** The wheel over what is open; returns whether it took it. */
+        boolean scrollOver(double mouseX, double mouseY, double amount) {
+            return false;
+        }
+
         void close() {
         }
 
@@ -542,6 +547,8 @@ final class DockRows {
     static final class Choice extends DockRow {
         private static final float BUTTON = 17;
         private static final float PAD = 6;
+        /** Lines the open list shows at most; more scroll inside it (ADR-0495: 41 hit sounds ran off the screen). */
+        static final int MAX_LINES = 9;
         private final Supplier<List<String>> labels;
         private final IntPredicate chosen;
         private final IntConsumer pick;
@@ -555,6 +562,9 @@ final class DockRows {
         private float buttonY;
         private float buttonWidth;
         private float listHeight;
+        /** How far the open list is scrolled, in units; and how far it can go. */
+        private float listScroll;
+        private float maxListScroll;
 
         Choice(Setting<?> setting, Supplier<List<String>> labels, IntPredicate chosen, IntConsumer pick,
                boolean several, MenuWidgetHost host) {
@@ -633,7 +643,22 @@ final class DockRows {
             // Style 6's indicator is a dash 6 by 1.5.
             paint.rect(arrowX, buttonY + BUTTON / 2 - 0.75f, 6, 1.5f, 0, DockTones.fade(tones.white, alpha));
             step = line(paint);
-            listHeight = options.size() * (step + 2) - 2 * (options.size() - 1) + PAD * 2 - 8;
+            int lines = Math.min(options.size(), MAX_LINES);
+            listHeight = lines * (step + 2) - 2 * (lines - 1) + PAD * 2 - 8;
+            maxListScroll = Math.max(0, (options.size() - lines) * step);
+            listScroll = Math.clamp(listScroll, 0, maxListScroll);
+        }
+
+        /** Lines the list can hold, of {@code options}. */
+        static int shownLines(int options) {
+            return Math.min(options, MAX_LINES);
+        }
+
+        /** Where the list starts scrolled to show {@code chosen} near its middle. */
+        static float scrollFor(int chosen, int options, float line) {
+            int lines = shownLines(options);
+            float max = Math.max(0, (options - lines) * line);
+            return Math.clamp((chosen - (lines - 1) / 2) * line, 0, max);
         }
 
         /** Style 6's step between options: its line height measured at twice the size, less 2. */
@@ -665,7 +690,7 @@ final class DockRows {
             float glyphs = line + 2;
             paint.graphics().enableScissor((int) Math.floor(buttonX), (int) Math.floor(top),
                 (int) Math.ceil(buttonX + buttonWidth), (int) Math.ceil(top + height));
-            float first = top + PAD * open;
+            float first = top + PAD * open - listScroll;
             int pointed = (int) Math.floor((mouseY - first) / line);
             boolean overList = mouseX >= buttonX && mouseX <= buttonX + buttonWidth && pointed >= 0
                 && pointed < options.size() && mouseY - (first + pointed * line) < glyphs && open > 0.8f;
@@ -677,11 +702,22 @@ final class DockRows {
                 if (rowTop > top + height) {
                     break;
                 }
+                if (rowTop + line < top) {
+                    continue;
+                }
                 boolean over = overList && i == pointed;
                 DockAnim lit = optionHover.get(i);
                 lit.to(over ? 1 : 0, 0.12, DockAnim.OUT_QUAD);
                 int color = chosen.test(i) ? tones.white : DockTones.mix(tones.dim, tones.option, lit.get());
                 label(paint, TEXT, options.get(i), buttonX + PAD, rowTop, DockTones.fade(color, alpha * shown));
+            }
+            if (maxListScroll > 0) {
+                // a thin bar on the list's right edge: where in the options the shown lines are
+                float track = height - PAD * 2;
+                float thumb = Math.max(8, track * (height / (height + maxListScroll)));
+                float thumbY = top + PAD + (track - thumb) * (listScroll / maxListScroll);
+                paint.rect(buttonX + buttonWidth - 3.5f, thumbY, 1.5f, thumb, 0.75f,
+                    DockTones.fade(tones.dim, alpha * shown));
             }
             paint.graphics().disableScissor();
         }
@@ -701,7 +737,7 @@ final class DockRows {
                 return false;
             }
             float line = step;
-            float first = top + PAD * opening.get();
+            float first = top + PAD * opening.get() - listScroll;
             int index = (int) Math.floor((mouseY - first) / line);
             List<String> options = labels.get();
             if (index >= 0 && index < options.size()) {
@@ -713,6 +749,15 @@ final class DockRows {
                     close();
                 }
             }
+            return true;
+        }
+
+        @Override
+        boolean scrollOver(double mouseX, double mouseY, double amount) {
+            if (!opened || maxListScroll <= 0 || !points(mouseX, mouseY)) {
+                return false;
+            }
+            listScroll = Math.clamp(listScroll - (float) amount * step, 0, maxListScroll);
             return true;
         }
 
@@ -736,6 +781,14 @@ final class DockRows {
             if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && Row.inside(mouseX, mouseY, buttonX, buttonY, buttonWidth, BUTTON)) {
                 opened = !opened;
                 opening.to(opened ? 1 : 0, opened ? 0.2 : 0.15, DockAnim.OUT_QUAD);
+                if (opened) {
+                    List<String> options = labels.get();
+                    int first = 0;
+                    while (first < options.size() && !chosen.test(first)) {
+                        first++;
+                    }
+                    listScroll = first < options.size() ? scrollFor(first, options.size(), step) : 0;
+                }
                 return true;
             }
             return false;

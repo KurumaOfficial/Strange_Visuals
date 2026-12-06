@@ -95,7 +95,10 @@ vec3 sunset(vec3 d, float t) {
     vec3 zenith  = vec3(0.04, 0.06, 0.22);
     vec3 col = mix(horizon, mid, smoothstep(0.0, 0.35, ty));
     col = mix(col, zenith, smoothstep(0.35, 0.9, ty));
-    vec3 sunDir = normalize(vec3(cos(t * 0.2), 0.05, sin(t * 0.2)));
+    // ADR-0496: the sun goes where the game's sun is (east to west over the top), handed in the axes' fourth
+    // components; the reference's sun circled the horizon. Without it, the reference's path.
+    vec3 gameSun = vec3(CamForward.w, CamRight.w, CamUp.w);
+    vec3 sunDir = dot(gameSun, gameSun) > 0.5 ? gameSun : normalize(vec3(cos(t * 0.2), 0.05, sin(t * 0.2)));
     float sunAmt = pow(clamp(dot(d, sunDir), 0.0, 1.0), 64.0);
     col += vec3(1.0, 0.85, 0.6) * sunAmt;
     return col;

@@ -204,6 +204,16 @@ public final class RuntimeBridge {
         }
     }
 
+    /**
+     * Whether the sky shader painted over vanilla's sky has a sun of its own (the sixth style's Sunset): vanilla then leaves
+     * out its sun, moon, stars and sunrise glow, which stood beside the shader's sun (ADR-0496).
+     */
+    public static boolean skyShaderOwnsSun() {
+        dev.kuruma.api.client.SkyShader sky = override(OverrideSlots.SKY_SHADER);
+        return sky != null && !sky.replacesSky() && sky.style8() == null
+            && dev.kuruma.render.ProceduralSky.ownsSun(sky.mode());
+    }
+
     /** Whether the eighth style's sky is painted: vanilla then leaves out its sunrise glow and the dark disc (ADR-0216). */
     public static boolean style8SkyActive() {
         dev.kuruma.api.client.SkyShader sky = override(OverrideSlots.SKY_SHADER);

@@ -1,0 +1,26 @@
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 20.0 -> 19.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 19.0 -> 18.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 18.0 -> 17.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 17.0 -> 16.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 16.0 -> 15.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 15.0 -> 14.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 14.0 -> 13.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 13.0 -> 12.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 12.0 -> 11.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 11.0 -> 10.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 10.0 -> 9.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 9.0 -> 8.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 8.0 -> 7.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 7.0 -> 6.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 6.0 -> 5.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 5.0 -> 4.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 4.0 -> 3.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 3.0 -> 2.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 2.0 -> 1.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (Minecraft) [System] [CHAT] [Fake] lost a totem (1)
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 1.0 -> 9.0, off hand 0 minecraft:air
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 9.0 -> 8.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 8.0 -> 7.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 7.0 -> 6.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 6.0 -> 5.0, off hand 1 minecraft:totem_of_undying
+[Render thread/INFO] (kuruma/qa) qa hit minecraft:player: health and absorption 5.0 -> 4.0, off hand 1 minecraft:totem_of_undying

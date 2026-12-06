@@ -301,7 +301,8 @@ public final class ParticleSystem {
                 segment(lines, pose, vertices[CUBE_EDGES[e]], vertices[CUBE_EDGES[e + 1]], color);
             }
         } else {
-            turn.rotationY(angle);
+            // the reference spins the tetrahedron about z by the angle, then about y (ADR-0497)
+            turn.rotationZ(angle).rotateY(angle);
             vertices[0].set(0, 0, size * SQRT_6 / 4f);
             vertices[1].set(-half, -size * SQRT_3 / 6f, -size * SQRT_6 / 12f);
             vertices[2].set(half, -size * SQRT_3 / 6f, -size * SQRT_6 / 12f);
@@ -313,12 +314,20 @@ public final class ParticleSystem {
         }
     }
 
-    /** Turns the first {@code count} vertices, moves them to the shape's centre, then into the world. */
+    /**
+     * Turns the first {@code count} vertices in the world's own axes and puts them about the shape's centre, which stands
+     * where the reference's does (half a size off the particle in the billboard). The reference turned the shape in the
+     * billboard's axes, so it looked the same from every side, a drawing of a cube that followed the camera; turned in the
+     * world, it shows its sides as the player walks round it (ADR-0497).
+     */
     private void place(int count, float x, float y, float z, float half) {
+        Vector3f centre = facing(half, half, half);
+        float cx = x + centre.x;
+        float cy = y + centre.y;
+        float cz = z + centre.z;
         for (int i = 0; i < count; i++) {
             Vector3f v = turn.transform(vertices[i]);
-            Vector3f at = facing(v.x + half, v.y + half, v.z + half);
-            v.set(x + at.x, y + at.y, z + at.z);
+            v.set(cx + v.x * UNIT, cy + v.y * UNIT, cz + v.z * UNIT);
         }
     }
 

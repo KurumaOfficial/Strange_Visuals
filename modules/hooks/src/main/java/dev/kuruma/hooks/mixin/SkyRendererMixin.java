@@ -25,11 +25,25 @@ abstract class SkyRendererMixin {
         dev.kuruma.hooks.RuntimeBridge.drawSkyShader();
     }
 
-    /** The eighth style's sky has no sunrise glow (ADR-0216). */
+    /** The eighth style's sky has no sunrise glow (ADR-0216), nor a sky shader with its own sun (ADR-0496). */
     @org.spongepowered.asm.mixin.injection.Inject(method = "renderSunriseAndSunset", at = @At("HEAD"), cancellable = true)
     private void kuruma$noSunriseGlow(com.mojang.blaze3d.vertex.PoseStack pose, float sunAngle, int color,
                                       org.spongepowered.asm.mixin.injection.callback.CallbackInfo callbackInfo) {
-        if (dev.kuruma.hooks.RuntimeBridge.style8SkyActive()) {
+        if (dev.kuruma.hooks.RuntimeBridge.style8SkyActive() || dev.kuruma.hooks.RuntimeBridge.skyShaderOwnsSun()) {
+            callbackInfo.cancel();
+        }
+    }
+
+    /**
+     * Takes the sun's angle for a sky shader whose sun follows it, and leaves out the game's sun, moon and stars under a
+     * sky shader that paints its own (ADR-0496).
+     */
+    @org.spongepowered.asm.mixin.injection.Inject(method = "renderSunMoonAndStars", at = @At("HEAD"), cancellable = true)
+    private void kuruma$ownSun(com.mojang.blaze3d.vertex.PoseStack pose, float sunAngle, float moonAngle, float starAngle,
+                               net.minecraft.world.level.MoonPhase phase, float rain, float stars,
+                               org.spongepowered.asm.mixin.injection.callback.CallbackInfo callbackInfo) {
+        dev.kuruma.render.ProceduralSky.sunAngle(sunAngle);
+        if (dev.kuruma.hooks.RuntimeBridge.skyShaderOwnsSun()) {
             callbackInfo.cancel();
         }
     }

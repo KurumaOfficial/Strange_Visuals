@@ -53,6 +53,12 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
     }
 
     private static final int FAKE_ID = Integer.MIN_VALUE + 1;
+    /** What a totem leaves above the last health point: the eight points of Absorption II. */
+    static final float TOTEM_ABSORPTION_POINTS = 8.0f;
+    private static final net.minecraft.world.entity.ai.attributes.AttributeModifier TOTEM_ABSORPTION =
+        new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+            net.minecraft.resources.Identifier.fromNamespaceAndPath("kuruma", "fake_player_totem_absorption"),
+            TOTEM_ABSORPTION_POINTS, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE);
     /** The name above the copy unless the player sets one. */
     static final String DEFAULT_NAME = "[Fake]";
 
@@ -230,7 +236,14 @@ public final class FakePlayerFeature extends Feature implements Attacks.Listener
         }
         if (autoTotem.get() && fake.getOffhandItem().is(Items.TOTEM_OF_UNDYING) && fake.getHealth() + fake.getAbsorptionAmount() <= damage) {
             fake.setHealth(1);
-            fake.setAbsorptionAmount(8);
+            // The totem's Absorption II: eight points. A client-only copy gets no effect's attribute from a server, so its
+            // ceiling on absorption is raised here; at the default ceiling of nothing the eight points were cut to none
+            // and the very next hit popped another totem (ADR-0494).
+            var ceiling = fake.getAttribute(Attributes.MAX_ABSORPTION);
+            if (ceiling != null) {
+                ceiling.addOrUpdateTransientModifier(TOTEM_ABSORPTION);
+            }
+            fake.setAbsorptionAmount(TOTEM_ABSORPTION_POINTS);
             fake.getOffhandItem().shrink(1);
             minecraft.level.playSound(player, fake.getX(), fake.getY(), fake.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1, 1);
             if (!pops.pop(fake)) {

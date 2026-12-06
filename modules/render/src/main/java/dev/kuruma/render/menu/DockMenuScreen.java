@@ -172,6 +172,8 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
     /** A popover: a feature's settings beside the panel, or its key over the card. */
     private final class Popover {
         static final float WIDTH = 150;
+        /** Units kept between a window and the screen's edge. */
+        static final float SCREEN_EDGE = 4;
         static final float MIN = 30;
         static final float MAX = 100;
         /** The note under a shared key: one line of small text. */
@@ -302,6 +304,14 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             float clear = side == (leftSide ? Side.LEFT : Side.RIGHT) && !dockDragging ? DOCK_THICKNESS + DOCK_GAP : 0;
             x = leftSide ? panelX - POPOVER_GAP - ARROW_WIDTH - WIDTH - clear
                 : panelX + DockMenuScreen.WIDTH + POPOVER_GAP + ARROW_WIDTH + clear;
+            // A side too narrow for the window (a small screen, or a large interface scale) would put it past the
+            // screen's edge, out of reach; it moves in over the panel instead (ADR-0495).
+            float half = DockMenuScreen.this.width / 2f / DockMenuScreen.this.scale;
+            float least = -half + SCREEN_EDGE + ARROW_WIDTH;
+            float most = half - SCREEN_EDGE - ARROW_WIDTH - WIDTH;
+            if (least <= most) {
+                x = Math.clamp(x, least, most);
+            }
             return true;
         }
 
@@ -462,6 +472,18 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
             double my = localY(pointerY);
             for (DockRow row : rows) {
                 if (row.shown() && row.points(mx, my)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** Hands the wheel to the open row's list. */
+        boolean scrollOver(double px, double py, double amount) {
+            double mx = localX(px);
+            double my = localY(py);
+            for (DockRow row : rows) {
+                if (row.shown() && row.open() && row.scrollOver(mx, my, amount)) {
                     return true;
                 }
             }
@@ -1531,6 +1553,13 @@ public final class DockMenuScreen extends BrandedMenuScreen implements MenuState
         double x = (mouseX - width / 2f) / scale;
         double y = (mouseY - height / 2f) / scale;
         if (page == Page.FEATURES) {
+            // An open list scrolls itself, wherever it hangs (below its window too), and the window stays put (ADR-0495).
+            for (int i = popovers.size() - 1; i >= 0; i--) {
+                Popover open = popovers.get(i);
+                if (!open.closing && open.rowOpen() && open.scrollOver(x, y, scrollY)) {
+                    return true;
+                }
+            }
             Popover popover = popoverAt(x, y);
             if (popover != null) {
                 if (!popover.keyOnly && !popover.rowOpen()) {

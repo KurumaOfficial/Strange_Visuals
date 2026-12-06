@@ -56,6 +56,8 @@ public final class ProceduralSky {
     private static final Vector3f FORWARD = new Vector3f();
     private static final Vector3f RIGHT = new Vector3f();
     private static final Vector3f UP_AXIS = new Vector3f();
+    /** The game's sun angle, radians, as its sky last drew the sun; NaN before it did. */
+    private static float sunAngle = Float.NaN;
     private static float projectionYScale;
     private static float projectionXScale;
     private static GpuBuffer skyUniform;
@@ -77,6 +79,27 @@ public final class ProceduralSky {
             .withCull(false)
             .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES);
     }
+
+    /** Takes the game's sun angle as its sky draws the sun; called by the hooks module. */
+    public static void sunAngle(float radians) {
+        sunAngle = radians;
+    }
+
+    /** Whether sky {@code mode} paints a sun of its own, so the game's sun, moon and stars are left out (ADR-0496). */
+    public static boolean ownsSun(int mode) {
+        return mode == Mode.SUNSET.ordinal();
+    }
+
+    /**
+     * Where the game's sun is for {@code radians}, a unit vector in the world's axes, into {@code out}: the sky turns it
+     * a quarter about y and then about x by the angle, so it rises in the east (+x), stands overhead at noon and sets in
+     * the west.
+     */
+    static Vector3f sunDirection(float radians, Vector3f out) {
+        return out.set((float) -Math.sin(radians), (float) Math.cos(radians), 0.0f);
+    }
+
+    private static final Vector3f SUN = new Vector3f();
 
     /** Takes the projection the world is drawn with this frame; called by the hooks module. */
     public static void worldProjection(Matrix4f projection) {
@@ -118,10 +141,16 @@ public final class ProceduralSky {
             }
             try (MemoryStack stack = MemoryStack.stackPush()) {
                 Std140Builder builder = Std140Builder.onStack(stack, SKY_UNIFORM_SIZE);
+                // The axes' fourth components carry the game's sun for a sky with its own sun (ADR-0496); zero without.
+                if (Float.isNaN(sunAngle)) {
+                    SUN.zero();
+                } else {
+                    sunDirection(sunAngle, SUN);
+                }
                 builder.putVec4(time, mode, 1.0f / projectionYScale, projectionYScale / projectionXScale);
-                builder.putVec4(FORWARD.x, FORWARD.y, FORWARD.z, 0.0f);
-                builder.putVec4(RIGHT.x, RIGHT.y, RIGHT.z, 0.0f);
-                builder.putVec4(UP_AXIS.x, UP_AXIS.y, UP_AXIS.z, 0.0f);
+                builder.putVec4(FORWARD.x, FORWARD.y, FORWARD.z, SUN.x);
+                builder.putVec4(RIGHT.x, RIGHT.y, RIGHT.z, SUN.y);
+                builder.putVec4(UP_AXIS.x, UP_AXIS.y, UP_AXIS.z, SUN.z);
                 encoder.writeToBuffer(skyUniform.slice(), builder.get());
             }
             try (RenderPass pass = encoder.createRenderPass(() -> "kuruma sky", view, OptionalInt.empty())) {

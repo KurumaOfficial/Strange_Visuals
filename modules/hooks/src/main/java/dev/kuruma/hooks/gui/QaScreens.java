@@ -22,8 +22,12 @@ import net.minecraft.world.item.Items;
  * {@code kuruma.qa.screen} ({@code -Pqa=...} of the dev run) is one of:
  * <ul>
  *   <li>{@code title} (the main menu of the chosen start style), {@code title:press=<text>} (the same, then two
- *   seconds later its button whose label contains the text pressed once, ADR-0491), {@code menu} (the client's menu), {@code pause}, {@code wardrobe} or {@code wardrobe:<item id>} (the wardrobe with that item's settings open,
- *   so the doll wears it);</li>
+ *   seconds later its button whose label contains the text pressed once, ADR-0491), {@code menu} (the client's menu),
+ *   {@code menu:<steps>} (the same, then steps joined by {@code +}, each at its tick after the menu opened:
+ *   {@code click=<x>x<y>@<tick>} a left click and release there ({@code rclick=} the right button),
+ *   {@code scroll=<x>x<y>x<amount>@<tick>} the wheel
+ *   turned there; in the GUI's scaled pixels, no commas, which part runs of the scripts, ADR-0495), {@code pause},
+ *   {@code wardrobe} or {@code wardrobe:<item id>} (the wardrobe with that item's settings open, so the doll wears it);</li>
  *   <li>{@code scene:<parts>}, parts joined by {@code +}: {@code front} or {@code back} (third-person camera),
  *   {@code run} (forward and sprint held), {@code jump} (jump held), {@code use} (use held), {@code away} (the
  *   integrated server moves the player 48 blocks from the spawn, clear of the villagers standing there),
@@ -33,7 +37,9 @@ import net.minecraft.world.item.Items;
  *   feature switched on notice every three seconds), {@code act=<feature>.<button>@<tick>} (that menu button
  *   pressed once, the given number of ticks into the scene) and {@code kill=<mob>@<tick>} (the integrated server puts
  *   that mob, with one point of health and no mind of its own, four and a half blocks before the player, and at the
- *   tick the player hits it as a click would: the kill effects play, ADR-0493);</li>
+ *   tick the player hits it as a click would: the kill effects play, ADR-0493) and {@code hit=<kind>@<tick>} (from
+ *   that tick, twenty-five hits eleven ticks apart on the nearest living thing of that kind, the fake player
+ *   being {@code minecraft:player}, ADR-0494);</li>
  *   <li>{@code chat:<line>+...+<text>}, {@code ~} standing for a space: the chat opened, every line but the last
  *   sent from it as Enter would, then a second later the last typed into its input, so its suggestions show.</li>
  * </ul>
@@ -43,6 +49,7 @@ import net.minecraft.world.item.Items;
  */
 public final class QaScreens {
 
+    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("kuruma/qa");
     private static final String SCREEN = System.getProperty("kuruma.qa.screen");
     private static final int WAIT_TICKS = 60;
 
@@ -60,9 +67,13 @@ public final class QaScreens {
     private static int actAt;
     private static String killMob;
     private static int killAt;
+    private static String hitKind;
+    private static int hitAt;
     private static int pressTicks;
     private static String chatText;
     private static int chatTicks;
+    private static String[] menuSteps;
+    private static int menuTicks;
 
     private QaScreens() {}
 
@@ -74,6 +85,9 @@ public final class QaScreens {
         if (done) {
             if (SCREEN.startsWith("title:press=") && ++pressTicks == 40) {
                 pressTitleButton(minecraft, SCREEN.substring("title:press=".length()));
+            }
+            if (menuSteps != null) {
+                menuStep(minecraft, ++menuTicks);
             }
             if (chatText != null && ++chatTicks == 20
                 && minecraft.screen instanceof net.minecraft.client.gui.screens.ChatScreen chat) {
@@ -101,7 +115,10 @@ public final class QaScreens {
             chatText = lines[lines.length - 1];
             return;
         }
-        if (SCREEN.equals("menu")) {
+        if (SCREEN.startsWith("menu:")) {
+            menuSteps = SCREEN.substring("menu:".length()).split("\\+");
+        }
+        if (SCREEN.equals("menu") || SCREEN.startsWith("menu:")) {
             // The client's menu of the chosen GUI style.
             minecraft.pauseGame(false);
             KurumaRuntime.services().get(dev.kuruma.api.client.MenuService.class).ifPresent(menu -> menu.open());
@@ -149,6 +166,9 @@ public final class QaScreens {
                     } else if (word.startsWith("act=") && word.indexOf('@') > 4) {
                         act = word.substring(4, word.indexOf('@'));
                         actAt = Integer.parseInt(word.substring(word.indexOf('@') + 1));
+                    } else if (word.startsWith("hit=") && word.indexOf('@') > 4) {
+                        hitKind = word.substring(4, word.indexOf('@'));
+                        hitAt = Integer.parseInt(word.substring(word.indexOf('@') + 1));
                     } else if (word.startsWith("kill=") && word.indexOf('@') > 5) {
                         killMob = word.substring(5, word.indexOf('@'));
                         killAt = Integer.parseInt(word.substring(word.indexOf('@') + 1));
@@ -197,12 +217,38 @@ public final class QaScreens {
                     return;
                 }
                 double yaw = Math.toRadians(player.getYRot());
-                String at = String.format(Locale.ROOT, "%.2f %.2f %.2f", player.getX() - Math.sin(yaw) * 4.5, player.getY(),
-                    player.getZ() + Math.cos(yaw) * 4.5);
+                String at = String.format(Locale.ROOT, "%.2f %.2f %.2f", player.getX() - Math.sin(yaw) * 4.5,
+                    player.getY(), player.getZ() + Math.cos(yaw) * 4.5);
                 server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
                     "summon " + mob + " " + at + " {Health:1.0f,NoAI:1b,PersistenceRequired:1b,Rotation:["
                         + String.format(Locale.ROOT, "%.1f", player.getYRot() + 180.0f) + "f,0f]}");
             });
+        }
+    }
+
+    /** Does the menu steps due at {@code tick}: clicks and wheel turns on the open screen, as the mouse would. */
+    private static void menuStep(Minecraft minecraft, int tick) {
+        var screen = minecraft.screen;
+        if (screen == null) {
+            return;
+        }
+        for (String step : menuSteps) {
+            int at = step.lastIndexOf('@');
+            if (at < 0 || Integer.parseInt(step.substring(at + 1)) != tick) {
+                continue;
+            }
+            String[] parts = step.substring(step.indexOf('=') + 1, at).split("x");
+            double x = Double.parseDouble(parts[0]);
+            double y = Double.parseDouble(parts[1]);
+            if (step.startsWith("click=") || step.startsWith("rclick=")) {
+                var event = new net.minecraft.client.input.MouseButtonEvent(x, y,
+                    new net.minecraft.client.input.MouseButtonInfo(step.startsWith("r") ? 1 : 0, 0));
+                screen.mouseClicked(event, false);
+                screen.mouseReleased(event);
+            } else if (step.startsWith("scroll=")) {
+                screen.mouseScrolled(x, y, 0.0, Double.parseDouble(parts[2]));
+            }
+            LOGGER.info("qa menu step {} on {}", step, screen.getClass().getSimpleName());
         }
     }
 
@@ -245,7 +291,10 @@ public final class QaScreens {
             press(act);
         }
         if (killMob != null && held == killAt) {
-            hitNearest(minecraft);
+            hitNearest(minecraft, killMob);
+        }
+        if (hitKind != null && held >= hitAt && (held - hitAt) % 11 == 0 && (held - hitAt) / 11 < 25) {
+            hitNearest(minecraft, hitKind);
         }
         if (notify && held % 60 == 1) {
             var lang = KurumaRuntime.services().require(LocalizationService.class);
@@ -260,8 +309,8 @@ public final class QaScreens {
      * Hits the nearest living thing of the scene's kind within ten blocks, as a click on it would. A local world may be
      * peaceful, where monsters are not summoned: the run names a peaceful mob then.
      */
-    private static void hitNearest(Minecraft minecraft) {
-        Identifier kind = Identifier.parse(killMob);
+    private static void hitNearest(Minecraft minecraft, String kindName) {
+        Identifier kind = Identifier.parse(kindName);
         net.minecraft.world.entity.LivingEntity nearest = null;
         double best = 100.0;
         for (var entity : minecraft.level.entitiesForRendering()) {
@@ -273,8 +322,13 @@ public final class QaScreens {
             }
         }
         if (nearest != null && minecraft.gameMode != null) {
+            float before = nearest.getHealth() + nearest.getAbsorptionAmount();
             minecraft.gameMode.attack(minecraft.player, nearest);
             minecraft.player.swing(InteractionHand.MAIN_HAND);
+            LOGGER.info("qa hit {}: health and absorption {} -> {}, off hand {}", kindName, before,
+                nearest.getHealth() + nearest.getAbsorptionAmount(), nearest.getOffhandItem());
+        } else {
+            LOGGER.info("qa hit {}: nothing of that kind within ten blocks", kindName);
         }
     }
 
