@@ -1,7 +1,7 @@
 package dev.kuruma.menu.screens.style8;
 
 import dev.kuruma.api.client.ClientBranding;
-import dev.kuruma.api.client.MenuService;
+import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.start.StartScreenContext;
 import dev.kuruma.api.start.TitleVersionLine;
 import dev.kuruma.render.Draw;
@@ -29,7 +29,7 @@ import net.minecraft.util.ARGB;
 /**
  * The game's title screen as style 8's vanilla look shows it (ADR-0485, ADR-0490). Vanilla's buttons and panorama
  * stay, with these changes made after vanilla lays it out: the copyright line and the accessibility button are taken
- * away, the Realms button becomes the client's menu with the player's name in green under it, the splash is gone, the
+ * away, the Realms button becomes the account manager (ADR-0491) with the player's name in green under it, the splash is gone, the
  * main buttons carry the reference's pixel icons before their labels, and the version line drops the "modded" note
  * for the client's initials. The logo is drawn up to half as large again, as far as the room above the buttons allows,
  * with the client's name in place of "Java Edition".
@@ -47,6 +47,7 @@ final class Style8VanillaTitleScreen extends TitleScreen implements TitleVersion
     private static final float EDITION_ASPECT = 576.0f / 56.0f;
 
     private final StartScreenContext context;
+    /** The account manager's button, where vanilla has Realms. */
     private Button client;
 
     Style8VanillaTitleScreen(StartScreenContext context) {
@@ -75,8 +76,9 @@ final class Style8VanillaTitleScreen extends TitleScreen implements TitleVersion
         client = null;
         if (realms != null) {
             removeWidget(realms);
-            client = addRenderableWidget(Button.builder(Component.literal(context.services()
-                    .require(ClientBranding.class).name()), button -> openMenu())
+            LocalizationService lang = context.services().require(LocalizationService.class);
+            client = addRenderableWidget(Button.builder(Component.literal(lang.get("startscreen.style8.accounts.title")),
+                    button -> minecraft.setScreen(new Style8AccountsScreen(this, lang)))
                 .bounds(realms.getX(), realms.getY(), realms.getWidth(), realms.getHeight())
                 .build());
         }
@@ -143,14 +145,6 @@ final class Style8VanillaTitleScreen extends TitleScreen implements TitleVersion
             }
         }
         return out.toString();
-    }
-
-    private void openMenu() {
-        context.services().get(MenuService.class).ifPresent(menu -> {
-            if (!menu.isOpen()) {
-                menu.open();
-            }
-        });
     }
 
     private static boolean key(AbstractWidget widget, String key) {

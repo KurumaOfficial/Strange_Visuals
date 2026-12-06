@@ -12,3 +12,8 @@ accessible field net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScr
 accessible field net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$NetworkServerEntry serverData Lnet/minecraft/client/server/LanServer;
 # Style 8's vanilla title drops the splash, as the reference does (ADR-0490).
 accessible field net/minecraft/client/gui/screens/TitleScreen splash Lnet/minecraft/client/gui/components/SplashRenderer;
+# Style 8's account manager plays as an offline name: the game's user and its profile are swapped (ADR-0491).
+accessible field net/minecraft/client/Minecraft user Lnet/minecraft/client/User;
+mutable field net/minecraft/client/Minecraft user Lnet/minecraft/client/User;
+accessible field net/minecraft/client/Minecraft profileFuture Ljava/util/concurrent/CompletableFuture;
+mutable field net/minecraft/client/Minecraft profileFuture Ljava/util/concurrent/CompletableFuture;

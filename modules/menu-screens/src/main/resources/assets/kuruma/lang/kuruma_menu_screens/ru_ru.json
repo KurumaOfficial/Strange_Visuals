@@ -157,5 +157,16 @@
   "startscreen.style5.servers.empty": "Серверов пока нет. Добавьте сервер или подключитесь напрямую.",
   "startscreen.style5.servers.nomatch": "Ничего не найдено.",
   "startscreen.style5.connect.title": "Подключение к серверу",
-  "startscreen.style5.loading.title": "Загрузка мира"
+  "startscreen.style5.loading.title": "Загрузка мира",
+  "startscreen.style8.accounts.title": "Менеджер аккаунтов",
+  "startscreen.style8.accounts.name": "Имя игрока",
+  "startscreen.style8.accounts.placeholder": "Ник игрока...",
+  "startscreen.style8.accounts.add": "Добавить",
+  "startscreen.style8.accounts.use": "Использовать",
+  "startscreen.style8.accounts.delete": "Удалить",
+  "startscreen.style8.accounts.active": "Текущий аккаунт: %s",
+  "startscreen.style8.accounts.in_play": "Активен",
+  "startscreen.style8.accounts.empty": "Аккаунтов пока нет: введите ник и нажмите «Добавить»",
+  "startscreen.style8.accounts.exists": "Этот аккаунт уже добавлен!",
+  "startscreen.style8.accounts.invalid": "Ник: от 3 до 16 симв. (A-Z, 0-9, _)"
 }

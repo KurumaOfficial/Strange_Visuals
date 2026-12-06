@@ -157,5 +157,16 @@
   "startscreen.style5.servers.empty": "No servers yet. Add one or connect directly.",
   "startscreen.style5.servers.nomatch": "Nothing matches the search.",
   "startscreen.style5.connect.title": "Connecting to the server",
-  "startscreen.style5.loading.title": "Loading the world"
+  "startscreen.style5.loading.title": "Loading the world",
+  "startscreen.style8.accounts.title": "Account Manager",
+  "startscreen.style8.accounts.name": "Username",
+  "startscreen.style8.accounts.placeholder": "Username...",
+  "startscreen.style8.accounts.add": "Add",
+  "startscreen.style8.accounts.use": "Use",
+  "startscreen.style8.accounts.delete": "Delete",
+  "startscreen.style8.accounts.active": "Current account: %s",
+  "startscreen.style8.accounts.in_play": "Active",
+  "startscreen.style8.accounts.empty": "No accounts yet: type a name and press Add",
+  "startscreen.style8.accounts.exists": "This account is already added!",
+  "startscreen.style8.accounts.invalid": "Username: 3 to 16 chars (A-Z, 0-9, _)"
 }

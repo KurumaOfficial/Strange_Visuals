@@ -21,7 +21,8 @@ import net.minecraft.world.item.Items;
  * Sets up what a screenshot run on a window that never has focus is to show (ADR-0476, ADR-0479). The property
  * {@code kuruma.qa.screen} ({@code -Pqa=...} of the dev run) is one of:
  * <ul>
- *   <li>{@code title} (the main menu of the chosen start style), {@code menu} (the client's menu), {@code pause}, {@code wardrobe} or {@code wardrobe:<item id>} (the wardrobe with that item's settings open,
+ *   <li>{@code title} (the main menu of the chosen start style), {@code title:press=<text>} (the same, then two
+ *   seconds later its button whose label contains the text pressed once, ADR-0491), {@code menu} (the client's menu), {@code pause}, {@code wardrobe} or {@code wardrobe:<item id>} (the wardrobe with that item's settings open,
  *   so the doll wears it);</li>
  *   <li>{@code scene:<parts>}, parts joined by {@code +}: {@code front} or {@code back} (third-person camera),
  *   {@code run} (forward and sprint held), {@code jump} (jump held), {@code use} (use held), {@code away} (the
@@ -53,6 +54,7 @@ public final class QaScreens {
     private static int held;
     private static String act;
     private static int actAt;
+    private static int pressTicks;
 
     private QaScreens() {}
 
@@ -62,6 +64,9 @@ public final class QaScreens {
         }
         Minecraft minecraft = Minecraft.getInstance();
         if (done) {
+            if (SCREEN.startsWith("title:press=") && ++pressTicks == 40) {
+                pressTitleButton(minecraft, SCREEN.substring("title:press=".length()));
+            }
             hold(minecraft);
             return;
         }
@@ -79,7 +84,7 @@ public final class QaScreens {
             KurumaRuntime.services().get(dev.kuruma.api.client.MenuService.class).ifPresent(menu -> menu.open());
             return;
         }
-        if (SCREEN.equals("title")) {
+        if (SCREEN.equals("title") || SCREEN.startsWith("title:press=")) {
             // The main menu over the world: the chosen start style's, as the game would show it.
             minecraft.setScreen(new net.minecraft.client.gui.screens.TitleScreen());
             return;
@@ -155,6 +160,20 @@ public final class QaScreens {
                 }
                 player.getInventory().add(new ItemStack(Items.ARROW, 64));
             });
+        }
+    }
+
+    /** Presses the button of the open screen whose label contains {@code label}, as a click on it would. */
+    private static void pressTitleButton(Minecraft minecraft, String label) {
+        if (minecraft.screen == null) {
+            return;
+        }
+        for (var child : minecraft.screen.children()) {
+            if (child instanceof net.minecraft.client.gui.components.AbstractButton button
+                && button.getMessage().getString().contains(label)) {
+                button.onPress(new net.minecraft.client.input.KeyEvent(org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER, 0, 0));
+                return;
+            }
         }
     }
 
