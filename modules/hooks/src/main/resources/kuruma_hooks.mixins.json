@@ -21,6 +21,7 @@
     "ClientLevelDataMixin",
     "ClientLevelMixin",
     "ClientPacketListenerMixin",
+    "CommandSuggestionsMixin",
     "ConnectScreenStatusMixin",
     "DisconnectedScreenAccessor",
     "EffectsInInventoryMixin",

@@ -239,6 +239,18 @@ public final class RuntimeBridge {
             && KurumaRuntime.services().require(dev.kuruma.api.client.ClientCommands.class).handle(command);
     }
 
+    /**
+     * The client commands' syntax when {@code typed} is on its way to one ({@code .name ...}), for
+     * the chat's suggestions; {@code null} otherwise, and the game's commands answer.
+     */
+    public static com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.SharedSuggestionProvider> clientCommandSyntax(String typed) {
+        if (!KurumaRuntime.isReady()) {
+            return null;
+        }
+        dev.kuruma.api.client.ClientCommands commands = KurumaRuntime.services().require(dev.kuruma.api.client.ClientCommands.class);
+        return commands.claims(typed) ? commands.syntax() : null;
+    }
+
     /** The background to draw behind {@code name} in the player list, or 0 for none. */
     public static int tabFriendBackground(String name) {
         Integer color = override(dev.kuruma.api.client.OverrideSlots.TAB_FRIEND_BACKGROUND);

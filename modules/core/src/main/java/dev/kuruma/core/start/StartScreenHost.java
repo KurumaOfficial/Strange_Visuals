@@ -111,6 +111,11 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
         }
     }
 
+    /** Selects the style a player who has made no choice gets ({@link #preferDefault}). */
+    public void selectPreferred() {
+        select(preferred);
+    }
+
     /** How many styles are installed. */
     public int size() {
         return styles.size();

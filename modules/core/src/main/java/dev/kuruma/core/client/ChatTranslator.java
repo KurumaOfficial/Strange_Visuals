@@ -63,6 +63,7 @@ public final class ChatTranslator implements ChatTranslation, dev.kuruma.api.gui
     private static final int MAX_WAITING = 16;
 
     private final Supplier<LocalizationService> lang;
+    private final java.util.function.Predicate<String> clientCommand;
     private final dev.kuruma.api.gui.GuiOverlays overlays;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
     private final ArrayDeque<String> incomingQueue = new ArrayDeque<>();
@@ -77,16 +78,19 @@ public final class ChatTranslator implements ChatTranslation, dev.kuruma.api.gui
     private boolean translatingIncoming;
     private boolean addingOwnLine;
 
-    public ChatTranslator(Supplier<LocalizationService> lang, ChatMessages messages, dev.kuruma.api.gui.GuiOverlays overlays) {
+    /** @param clientCommand whether typed text is for a client command ({@code .name}); it is never translated */
+    public ChatTranslator(Supplier<LocalizationService> lang, ChatMessages messages, dev.kuruma.api.gui.GuiOverlays overlays,
+                          java.util.function.Predicate<String> clientCommand) {
         this.lang = lang;
         this.overlays = overlays;
+        this.clientCommand = clientCommand;
         messages.addListener(this::received);
     }
 
     // --- the bar: data for the active GUI style (GuiOverlayRenderer) -------------------------------
 
-    private static boolean command(String typed) {
-        return typed != null && typed.startsWith("/");
+    private boolean command(String typed) {
+        return typed != null && (typed.startsWith("/") || clientCommand.test(typed));
     }
 
     @Override

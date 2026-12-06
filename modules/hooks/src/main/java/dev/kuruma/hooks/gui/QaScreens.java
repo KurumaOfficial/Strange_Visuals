@@ -31,7 +31,9 @@ import net.minecraft.world.item.Items;
  *   (the player list held, with an objective in it so that a lone player's list shows), {@code throw} (use held for a second and a half, then let go for a second, over and
  *   over: a trident is thrown), {@code look=<pitch>} (the camera's pitch, -90 straight up), {@code notify} (a
  *   feature switched on notice every three seconds) and {@code act=<feature>.<button>@<tick>} (that menu button
- *   pressed once, the given number of ticks into the scene).</li>
+ *   pressed once, the given number of ticks into the scene);</li>
+ *   <li>{@code chat:<line>+...+<text>}, {@code ~} standing for a space: the chat opened, every line but the last
+ *   sent from it as Enter would, then a second later the last typed into its input, so its suggestions show.</li>
  * </ul>
  * It acts three seconds into the first world. A scene's keys are set as held inside the game every tick from then
  * on: no key press leaves the game and the window is never brought forward. Without the property it is a
@@ -55,6 +57,8 @@ public final class QaScreens {
     private static String act;
     private static int actAt;
     private static int pressTicks;
+    private static String chatText;
+    private static int chatTicks;
 
     private QaScreens() {}
 
@@ -67,6 +71,11 @@ public final class QaScreens {
             if (SCREEN.startsWith("title:press=") && ++pressTicks == 40) {
                 pressTitleButton(minecraft, SCREEN.substring("title:press=".length()));
             }
+            if (chatText != null && ++chatTicks == 20
+                && minecraft.screen instanceof net.minecraft.client.gui.screens.ChatScreen chat) {
+                // Typed as a key would type it: the input's responder runs and the chat offers what fits.
+                ((dev.kuruma.hooks.mixin.ChatScreenAccessor) chat).kuruma$input().setValue(chatText);
+            }
             hold(minecraft);
             return;
         }
@@ -76,6 +85,16 @@ public final class QaScreens {
         done = true;
         if (SCREEN.startsWith("scene:")) {
             scene(minecraft, SCREEN.substring("scene:".length()));
+            return;
+        }
+        if (SCREEN.startsWith("chat:")) {
+            String[] lines = SCREEN.substring("chat:".length()).replace('~', ' ').split("\\+", -1);
+            var chat = new net.minecraft.client.gui.screens.ChatScreen("", false);
+            minecraft.setScreen(chat);
+            for (int i = 0; i < lines.length - 1; i++) {
+                chat.handleChatInput(lines[i], true);
+            }
+            chatText = lines[lines.length - 1];
             return;
         }
         if (SCREEN.equals("menu")) {

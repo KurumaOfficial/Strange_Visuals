@@ -2,6 +2,9 @@ package dev.kuruma.features.world;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import dev.kuruma.api.anim.Style2ShaderTheme;
 import dev.kuruma.api.client.ChatMessages;
 import dev.kuruma.api.client.ClientCommands;
@@ -27,6 +30,7 @@ import java.util.function.IntPredicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.client.Camera;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -122,7 +126,6 @@ public final class GpsFeature extends Feature implements GpsView {
     private float swell;
     private boolean sprinting;
     private long lastFrame;
-    private ClientCommands commands;
     private WorldProjection projection;
     private Hud hud;
     private dev.kuruma.api.localization.LocalizationService localization;
@@ -150,6 +153,26 @@ public final class GpsFeature extends Feature implements GpsView {
         localization = services.require(dev.kuruma.api.localization.LocalizationService.class);
         services.require(ChatMessages.class).addListener(chatListener);
         waypoints.install(services);
+        services.require(ClientCommands.class).register(syntax(), this::command);
+    }
+
+    /** {@code .gps <x> <y> <z>}, {@code .gps <x> <z>} and {@code .gps clear}, offered at the player's block. */
+    private static LiteralArgumentBuilder<SharedSuggestionProvider> syntax() {
+        return LiteralArgumentBuilder.<SharedSuggestionProvider>literal("gps")
+            .then(LiteralArgumentBuilder.<SharedSuggestionProvider>literal("clear").executes(ClientCommands.END))
+            .then(coordinate("x", BlockPos::getX)
+                .then(coordinate("y", BlockPos::getY).executes(ClientCommands.END)
+                    .then(coordinate("z", BlockPos::getZ).executes(ClientCommands.END))));
+    }
+
+    private static RequiredArgumentBuilder<SharedSuggestionProvider, Integer> coordinate(
+        String name, java.util.function.ToIntFunction<BlockPos> axis) {
+        return RequiredArgumentBuilder.<SharedSuggestionProvider, Integer>argument(name, IntegerArgumentType.integer())
+            .suggests((context, builder) -> {
+                LocalPlayer player = Minecraft.getInstance().player;
+                return player == null ? builder.buildFuture()
+                    : SharedSuggestionProvider.suggest(List.of(Integer.toString(axis.applyAsInt(player.blockPosition()))), builder);
+            });
     }
 
     @Override
@@ -159,8 +182,6 @@ public final class GpsFeature extends Feature implements GpsView {
         worldRender = services.require(WorldRender.class);
         worldRender.addListener(routeDrawer);
         localization = services.require(dev.kuruma.api.localization.LocalizationService.class);
-        commands = services.require(ClientCommands.class);
-        commands.register("gps", this::command);
         hud = services.require(Hud.class);
         hud.show(HudElements.GPS, this);
         keys = services.require(KeyPresses.class);
@@ -169,9 +190,6 @@ public final class GpsFeature extends Feature implements GpsView {
 
     @Override
     public void onDisable(ServiceRegistry services) {
-        if (commands != null) {
-            commands.unregister("gps");
-        }
         if (hud != null) {
             hud.hide(HudElements.GPS);
         }
@@ -182,7 +200,6 @@ public final class GpsFeature extends Feature implements GpsView {
             keys.removeListener(pointKeys);
         }
         keys = null;
-        commands = null;
         hud = null;
         worldRender = null;
         dropRoute();
@@ -248,16 +265,27 @@ public final class GpsFeature extends Feature implements GpsView {
                 dropRoute();
                 say("message.gps.cleared");
             } else if (args.size() == 3) {
-                aim(new BlockPos(Integer.parseInt(args.get(0)), Integer.parseInt(args.get(1)), Integer.parseInt(args.get(2))), false);
+                BlockPos at = new BlockPos(Integer.parseInt(args.get(0)), Integer.parseInt(args.get(1)), Integer.parseInt(args.get(2)));
+                turnOn();
+                aim(at, false);
                 say("message.gps.set", target.getX(), target.getY(), target.getZ());
             } else if (args.size() == 2) {
-                aim(new BlockPos(Integer.parseInt(args.get(0)), 0, Integer.parseInt(args.get(1))), true);
+                BlockPos at = new BlockPos(Integer.parseInt(args.get(0)), 0, Integer.parseInt(args.get(1)));
+                turnOn();
+                aim(at, true);
                 say("message.gps.setnoheight", target.getX(), target.getZ());
             } else {
                 say("message.gps.usage");
             }
         } catch (NumberFormatException e) {
             say("message.gps.usage");
+        }
+    }
+
+    /** A point set from the chat turns the GPS on, as Auto GPS does. */
+    private void turnOn() {
+        if (catalog != null && !catalog.isEnabled(id())) {
+            catalog.setEnabled(id(), true);
         }
     }
 

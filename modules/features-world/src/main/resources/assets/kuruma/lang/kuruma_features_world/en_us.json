@@ -134,7 +134,7 @@
   "message.gps.set": "GPS target set to: %1$s, %2$s, %3$s",
   "message.gps.setnoheight": "GPS target set to: %1$s, %2$s (Y ignored)",
   "message.gps.targetreached": "GPS target reached and cleared",
-  "message.gps.usage": "Usage: /gps <x> <y> <z>, /gps <x> <z> or /gps clear",
+  "message.gps.usage": "Usage: .gps <x> <y> <z>, .gps <x> <z> or .gps clear",
   "setting.gps.autodeletegroup.name": "Auto Delete",
   "setting.gps.autodeletegroup.desc": "Automatic GPS deletion settings",
   "feature.skycolor.name": "Sky Color",

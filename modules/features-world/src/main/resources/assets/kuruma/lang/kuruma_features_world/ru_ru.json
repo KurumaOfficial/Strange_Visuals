@@ -134,7 +134,7 @@
   "message.gps.set": "Цель GPS установлена на: %1$s, %2$s, %3$s",
   "message.gps.setnoheight": "Цель GPS установлена на: %1$s, %2$s (Y игнорируется)",
   "message.gps.targetreached": "Цель GPS достигнута и очищена",
-  "message.gps.usage": "Использование: /gps <x> <y> <z>, /gps <x> <z> или /gps clear",
+  "message.gps.usage": "Использование: .gps <x> <y> <z>, .gps <x> <z> или .gps clear",
   "setting.gps.autodeletegroup.name": "Авто-удаление",
   "setting.gps.autodeletegroup.desc": "Настройки автоматического удаления GPS",
   "feature.skycolor.name": "Цвет неба",

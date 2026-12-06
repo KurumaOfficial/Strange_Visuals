@@ -71,6 +71,8 @@ import dev.kuruma.core.client.ClientTicker;
 import dev.kuruma.core.client.ConsumptionDispatcher;
 import dev.kuruma.core.client.ItemPickupDispatcher;
 import dev.kuruma.core.client.FriendCommand;
+import dev.kuruma.core.client.ResetCommand;
+import dev.kuruma.core.config.FeatureDefaults;
 import dev.kuruma.core.client.FriendList;
 import dev.kuruma.core.client.HandPassDispatcher;
 import dev.kuruma.core.client.LatePassDispatcher;
@@ -203,7 +205,8 @@ public final class CompositionRoot {
             GuiOverlays overlays = new GuiOverlaysImpl(guiStyles, overlayContext::get);
             services.register(GuiOverlays.class, overlays);
             ChatTranslator translator = new ChatTranslator(
-                () -> services.require(LocalizationService.class), chatMessages, overlays);
+                () -> services.require(LocalizationService.class), chatMessages, overlays,
+                typed -> services.require(ClientCommands.class).claims(typed));
             services.register(ChatTranslation.class, translator);
             config.addSection(translator);
             HudHost hud = new HudHost(hudStyles, clock);
@@ -248,15 +251,15 @@ public final class CompositionRoot {
             services.register(ConfigProfiles.class, profiles);
             services.register(ConfigSections.class, config::addSection);
             config.addSection(profiles);
-            commands.register("friend", new FriendCommand(friends,
-                () -> services.require(LocalizationService.class),
-                text -> {
-                    var player = Minecraft.getInstance().player;
-                    if (player != null) {
-                        player.displayClientMessage(Component.literal(text)
-                            .withStyle(net.minecraft.ChatFormatting.GREEN), false);
-                    }
-                }));
+            java.util.function.Consumer<String> chatReply = text -> {
+                var player = Minecraft.getInstance().player;
+                if (player != null) {
+                    player.displayClientMessage(Component.literal(text)
+                        .withStyle(net.minecraft.ChatFormatting.GREEN), false);
+                }
+            };
+            commands.register(FriendCommand.syntax(friends), new FriendCommand(friends,
+                () -> services.require(LocalizationService.class), chatReply));
             services.register(ServerTimeUpdates.class, serverTicks);
             ClientBrandingConfig branding = new ClientBrandingConfig(configDirectory, modules.productName(),
                 key -> services.require(LocalizationService.class).get(key));
@@ -273,6 +276,12 @@ public final class CompositionRoot {
             registerStartScreens(startScreens, modules);
             startScreens.preferDefault(PREFERRED_START_STYLE);
             services.register(StartScreens.class, startScreens);
+            commands.register(ResetCommand.syntax(), new ResetCommand(new FeatureDefaults(features), () -> {
+                guiStyles.select(guiStyles.defaultId());
+                hudStyles.select(hudStyles.defaultId());
+                startScreens.selectPreferred();
+                config.requestSave();
+            }, () -> services.require(LocalizationService.class), chatReply, clock));
             config.addSection(startScreens);
 
             registerGuiThemes(guiThemes, modules);

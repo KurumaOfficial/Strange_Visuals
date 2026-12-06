@@ -3,6 +3,12 @@ package dev.kuruma.features.world;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import dev.kuruma.api.client.AnyWordArgument;
 import dev.kuruma.api.client.ClientCommands;
 import dev.kuruma.api.client.ConfigSection;
 import dev.kuruma.api.client.ConfigSections;
@@ -26,6 +32,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
+import java.util.function.ToDoubleFunction;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -192,9 +200,53 @@ final class Waypoints implements ConfigSection, LocalWaypoints {
         services.require(ConfigSections.class).register(this);
         services.register(LocalWaypoints.class, this);
         ClientCommands commands = services.require(ClientCommands.class);
-        commands.register(".wp", args -> command(args, catalog.isEnabled("gps")));
-        commands.register(".waypoint", args -> command(args, catalog.isEnabled("gps")));
-        commands.register(".w", args -> command(args, catalog.isEnabled("gps")));
+        for (String name : List.of("wp", "waypoint", "w")) {
+            commands.register(syntax(name), args -> command(args, catalog.isEnabled("gps")));
+        }
+    }
+
+    private static final List<String> COLOURS =
+        List.of("red", "green", "blue", "yellow", "white", "cyan", "magenta", "orange", "pink");
+
+    /**
+     * The words the chat offers for {@code .wp}: the actions, this world's waypoints to remove or
+     * toggle, the player's block coordinates and the colour names to add one.
+     */
+    private LiteralArgumentBuilder<SharedSuggestionProvider> syntax(String name) {
+        SuggestionProvider<SharedSuggestionProvider> names = (context, builder) ->
+            SharedSuggestionProvider.suggest(entries(scope()).stream().map(Entry::name), builder);
+        SuggestionProvider<SharedSuggestionProvider> colours = (context, builder) ->
+            SharedSuggestionProvider.suggest(COLOURS, builder);
+        return literal(name).executes(ClientCommands.END)
+            .then(literal("help").executes(ClientCommands.END))
+            .then(literal("add").then(argument("name", AnyWordArgument.anyWord()).executes(ClientCommands.END)
+                .then(argument("colour", AnyWordArgument.anyWord()).suggests(colours).executes(ClientCommands.END))
+                .then(coordinate("x", Vec3::x).then(coordinate("y", Vec3::y).then(coordinate("z", Vec3::z)
+                    .executes(ClientCommands.END)
+                    .then(argument("colour", AnyWordArgument.anyWord()).suggests(colours).executes(ClientCommands.END)))))))
+            .then(literal("remove").then(argument("name", AnyWordArgument.anyWord()).suggests(names).executes(ClientCommands.END)))
+            .then(literal("toggle").then(argument("name", AnyWordArgument.anyWord()).suggests(names).executes(ClientCommands.END)))
+            .then(literal("list").executes(ClientCommands.END))
+            .then(literal("clear").executes(ClientCommands.END));
+    }
+
+    /** A coordinate offered as the player's own block coordinate. */
+    private static RequiredArgumentBuilder<SharedSuggestionProvider, Double> coordinate(
+        String name, ToDoubleFunction<Vec3> axis) {
+        return RequiredArgumentBuilder.<SharedSuggestionProvider, Double>argument(name, DoubleArgumentType.doubleArg())
+            .suggests((context, builder) -> {
+                LocalPlayer player = Minecraft.getInstance().player;
+                return player == null ? builder.buildFuture()
+                    : SharedSuggestionProvider.suggest(List.of(Integer.toString(Mth.floor(axis.applyAsDouble(player.position())))), builder);
+            });
+    }
+
+    private static LiteralArgumentBuilder<SharedSuggestionProvider> literal(String word) {
+        return LiteralArgumentBuilder.literal(word);
+    }
+
+    private static <T> RequiredArgumentBuilder<SharedSuggestionProvider, T> argument(String name, ArgumentType<T> type) {
+        return RequiredArgumentBuilder.argument(name, type);
     }
 
     @Override
