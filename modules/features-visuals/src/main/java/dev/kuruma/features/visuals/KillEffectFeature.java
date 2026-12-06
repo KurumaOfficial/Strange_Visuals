@@ -174,6 +174,12 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
     private final Style6DeathVisuals style6Death = new Style6DeathVisuals(effectSounds);
     private final KillFormEffect forms = new KillFormEffect(effectSounds);
     private final KillSceneEffect scenes = new KillSceneEffect(effectSounds);
+    /** What the variant puts into the entity pass: the rising spirits and the drone's running target (ADR-0493). */
+    private final dev.kuruma.api.client.WorldRender.EntityEffect spiritBodies = (pose, camera, collector) -> {
+        spiritEffect.submit(pose, camera, collector);
+        scenes.submitBodies(pose, camera, collector);
+    };
+    private final OverrideSlots.HiddenBodies hiddenBodies = scenes::hides;
     private final java.util.function.Consumer<LivingEntity> spiritDeath = this::startStyle6Death;
 
     private final GroupSetting soulsGroup = settings().when(this::souls).group("souls");
@@ -357,6 +363,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         if (overrides != null) {
             overrides.clear(OverrideSlots.DEATH_EFFECT_MODEL);
             overrides.clear(OverrideSlots.MODEL_FADE);
+            overrides.clear(OverrideSlots.HIDDEN_BODIES);
         }
         overrides = null;
         shatterEffect.clear();
@@ -383,7 +390,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
             attacked.clear();
             attackedByFriends.clear();
             tracked.clear();
-            overrides.set(OverrideSlots.DEATH_EFFECT_MODEL, shatter() ? shatterEffect : spirit() ? spiritEffect : soulEffect);
+            overrides.set(OverrideSlots.DEATH_EFFECT_MODEL, shatter() ? shatterEffect : spirit() ? spiritBodies : soulEffect);
         } else {
             overrides.clear(OverrideSlots.DEATH_EFFECT_MODEL);
         }
@@ -396,11 +403,17 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         if (!shatter()) {
             shatterEffect.clear();
         }
+        if (spirit()) {
+            overrides.set(OverrideSlots.HIDDEN_BODIES, hiddenBodies);
+        } else {
+            overrides.clear(OverrideSlots.HIDDEN_BODIES);
+        }
         if (!spirit()) {
             spiritEffect.clear();
             style6Death.clear();
             forms.clear();
             scenes.clear();
+            scenes.prepare(null);
         }
         if (!style5()) {
             style5Effect.clear();
@@ -468,6 +481,9 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
             style6Death.tick(minecraft.level);
             forms.tick(minecraft.level);
             scenes.tick(minecraft.level);
+            Style6DeathVisuals.Mode kind = spiritKind.value();
+            scenes.prepare(kind == Style6DeathVisuals.Mode.SHAHED ? KillSceneEffect.Kind.SHAHED
+                : kind == Style6DeathVisuals.Mode.PRISON ? KillSceneEffect.Kind.PRISON : null);
             spiritEffect.tick(minecraft, spiritDeath);
             return;
         }

@@ -30,8 +30,10 @@ import net.minecraft.world.item.Items;
  *   {@code main=<item>} and {@code off=<item>} (items put in the hands by the integrated server), {@code tab}
  *   (the player list held, with an objective in it so that a lone player's list shows), {@code throw} (use held for a second and a half, then let go for a second, over and
  *   over: a trident is thrown), {@code look=<pitch>} (the camera's pitch, -90 straight up), {@code notify} (a
- *   feature switched on notice every three seconds) and {@code act=<feature>.<button>@<tick>} (that menu button
- *   pressed once, the given number of ticks into the scene);</li>
+ *   feature switched on notice every three seconds), {@code act=<feature>.<button>@<tick>} (that menu button
+ *   pressed once, the given number of ticks into the scene) and {@code kill=<mob>@<tick>} (the integrated server puts
+ *   that mob, with one point of health and no mind of its own, four and a half blocks before the player, and at the
+ *   tick the player hits it as a click would: the kill effects play, ADR-0493);</li>
  *   <li>{@code chat:<line>+...+<text>}, {@code ~} standing for a space: the chat opened, every line but the last
  *   sent from it as Enter would, then a second later the last typed into its input, so its suggestions show.</li>
  * </ul>
@@ -56,6 +58,8 @@ public final class QaScreens {
     private static int held;
     private static String act;
     private static int actAt;
+    private static String killMob;
+    private static int killAt;
     private static int pressTicks;
     private static String chatText;
     private static int chatTicks;
@@ -145,6 +149,9 @@ public final class QaScreens {
                     } else if (word.startsWith("act=") && word.indexOf('@') > 4) {
                         act = word.substring(4, word.indexOf('@'));
                         actAt = Integer.parseInt(word.substring(word.indexOf('@') + 1));
+                    } else if (word.startsWith("kill=") && word.indexOf('@') > 5) {
+                        killMob = word.substring(5, word.indexOf('@'));
+                        killAt = Integer.parseInt(word.substring(word.indexOf('@') + 1));
                     }
                 }
             }
@@ -178,6 +185,23 @@ public final class QaScreens {
                     player.setItemInHand(InteractionHand.OFF_HAND, item(offItem));
                 }
                 player.getInventory().add(new ItemStack(Items.ARROW, 64));
+            });
+        }
+        // after the move above: the server runs what it is handed in order
+        if (server != null && killMob != null) {
+            var id = minecraft.player.getUUID();
+            String mob = killMob;
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayer(id);
+                if (player == null) {
+                    return;
+                }
+                double yaw = Math.toRadians(player.getYRot());
+                String at = String.format(Locale.ROOT, "%.2f %.2f %.2f", player.getX() - Math.sin(yaw) * 4.5, player.getY(),
+                    player.getZ() + Math.cos(yaw) * 4.5);
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
+                    "summon " + mob + " " + at + " {Health:1.0f,NoAI:1b,PersistenceRequired:1b,Rotation:["
+                        + String.format(Locale.ROOT, "%.1f", player.getYRot() + 180.0f) + "f,0f]}");
             });
         }
     }
@@ -220,12 +244,37 @@ public final class QaScreens {
         if (act != null && held == actAt) {
             press(act);
         }
+        if (killMob != null && held == killAt) {
+            hitNearest(minecraft);
+        }
         if (notify && held % 60 == 1) {
             var lang = KurumaRuntime.services().require(LocalizationService.class);
             var title = Component.literal(lang.get("feature.zoom.name"));
             var detail = Component.literal(lang.get("notification.module.state.enabled"));
             KurumaRuntime.services().require(Notifications.class).push(title, 2500,
                 new Notifications.Presentation(Notifications.Kind.ENABLED, "module.zoom", title, detail));
+        }
+    }
+
+    /**
+     * Hits the nearest living thing of the scene's kind within ten blocks, as a click on it would. A local world may be
+     * peaceful, where monsters are not summoned: the run names a peaceful mob then.
+     */
+    private static void hitNearest(Minecraft minecraft) {
+        Identifier kind = Identifier.parse(killMob);
+        net.minecraft.world.entity.LivingEntity nearest = null;
+        double best = 100.0;
+        for (var entity : minecraft.level.entitiesForRendering()) {
+            if (entity instanceof net.minecraft.world.entity.LivingEntity living && entity != minecraft.player
+                && living.isAlive() && kind.equals(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()))
+                && minecraft.player.distanceToSqr(entity) < best) {
+                nearest = living;
+                best = minecraft.player.distanceToSqr(entity);
+            }
+        }
+        if (nearest != null && minecraft.gameMode != null) {
+            minecraft.gameMode.attack(minecraft.player, nearest);
+            minecraft.player.swing(InteractionHand.MAIN_HAND);
         }
     }
 

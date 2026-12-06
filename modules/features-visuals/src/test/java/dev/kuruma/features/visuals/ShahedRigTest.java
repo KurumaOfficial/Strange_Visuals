@@ -71,6 +71,56 @@ final class ShahedRigTest {
         assertEquals(0.0f, rig.groundAlpha, 0.02f);
     }
 
+    @Test
+    void theFinsStandAboveTheWingAndTheBackFacesTheSky() {
+        // ADR-0493: a fin hanging only below read as a drone on its back
+        float up = 0.0f;
+        float down = 0.0f;
+        float[] v = DroneShape.body().vertices();
+        int n = ModelForms.DRONE_FLOATS;
+        for (int i = 0; i < v.length; i += n) {
+            if (v[i + 6] == 3.0f) {
+                up = Math.max(up, v[i + 1]);
+                down = Math.min(down, v[i + 1]);
+            }
+        }
+        assertTrue(up > 0.3f && up > 2.0f * -down, "fins stand mostly above the wing: up " + up + ", down " + down);
+        ShahedRig rig = rig();
+        for (float t : new float[] {0.2f, 1.4f, ShahedRig.HIT - 0.05f}) {
+            rig.update(t);
+            Matrix4f m = rig.pieces[0];
+            assertTrue(m.m11() > 0.5f, "the drone's up is the sky's at " + t + ": " + m.m11());
+            Vector3f forward = new Vector3f(m.m00(), m.m01(), m.m02());
+            Vector3f wing = new Vector3f(m.m20(), m.m21(), m.m22());
+            Vector3f top = new Vector3f(m.m10(), m.m11(), m.m12());
+            assertEquals(1.0f, forward.cross(top, new Vector3f()).dot(wing), 1.0e-3f, "right-handed, not mirrored");
+        }
+    }
+
+    @Test
+    void theTargetRunsOffFasterAfterTheBlast() {
+        assertEquals(0.0f, ShahedRunner.distance(0.1f), 1.0e-6f);
+        assertEquals(0.0f, ShahedRunner.speed(ShahedRunner.STARTLE), 1.0e-6f);
+        assertEquals(ShahedRunner.RUN_SPEED, ShahedRunner.speed(ShahedRig.HIT - 0.01f), 1.0e-4f);
+        assertEquals(ShahedRunner.PANIC_SPEED, ShahedRunner.speed(ShahedRunner.GONE - 0.01f), 1.0e-4f);
+        float previous = 0.0f;
+        for (float t = 0.0f; t < ShahedRunner.GONE; t += 0.05f) {
+            float d = ShahedRunner.distance(t);
+            assertTrue(d >= previous - 1.0e-5f, "it never steps back");
+            // the distance is the speed's integral
+            float numeric = (ShahedRunner.distance(t + 0.001f) - d) / 0.001f;
+            assertEquals(ShahedRunner.speed(t + 0.0005f), numeric, 0.05f);
+            previous = d;
+        }
+        float atHit = ShahedRunner.distance(ShahedRig.HIT);
+        assertTrue(atHit > 5.0f && atHit < 8.0f, "a few blocks off when the drone hits: " + atHit);
+        assertTrue(ShahedRunner.distance(ShahedRunner.GONE) <= ShahedRunner.MAX_REACH, "the path holds the whole run");
+        assertEquals(0.0f, ShahedRunner.yaw(0.0f, 1.0f), 1.0e-4f);
+        assertEquals(90.0f, ShahedRunner.yaw(-1.0f, 0.0f), 1.0e-4f);
+        assertEquals(-1.0f, ShahedRunner.dirX(90.0f), 1.0e-3f);
+        assertEquals(1.0f, ShahedRunner.dirZ(0.0f), 1.0e-3f);
+    }
+
     /** With KURUMA_SCENE_DUMP set to a directory, writes the frames for tools/verify/style6_kill_scene_preview.py. */
     @Test
     void dumpsFramesForThePreviewWhenAsked() throws IOException {

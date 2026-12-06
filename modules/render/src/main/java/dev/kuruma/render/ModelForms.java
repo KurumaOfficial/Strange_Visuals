@@ -322,6 +322,14 @@ public final class ModelForms {
         return row[pass.ordinal()];
     }
 
+    /**
+     * Has the graphics device compile {@code shader} for {@code pass} now, so its first draw does not stop the frame to do
+     * it (ADR-0493). The device keeps what it compiled until a resource reload; asking again is a lookup.
+     */
+    public static void precompile(Shader shader, Pass pass) {
+        RenderSystem.getDevice().precompilePipeline(pipeline(shader, pass));
+    }
+
     private static RenderPipeline build(Shader shader, Pass pass) {
         RenderPipeline.Builder builder = RenderPipeline.builder()
             .withLocation(GuiPipelines.id("pipeline/style6_" + shader.name().toLowerCase() + "_" + pass.name().toLowerCase()))

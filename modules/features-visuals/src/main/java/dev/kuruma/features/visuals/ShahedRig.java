@@ -37,6 +37,14 @@ final class ShahedRig {
     private final float[] omega = new float[PIECES];
     private final Matrix4f hitPose = new Matrix4f();
     private final Matrix4f scratch = new Matrix4f();
+    /** Where each piece's middle is at the hit, in the scene; fixed once the hit pose is. */
+    private final Vector3f[] hitCentres = new Vector3f[PIECES];
+    // scratch for the flight's frame: no vector is made in a frame (ADR-0323)
+    private final Vector3f where = new Vector3f();
+    private final Vector3f ahead = new Vector3f();
+    private final Vector3f axisX = new Vector3f();
+    private final Vector3f axisY = new Vector3f();
+    private final Vector3f axisZ = new Vector3f();
 
     // ---- what the shader's block gets for this frame ----------------------------------------------------
     float tau = -1.0f;
@@ -85,6 +93,10 @@ final class ShahedRig {
             float speed = 4.0f + 8.0f * random.nextFloat();
             velocity[i].set((float) Math.cos(a) * speed, 4.0f + 6.0f * random.nextFloat(), (float) Math.sin(a) * speed);
         }
+        for (int i = 1; i < PIECES; i++) {
+            Vector3f centre = i >= 4 ? plateCentres[i - 4] : DroneShape.centre(i);
+            hitCentres[i] = hitPose.transformPosition(new Vector3f(centre));
+        }
         update(0.0f);
     }
 
@@ -98,21 +110,21 @@ final class ShahedRig {
 
     /** The matrix taking the drone's axes (x forward, y up, z to the right) to the scene while it flies. */
     private void flight(float t, Matrix4f out) {
-        Vector3f p = position(t, new Vector3f());
-        Vector3f ahead = position(Math.min(t + 0.02f, HIT + 0.02f), new Vector3f());
-        Vector3f v = ahead.sub(p);
+        Vector3f p = position(t, where);
+        Vector3f v = position(Math.min(t + 0.02f, HIT + 0.02f), ahead).sub(p);
         if (t >= HIT) {
             // past the hit the path ends: keep the last heading
             position(HIT - 0.04f, p);
-            v = position(HIT - 0.02f, new Vector3f()).sub(p);
+            v = position(HIT - 0.02f, ahead).sub(p);
             position(HIT, p);
         }
         if (v.lengthSquared() < 1.0e-8f) {
             v.set(heading).negate();
         }
-        Vector3f x = v.normalize();
-        Vector3f z = new Vector3f(x).cross(0.0f, 1.0f, 0.0f).normalize();
-        Vector3f y = new Vector3f(z).cross(x).normalize();
+        // x forward along the path, z to the right wing, y = z x x up: the drone's back is to the sky (ADR-0493)
+        Vector3f x = axisX.set(v).normalize();
+        Vector3f z = axisZ.set(x).cross(0.0f, 1.0f, 0.0f).normalize();
+        Vector3f y = axisY.set(z).cross(x).normalize();
         out.identity().m00(x.x).m01(x.y).m02(x.z).m10(y.x).m11(y.y).m12(y.z).m20(z.x).m21(z.y).m22(z.z)
             .m30(p.x).m31(p.y).m32(p.z);
     }
@@ -140,8 +152,7 @@ final class ShahedRig {
         }
         pieces[0].zero();
         for (int i = 1; i < PIECES; i++) {
-            Vector3f centre = i >= 4 ? plateCentres[i - 4] : DroneShape.centre(i);
-            Vector3f at = hitPose.transformPosition(new Vector3f(centre));
+            Vector3f at = hitCentres[i];
             // fall: until the middle meets the floor, then a short slide
             float landed = fall(at.y, velocity[i].y);
             float moving = Math.min(tau, landed + 0.25f);

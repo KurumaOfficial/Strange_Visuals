@@ -13,7 +13,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Reports local player actions and lets a feature lengthen its swings. */
+/**
+ * Reports local player actions, lets a feature lengthen its swings, and leaves out the puff of death of a body a feature
+ * draws as still alive (the drone's runner, ADR-0493).
+ */
 @Mixin(LivingEntity.class)
 abstract class LivingEntityMixin {
 
@@ -33,6 +36,14 @@ abstract class LivingEntityMixin {
             announce.run();
         }
         return result;
+    }
+
+    @Inject(method = "makePoofParticles", at = @At("HEAD"), cancellable = true)
+    private void kuruma$poof(CallbackInfo callbackInfo) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (self.level().isClientSide() && RuntimeBridge.hiddenBody(self)) {
+            callbackInfo.cancel();
+        }
     }
 
     @ModifyReturnValue(method = "getCurrentSwingDuration", at = @At("RETURN"))

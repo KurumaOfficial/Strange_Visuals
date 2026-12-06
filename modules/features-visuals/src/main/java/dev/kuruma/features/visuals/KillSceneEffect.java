@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -32,6 +33,10 @@ import org.slf4j.LoggerFactory;
  * <p>The drone's blast is a volume (ADR-0374, ADR-0375): while a drone scene stands, a pass in the late stage of the frame
  * marches it and the noise atlas is held; with no drone scene neither exists, no depth is leased (the pass reads the world's
  * depth where it stands) and nothing runs. Without the pass (screen shaders left out, or a failure) the blast is particles.
+ *
+ * <p>Nothing is compiled, built or uploaded at the moment of the hit (ADR-0493): while the drone is the chosen effect,
+ * {@link #prepare} has the device compile the scene's and the blast's shaders, builds and uploads the drone's model once
+ * for all scenes, and holds the noise atlas ready. The drone's target does not fall dead: it runs ({@link ShahedRunner}).
  */
 final class KillSceneEffect {
 
@@ -55,6 +60,7 @@ final class KillSceneEffect {
     private final Matrix4f world = new Matrix4f();
     private final Matrix4f viewProjection = new Matrix4f();
     private final Vector3d camera = new Vector3d();
+    private final Vector3f local = new Vector3f();
     private final WorldRender.DepthEffect volumePass = this::drawVolumes;
     private LatePasses late;
     private WorldProjection projection;
@@ -63,6 +69,13 @@ final class KillSceneEffect {
     private ShahedVolume volume;
     private boolean volumeFailed;
     private DroneShape.Model droneModel;
+    /** The drone's model and propeller on the graphics card, one pair for every scene; made by {@link #prepare}. */
+    private ModelForms.Mesh droneBody;
+    private ModelForms.Mesh droneProp;
+    /** The noise atlas held while the drone is the chosen effect, so it is computed and uploaded before any blast. */
+    private NoiseAtlas.Lease warmNoise;
+    private int warmCountdown;
+    private boolean runnerWarned;
     private ClientLevel level;
     private int next;
 
@@ -80,9 +93,91 @@ final class KillSceneEffect {
 
     void unbind() {
         clear();
+        release();
         late = null;
         projection = null;
         overrides = null;
+    }
+
+    /**
+     * Once a tick from the feature: when {@code kind} is the chosen scene, makes sure nothing of it is left to compile,
+     * build or upload when it plays; when no scene is chosen, lets the held pieces go. The device forgets what it compiled
+     * on a resource reload, so the shaders are asked for again every second: a lookup when they are still there.
+     */
+    void prepare(Kind kind) {
+        if (kind != Kind.SHAHED && isEmpty()) {
+            release();
+        }
+        if (kind == null || --warmCountdown > 0) {
+            return;
+        }
+        // Not while resources load: the game's own shaders are not there yet, and a pipeline compiled without them would
+        // be kept broken until the next reload.
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.getOverlay() != null) {
+            return;
+        }
+        warmCountdown = 20;
+        if (kind == Kind.PRISON) {
+            ModelForms.precompile(ModelForms.Shader.PRISON, ModelForms.Pass.SOLID);
+            ModelForms.precompile(ModelForms.Shader.PRISON, ModelForms.Pass.OUTLINE);
+            ModelForms.precompile(ModelForms.Shader.PRISON_GROUND, ModelForms.Pass.PREMULTIPLIED);
+            return;
+        }
+        ModelForms.precompile(ModelForms.Shader.SHAHED, ModelForms.Pass.SOLID);
+        ModelForms.precompile(ModelForms.Shader.SHAHED, ModelForms.Pass.PREMULTIPLIED);
+        ModelForms.precompile(ModelForms.Shader.SHAHED_GROUND, ModelForms.Pass.PREMULTIPLIED);
+        droneMeshes();
+        if (volumeUsable()) {
+            ShahedVolume.precompile();
+            if (warmNoise == null) {
+                warmNoise = NoiseAtlas.request();
+            }
+            // The first call starts the atlas on a worker; a later one uploads it once it is computed.
+            NoiseAtlas.view();
+        } else if (warmNoise != null) {
+            warmNoise.close();
+            warmNoise = null;
+        }
+    }
+
+    /** The drone's meshes, uploaded once. */
+    private void droneMeshes() {
+        if (droneModel == null) {
+            droneModel = DroneShape.body();
+        }
+        if (droneBody == null) {
+            float[] body = droneModel.vertices();
+            droneBody = ModelForms.upload(ModelForms.pack(ModelForms.Shader.SHAHED, body, body.length / ModelForms.DRONE_FLOATS),
+                body.length / ModelForms.DRONE_FLOATS);
+        }
+        if (droneProp == null) {
+            float[] prop = DroneShape.propeller();
+            droneProp = ModelForms.upload(ModelForms.pack(ModelForms.Shader.SHAHED, prop, prop.length / ModelForms.DRONE_FLOATS),
+                prop.length / ModelForms.DRONE_FLOATS);
+        }
+    }
+
+    /** Lets the drone's meshes and the held atlas go; only when no drone scene stands. */
+    private void release() {
+        for (Scene scene : scenes) {
+            if (scene != null && scene.kind == Kind.SHAHED) {
+                return;
+            }
+        }
+        if (droneBody != null) {
+            droneBody.close();
+            droneBody = null;
+        }
+        if (droneProp != null) {
+            droneProp.close();
+            droneProp = null;
+        }
+        if (warmNoise != null) {
+            warmNoise.close();
+            warmNoise = null;
+        }
+        warmCountdown = 0;
     }
 
     /** Whether a blast that starts now is drawn as a volume: the pass can run, and nothing has broken it. */
@@ -171,18 +266,11 @@ final class KillSceneEffect {
                     sounds.play(current, x, ground, z, SoundEvents.WARDEN_EMERGE, SoundSource.PLAYERS, 1.4f, 0.55f);
                 }
             } else {
-                if (droneModel == null) {
-                    droneModel = DroneShape.body();
-                }
+                droneMeshes();
                 scene.shahed = new ShahedRig(seed, towardsX, towardsZ, droneModel);
                 scene.blast = new ShahedBlast(seed);
                 scene.volumetric = volumeUsable();
-                float[] body = droneModel.vertices();
-                scene.body = ModelForms.upload(ModelForms.pack(ModelForms.Shader.SHAHED, body, body.length / ModelForms.DRONE_FLOATS),
-                    body.length / ModelForms.DRONE_FLOATS);
-                float[] prop = DroneShape.propeller();
-                scene.prop = ModelForms.upload(ModelForms.pack(ModelForms.Shader.SHAHED, prop, prop.length / ModelForms.DRONE_FLOATS),
-                    prop.length / ModelForms.DRONE_FLOATS);
+                scene.runner = runner(current, target, scene.shahed);
                 if (!sounds.files()) {
                     sounds.play(current, x + scene.shahed.heading.x * 14.0, ground + 8.0, z + scene.shahed.heading.z * 14.0,
                         SoundEvents.PHANTOM_SWOOP, SoundSource.PLAYERS, 3.0f, 0.6f);
@@ -197,6 +285,52 @@ final class KillSceneEffect {
         scenes[next] = scene;
         next = (next + 1) % LIMIT;
         syncVolume();
+    }
+
+    /** The running copy of the drone's target, or null (it then falls as the game has it) when its look cannot be taken. */
+    private ShahedRunner runner(ClientLevel current, LivingEntity target, ShahedRig rig) {
+        try {
+            return ShahedRunner.of(current, target, rig.heading.x, rig.heading.z);
+        } catch (RuntimeException failure) {
+            if (!runnerWarned) {
+                runnerWarned = true;
+                LOGGER.warn("Could not take the look of {} for the drone's runner; it falls instead", target.getType(), failure);
+            }
+            return null;
+        }
+    }
+
+    /** Whether {@code body} is a dying body a running copy stands in for: the world pass leaves it out. */
+    boolean hides(Entity body) {
+        for (Scene scene : scenes) {
+            if (scene != null && scene.runner != null && scene.runner.body == body && !scene.runner.gone()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Puts the running copies into the entity pass. */
+    void submitBodies(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.state.CameraRenderState camera,
+                      net.minecraft.client.renderer.SubmitNodeCollector collector) {
+        if (level == null || level != Minecraft.getInstance().level) {
+            return;
+        }
+        long now = System.nanoTime();
+        for (Scene scene : scenes) {
+            if (scene == null || scene.runner == null) {
+                continue;
+            }
+            try {
+                scene.runner.submit(level, pose, camera, collector, scene.seconds(now));
+            } catch (RuntimeException failure) {
+                scene.runner = null;
+                if (!runnerWarned) {
+                    runnerWarned = true;
+                    LOGGER.warn("Could not draw the drone's runner", failure);
+                }
+            }
+        }
     }
 
     /** Ends the scenes that have run their course and plays the sounds and sparks of their great moments. */
@@ -245,6 +379,9 @@ final class KillSceneEffect {
                     }
                 }
             } else {
+                if (scene.runner != null) {
+                    scene.runner.tick(level, t);
+                }
                 if (files && !scene.cued && t >= ShahedRig.HIT - BLAST_LEAD) {
                     scene.cued = true;
                     sounds.playFile(scene.shahed.side < 0.0f ? "kill/shahed_left" : "kill/shahed_right", scene.x, scene.y,
@@ -341,8 +478,7 @@ final class KillSceneEffect {
                 continue;
             }
             world.set(pose).translate((float) (scene.x - camera.x), (float) (scene.y - camera.y), (float) (scene.z - camera.z));
-            Vector3f local = new Vector3f((float) (camera.x - scene.x), (float) (camera.y - scene.y),
-                (float) (camera.z - scene.z));
+            local.set((float) (camera.x - scene.x), (float) (camera.y - scene.y), (float) (camera.z - scene.z));
             float dt = Math.clamp((now - scene.lastFrame) / 1.0e9f, 0.001f, 0.2f);
             scene.lastFrame = now;
             if (scene.kind == Kind.PRISON) {
@@ -415,9 +551,12 @@ final class KillSceneEffect {
             ModelForms.draw(ModelForms.Shader.SHAHED_GROUND, ModelForms.Pass.PREMULTIPLIED, scene.ground, 0,
                 scene.ground.count(), null, shahedBlock(scene, 2, camera, pixelAngle, blur).get());
         }
-        ModelForms.draw(ModelForms.Shader.SHAHED, ModelForms.Pass.SOLID, scene.body, 0, scene.body.count(), null,
+        if (droneBody == null || droneProp == null) {
+            return;
+        }
+        ModelForms.draw(ModelForms.Shader.SHAHED, ModelForms.Pass.SOLID, droneBody, 0, droneBody.count(), null,
             shahedBlock(scene, 0, camera, pixelAngle, blur).get());
-        ModelForms.draw(ModelForms.Shader.SHAHED, ModelForms.Pass.PREMULTIPLIED, scene.prop, 0, scene.prop.count(), null,
+        ModelForms.draw(ModelForms.Shader.SHAHED, ModelForms.Pass.PREMULTIPLIED, droneProp, 0, droneProp.count(), null,
             shahedBlock(scene, 1, camera, pixelAngle, blur).get());
     }
 
@@ -436,8 +575,8 @@ final class KillSceneEffect {
         /** Whether the blast was started as a volume (not as the particles that stand in for it). */
         boolean volumetric;
         ModelForms.Mesh ground;
-        ModelForms.Mesh body;
-        ModelForms.Mesh prop;
+        /** The drone's target running off; null for the prison, or when its look could not be taken. */
+        ShahedRunner runner;
         long lastFrame;
         boolean torn;
         boolean landed;
@@ -463,10 +602,9 @@ final class KillSceneEffect {
         }
 
         void close() {
-            for (ModelForms.Mesh mesh : new ModelForms.Mesh[] {ground, body, prop}) {
-                if (mesh != null) {
-                    mesh.close();
-                }
+            if (ground != null) {
+                ground.close();
+                ground = null;
             }
         }
     }

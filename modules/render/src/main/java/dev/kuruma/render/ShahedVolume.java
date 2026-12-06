@@ -140,6 +140,16 @@ public final class ShahedVolume implements AutoCloseable {
         .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
         .build();
 
+    /**
+     * Has the graphics device compile both passes now, ahead of the first blast (ADR-0493): compiled at the blast, the
+     * march's long shader stopped the frame at the very moment of the hit. Asking again is a lookup until a resource reload.
+     */
+    public static void precompile() {
+        GpuDevice device = RenderSystem.getDevice();
+        device.precompilePipeline(FIRE);
+        device.precompilePipeline(UP);
+    }
+
     private final Matrix4f inverse = new Matrix4f();
     private final Vector4f corner = new Vector4f();
     private final int[] rect = new int[4];

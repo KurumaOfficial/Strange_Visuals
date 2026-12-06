@@ -103,6 +103,11 @@ public final class OverrideSlots {
     /** Optional death effect models submitted in the entity pass. */
     public static final OverrideSlot<WorldRender.EntityEffect> DEATH_EFFECT_MODEL =
         new OverrideSlot<>("death_effect_model", WorldRender.EntityEffect.class);
+    /**
+     * Dying bodies the world pass leaves out because a feature draws them itself: the target of the drone kill effect runs
+     * off instead of falling (ADR-0493). Asked only for living things that are dying.
+     */
+    public static final OverrideSlot<HiddenBodies> HIDDEN_BODIES = new OverrideSlot<>("hidden_bodies", HiddenBodies.class);
     /** Another picture for a living entity's model: the raven companion is a parrot in black (ADR-0474). */
     public static final OverrideSlot<EntityTexture> ENTITY_TEXTURE = new OverrideSlot<>("entity_texture", EntityTexture.class);
     /** The start-up intro played over the game's first loading screen in place of its logo (ADR-0475). */
@@ -570,6 +575,12 @@ public final class OverrideSlots {
      * @param scoreboard the scoreboard at the side
      * @param effects additional visual passes to skip
      */
+    /** Which dying bodies the world pass leaves out (see {@link #HIDDEN_BODIES}). */
+    @FunctionalInterface
+    public interface HiddenBodies {
+        boolean hidden(net.minecraft.world.entity.Entity body);
+    }
+
     public record HiddenOverlays(boolean blockOverlay, boolean hurtTilt, boolean pumpkin, boolean portal, boolean scoreboard,
                                  Set<OverlayEffect> effects) {
 

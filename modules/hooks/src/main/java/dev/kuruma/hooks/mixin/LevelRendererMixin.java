@@ -96,7 +96,7 @@ abstract class LevelRendererMixin {
         }
     }
 
-    /** Leaves mobs out of the frame when hidden (the seventh style's Render Tweaks). */
+    /** Leaves mobs out of the frame when hidden (the seventh style's Render Tweaks), and dying bodies a feature draws itself. */
     @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "extractVisibleEntities", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;shouldRender(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z"))
     private boolean kuruma$hideMobs(net.minecraft.client.renderer.entity.EntityRenderDispatcher dispatcher,
@@ -105,6 +105,9 @@ abstract class LevelRendererMixin {
                                     com.llamalad7.mixinextras.injector.wrapoperation.Operation<Boolean> original) {
         if (entity instanceof net.minecraft.world.entity.Mob
             && RuntimeBridge.hideVanillaOverlay(dev.kuruma.api.client.OverrideSlots.OverlayEffect.MOBS)) {
+            return false;
+        }
+        if (RuntimeBridge.hiddenBody(entity)) {
             return false;
         }
         return original.call(dispatcher, entity, frustum, x, y, z);

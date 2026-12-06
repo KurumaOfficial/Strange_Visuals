@@ -56,6 +56,15 @@ public final class RuntimeBridge {
         return overlays != null && overlays.effects().contains(effect);
     }
 
+    /** Whether the world pass leaves out {@code entity}, a dying body a feature draws itself (ADR-0493). */
+    public static boolean hiddenBody(net.minecraft.world.entity.Entity entity) {
+        if (!(entity instanceof net.minecraft.world.entity.LivingEntity living) || !living.isDeadOrDying()) {
+            return false;
+        }
+        OverrideSlots.HiddenBodies bodies = override(OverrideSlots.HIDDEN_BODIES);
+        return bodies != null && bodies.hidden(entity);
+    }
+
     /** Lets features draw into the world; once per frame from the main pass. */
     public static void renderWorld(com.mojang.blaze3d.vertex.PoseStack pose,
                                    net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers,

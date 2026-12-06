@@ -25,6 +25,12 @@ final class DroneShape {
         {-1.92f, 0.0f}, {-1.86f, 0.05f}, {-1.78f, 0.1f}, {-1.62f, 0.12f}, {-1.5f, 0.15f}, {-1.3f, 0.18f}, {-1.1f, 0.2f},
         {-0.35f, 0.225f}, {0.55f, 0.235f}, {1.27f, 0.22f}, {1.45f, 0.19f}, {1.6f, 0.13f}, {1.72f, 0.06f}, {1.78f, 0.0f}};
 
+    /** The wingtip fin's outline (x, y) in the drone's axes: from the root's leading edge, up and back, then down below. */
+    static final float[][] FIN = {
+        {-0.84f, 0.0f}, {-1.12f, 0.34f}, {-1.3f, 0.34f}, {-1.3f, -0.13f}, {-1.07f, -0.13f}};
+    /** The fin as a fan of triangles over {@link #FIN}. */
+    private static final int[][] FIN_TRIANGLES = {{0, 1, 2}, {0, 2, 3}, {0, 3, 4}};
+
     private DroneShape() {
     }
 
@@ -129,14 +135,16 @@ final class DroneShape {
                 }
             }
         }
-        // the fin at the tip: a swept plate hanging below, two faces
+        // the fin at the tip: a swept plate standing mostly above the wing, a short part below (ADR-0493: a fin only
+        // below read as a drone flying on its back), two faces
         float z = side * 1.22f;
-        float[][] fin = {{-0.86f, 0.0f}, {-1.27f, 0.0f}, {-1.27f, -0.42f}};
         for (int face = 0; face < 2; face++) {
             float nz = face == 0 ? 1.0f : -1.0f;
-            int[] order = face == 0 ? new int[] {0, 1, 2} : new int[] {0, 2, 1};
-            for (int k : order) {
-                vertex(mesh, fin[k][0], fin[k][1], z + nz * 0.012f, 0.0f, 0.0f, nz * side, 3.0f, piece, 1.0f);
+            for (int[] triangle : FIN_TRIANGLES) {
+                for (int k = 0; k < 3; k++) {
+                    float[] corner = FIN[triangle[face == 0 ? k : 2 - k]];
+                    vertex(mesh, corner[0], corner[1], z + nz * 0.012f, 0.0f, 0.0f, nz * side, 3.0f, piece, 1.0f);
+                }
             }
         }
     }
