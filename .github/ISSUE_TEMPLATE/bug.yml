@@ -24,7 +24,7 @@ body:
     attributes:
       label: Версия
       description: Коммит или имя jar.
-      placeholder: Strange-0.1.0.jar, f2143ac7a
+      placeholder: Strange-2.1.0.jar, f2143ac7a
   - type: textarea
     id: log
     attributes:

@@ -101,6 +101,20 @@ class StartScreenHostTest {
     }
 
     @Test
+    void thePreferredStyleIsTheChoiceUntilThePlayerMakesOne() {
+        host.preferDefault("style5");
+        assertEquals(StartScreens.VANILLA, host.selectedId(), "a style that is not installed changes nothing");
+        host.preferDefault("style6");
+        assertEquals("style6", host.selectedId());
+        host.read(JsonParser.parseString("{}").getAsJsonObject());
+        assertEquals("style6", host.selectedId(), "no saved choice keeps the preferred one");
+        host.read(JsonParser.parseString("{\"selected\":\"vanilla\"}").getAsJsonObject());
+        assertEquals(StartScreens.VANILLA, host.selectedId(), "a saved choice wins");
+        host.read(JsonParser.parseString("{\"selected\":\"style9\"}").getAsJsonObject());
+        assertEquals("style6", host.selectedId(), "a saved style that is gone falls back to the preferred one");
+    }
+
+    @Test
     void anUnknownStyleIsRefused() {
         host.select("style9");
         assertEquals(StartScreens.VANILLA, host.selectedId());

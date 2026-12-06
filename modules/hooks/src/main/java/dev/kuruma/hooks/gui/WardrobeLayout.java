@@ -9,10 +9,10 @@ import dev.kuruma.api.gui.CosmeticsView.Bounds;
  */
 public record WardrobeLayout(Bounds panel, Bounds search, Bounds tabs, Bounds doll, Bounds list, int columns) {
 
-    static final int HEADER = 30;
+    static final int HEADER = 34;
     static final int GAP = 6;
-    static final int CARD_HEIGHT = 30;
-    static final int CARD_GAP = 4;
+    static final int CARD_HEIGHT = 34;
+    static final int CARD_GAP = 5;
     private static final int MAX_WIDTH = 780;
     private static final int MAX_HEIGHT = 440;
     private static final int TABS_FROM = 400;
@@ -35,7 +35,7 @@ public record WardrobeLayout(Bounds panel, Bounds search, Bounds tabs, Bounds do
         var list = new Bounds(listX, top, panel.right() - 8 - listX, contentHeight);
         int columns = list.width() >= 300 ? 3 : list.width() >= 160 ? 2 : 1;
         int searchWidth = Math.min(list.width(), 180);
-        var search = new Bounds(list.right() - searchWidth, panel.y() + 6, searchWidth, 17);
+        var search = new Bounds(list.right() - searchWidth, panel.y() + 8, searchWidth, 17);
         return new WardrobeLayout(panel, search, tabs, doll, list, columns);
     }
 

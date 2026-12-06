@@ -21,7 +21,7 @@ import net.minecraft.world.item.Items;
  * Sets up what a screenshot run on a window that never has focus is to show (ADR-0476, ADR-0479). The property
  * {@code kuruma.qa.screen} ({@code -Pqa=...} of the dev run) is one of:
  * <ul>
- *   <li>{@code pause}, {@code wardrobe} or {@code wardrobe:<item id>} (the wardrobe with that item's settings open,
+ *   <li>{@code title} (the main menu of the chosen start style), {@code menu} (the client's menu), {@code pause}, {@code wardrobe} or {@code wardrobe:<item id>} (the wardrobe with that item's settings open,
  *   so the doll wears it);</li>
  *   <li>{@code scene:<parts>}, parts joined by {@code +}: {@code front} or {@code back} (third-person camera),
  *   {@code run} (forward and sprint held), {@code jump} (jump held), {@code use} (use held), {@code away} (the
@@ -71,6 +71,17 @@ public final class QaScreens {
         done = true;
         if (SCREEN.startsWith("scene:")) {
             scene(minecraft, SCREEN.substring("scene:".length()));
+            return;
+        }
+        if (SCREEN.equals("menu")) {
+            // The client's menu of the chosen GUI style.
+            minecraft.pauseGame(false);
+            KurumaRuntime.services().get(dev.kuruma.api.client.MenuService.class).ifPresent(menu -> menu.open());
+            return;
+        }
+        if (SCREEN.equals("title")) {
+            // The main menu over the world: the chosen start style's, as the game would show it.
+            minecraft.setScreen(new net.minecraft.client.gui.screens.TitleScreen());
             return;
         }
         minecraft.pauseGame(false);

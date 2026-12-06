@@ -28,7 +28,8 @@ abstract class TitleScreenMixin extends Screen {
     @Inject(method = "init", at = @At("TAIL"))
     private void kuruma$init(CallbackInfo callback) {
         StartScreens start = RuntimeBridge.startScreens();
-        if (start == null || start.restorableNameKey() == null) {
+        // Only on vanilla's own menu: a style's menu built on vanilla's screen (ADR-0485) has the client's look already.
+        if (start == null || start.restorableNameKey() == null || !StartScreens.VANILLA.equals(start.selectedId())) {
             return;
         }
         var services = KurumaRuntime.services();

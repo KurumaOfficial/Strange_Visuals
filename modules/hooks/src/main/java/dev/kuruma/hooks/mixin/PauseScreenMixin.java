@@ -47,7 +47,7 @@ abstract class PauseScreenMixin extends Screen {
     private static void kuruma$noFeedbackButtons(Screen screen, net.minecraft.client.gui.layouts.GridLayout.RowHelper rows,
                                                  CallbackInfo callback) {
         StartScreens start = RuntimeBridge.startScreens();
-        if (start != null && "style8".equals(start.selectedId())) {
+        if (start != null && start.selectedId().startsWith("style8")) {
             callback.cancel();
         }
     }

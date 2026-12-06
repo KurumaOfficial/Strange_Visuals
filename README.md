@@ -77,7 +77,7 @@ cd Kuruma-Visuals
 .\gradlew.bat build
 ```
 
-Результат — `build/libs/Strange-0.1.0.jar`: положите его в папку `mods` клиента с Fabric Loader 0.20.1+ для 1.21.11.
+Результат — `build/libs/Strange-2.1.0.jar`: положите его в папку `mods` клиента с Fabric Loader 0.20.1+ для 1.21.11.
 Fabric API не нужен.
 
 | Команда | Что делает |
@@ -169,6 +169,8 @@ flowchart LR
 | 8 | Strange 2.0 | | `style8`, `style8_classic` | ✓ |
 | 9 | Mio | `style9` | `style9` | |
 
+По умолчанию (пока игрок не выбрал сам): меню `style3`, HUD `style8` и главное меню «Strange Vanilla» `style8_vanilla` — меню игры с надписью клиента под логотипом ([ADR-0485](Docs/ADR/0485-strange-vanilla-menu-defaults-and-version.md)).
+
 В коде стили называются только номерами ([ADR-0085](Docs/ADR/0085-numbered-style-names.md)): названий
 чужих модов в исходниках нет, это проверяет гейт `verifyModNames`. Покрытие каждого эталона —
 [`Docs/REFERENCE_STATUS.md`](Docs/REFERENCE_STATUS.md) и [`Docs/TRANSFER_QUEUE.md`](Docs/TRANSFER_QUEUE.md).
@@ -239,7 +241,7 @@ CI ([`.github/workflows/build.yml`](.github/workflows/build.yml)) гоняет �
 - Опечатка в номере — ошибка сборки. Это ограничение сборки, а не защита от декомпиляции (ADR-0366).
 
 Имя продукта и файла задают `product_name` и `product_jar`:
-`.\gradlew.bat build -Pproduct_name="Kuruma Visuals" -Pproduct_jar=kuruma` → `kuruma-0.1.0.jar`.
+`.\gradlew.bat build -Pproduct_name="Kuruma Visuals" -Pproduct_jar=kuruma` → `kuruma-2.1.0.jar`.
 Своё имя клиента в меню и водяном знаке — `config/kuruma/client-names.json`
 ([ADR-0070](Docs/ADR/0070-client-display-name.md)). MCP-сервер для настроек видео — [`Docs/MCP.md`](Docs/MCP.md).
 

@@ -63,14 +63,7 @@ final class Style4Overlays implements GuiOverlayRenderer {
     @Override
     public void drawCosmetics(GuiGraphics graphics, CosmeticsView view, GuiThemeContext context) {
         paint.prepare(context.theme(), context.theme().guiDesign());
-        CosmeticsPanel.draw(graphics, context.client().font, view, (box, kind) -> {
-            if (kind == CosmeticsPanel.Surface.HOVER || kind == CosmeticsPanel.Surface.SELECTED) {
-                paint.control(graphics, box.x(), box.y(), box.width(), box.height(), 4, 1);
-            } else {
-                boolean outer = kind == CosmeticsPanel.Surface.PANEL;
-                paint.panel(graphics, box.x(), box.y(), box.width(), box.height(), outer ? 9 : 4, outer ? 1 : 0.75f);
-            }
-        }, paint.ink(Ui.WHITE), paint.ink(0xFFB5B5BB), paint.accent(Ui.WHITE));
+        CosmeticsPanel.draw(graphics, view, CosmeticsPanel.Palette.of(0xFF15151A, paint.accent(Ui.WHITE), paint.ink(Ui.WHITE), true));
     }
 
     // --- chat bar --------------------------------------------------------------------------------

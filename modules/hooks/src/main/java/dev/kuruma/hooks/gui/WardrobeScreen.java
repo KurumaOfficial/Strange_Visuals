@@ -44,8 +44,8 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class WardrobeScreen extends Screen {
 
-    private static final int TAB_HEIGHT = 18;
-    private static final int TAB_STEP = 20;
+    private static final int TAB_HEIGHT = 19;
+    private static final int TAB_STEP = 21;
     private static final int HEADING_HEIGHT = 14;
     private static final int HEADING_STEP = 17;
     private static final int ROW_HEIGHT = 21;
@@ -93,7 +93,7 @@ public final class WardrobeScreen extends Screen {
         layout = WardrobeLayout.fit(width, height);
         var box = layout.search();
         // The style paints the field's surface (the view's field); the box draws only its text on it.
-        search = new EditBox(font, box.x() + 5, box.y() + (box.height() - 8) / 2, box.width() - 10, 9,
+        search = new EditBox(font, box.x() + 8, box.y() + (box.height() - 8) / 2, box.width() - 24, 9,
             Component.literal(text("cosmetics.search")));
         search.setBordered(false);
         search.setHint(Component.literal(text("cosmetics.search")).withStyle(ChatFormatting.DARK_GRAY));
@@ -247,9 +247,9 @@ public final class WardrobeScreen extends Screen {
     private int buildDetail() {
         var list = layout.list();
         int[] y = {list.y()};
-        line(y, Role.ACTION, text("cosmetics.back"), "", false, () -> select(null));
+        line(y, Role.ACTION, text("cosmetics.back"), "Esc", false, () -> select(null));
         boolean worn = detail.equipped().getAsBoolean();
-        line(y, Role.ACTION, text("cosmetics.equip"), status(worn), worn, () -> detail.equip().accept(!detail.equipped().getAsBoolean()));
+        line(y, Role.TOGGLE, text("cosmetics.equip"), status(worn), worn, () -> detail.equip().accept(!detail.equipped().getAsBoolean()));
         String description = text(detail.descriptionKey());
         if (!description.isEmpty() && !description.equals(detail.descriptionKey())) {
             for (var part : font.getSplitter().splitLines(FormattedText.of(description), list.width() - 10,
@@ -287,7 +287,7 @@ public final class WardrobeScreen extends Screen {
         switch (setting) {
             case GroupSetting group -> {
                 if (group.hasToggle()) {
-                    line(y, Role.SETTING, label, status(group.get()), group.get(), () -> group.set(!group.get()));
+                    line(y, Role.TOGGLE, label, status(group.get()), group.get(), () -> group.set(!group.get()));
                 } else {
                     line(y, Role.CATEGORY, label, "", false, null);
                 }
@@ -295,7 +295,7 @@ public final class WardrobeScreen extends Screen {
                     addSetting(y, child);
                 }
             }
-            case BooleanSetting flag -> line(y, Role.SETTING, label, status(flag.get()), flag.get(), () -> flag.set(!flag.get()));
+            case BooleanSetting flag -> line(y, Role.TOGGLE, label, status(flag.get()), flag.get(), () -> flag.set(!flag.get()));
             case EnumSetting<?> choice -> line(y, Role.SETTING, label, choiceLabel(choice), false, () -> cycle(choice));
             case FloatSetting number -> {
                 String current = String.valueOf(number.get());

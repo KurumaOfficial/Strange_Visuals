@@ -66,6 +66,7 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
     private final List<Consumer<String>> listeners = new CopyOnWriteArrayList<>();
     private final List<Runnable> backgroundListeners = new CopyOnWriteArrayList<>();
     private String selected = VANILLA;
+    private String preferred = VANILLA;
     private String last = "";
     private Runnable changed = () -> { };
 
@@ -95,6 +96,18 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
         }
         if (styles.putIfAbsent(id, style) != null) {
             throw new IllegalArgumentException("Start screen style '" + id + "' is registered twice");
+        }
+    }
+
+    /**
+     * Makes {@code id} the choice of a player who has made none (ADR-0485), when that style is installed; otherwise
+     * vanilla's screens stay the default.
+     */
+    public void preferDefault(String id) {
+        if (styles.containsKey(id)) {
+            preferred = id;
+            selected = id;
+            last = id;
         }
     }
 
@@ -466,9 +479,9 @@ public final class StartScreenHost implements StartScreens, StartScreenContext, 
     @Override
     public void read(JsonObject stored) {
         String id = string(stored, SELECTED_KEY);
-        selected = id != null && (VANILLA.equals(id) || styles.containsKey(id)) ? id : VANILLA;
+        selected = id != null && (VANILLA.equals(id) || styles.containsKey(id)) ? id : preferred;
         if (id != null && !id.equals(selected)) {
-            LOGGER.warn("Saved start screen style '{}' is not installed; vanilla's screens are used", id);
+            LOGGER.warn("Saved start screen style '{}' is not installed; '{}' is used", id, selected);
         }
         String previous = string(stored, LAST_KEY);
         last = previous == null ? "" : previous;

@@ -130,8 +130,10 @@ public final class CompositionRoot {
     static final String CONFIG_FILE = "client.json";
     static final String GUI_SURFACE = "gui";
     static final String HUD_SURFACE = "hud";
-    static final String PREFERRED_GUI_STYLE = "style1";
-    static final String PREFERRED_HUD_STYLE = "style1";
+    /** The defaults before the player chooses (ADR-0485): menu style 3, HUD style 8 and style 8's vanilla main menu. */
+    static final String PREFERRED_GUI_STYLE = "style3";
+    static final String PREFERRED_HUD_STYLE = "style8";
+    static final String PREFERRED_START_STYLE = "style8_vanilla";
 
     private static final long IO_TERMINATION_SECONDS = 5;
     private static final Logger LOGGER = LoggerFactory.getLogger("kuruma/core");
@@ -269,6 +271,7 @@ public final class CompositionRoot {
             StartScreenHost startScreens = new StartScreenHost(services,
                 new MinecraftScreenSurface(() -> services.require(LocalizationService.class)), policy.start());
             registerStartScreens(startScreens, modules);
+            startScreens.preferDefault(PREFERRED_START_STYLE);
             services.register(StartScreens.class, startScreens);
             config.addSection(startScreens);
 

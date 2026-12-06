@@ -125,6 +125,12 @@ SOFTWARE.
 |---|---|---|---|
 | `assets/kuruma/textures/branding/client_mark.png` | `origin/codex/references`, снимок `0f4becbc`, `_strange_ref/2.0/StrangeVisuals-1.21.11/source/src/main/resources/assets/strangevisuals/textures/gui/logo.png` | MIT, © 2026 StrangeVisuals Team & Contributors. Копия лицензии есть в `META-INF/licenses/client-mark.txt` модуля `render` | Владелец попросил использовать этот знак во всех стилях. ADR-0073 |
 
+## Надпись Strange Visuals под логотипом (ADR-0485)
+
+| Что | Источник | Права | Основание |
+|---|---|---|---|
+| `modules/menu-screens/src/main/resources/assets/kuruma/textures/start/style8/edition.png` (576×56) | `_strange_ref/2.0/StrangeVisuals-1.21.11/source/src/main/resources/assets/strangevisuals/textures/gui/vanilla/edition.png` (1024×128, SHA-256 `b83687fa87b6cbe9…`), обрезана до надписи (x 32–608, y 0–56), без других изменений | MIT, © 2026 StrangeVisuals Team & Contributors (как у знака выше) | Главное меню «Strange Vanilla», выбрано владельцем 2026-12-06 по умолчанию |
+
 ## Шейдеры Strange 2.0 (небо, обводка и след рук)
 
 Решение владельца 2026-11-28 ([ADR-0216](ADR/0216-style8-sky-and-hands-held-back.md)): «взять шейдеры

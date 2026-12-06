@@ -461,7 +461,8 @@ class CompositionRootTest {
         StyleService styles = KurumaRuntime.services().require(StyleService.class);
         assertEquals(10, styles.availableGuiThemes().size());
         assertEquals(9, styles.availableHudThemes().size());
-        assertEquals("style1", styles.activeGuiTheme());
+        assertEquals("style3", styles.activeGuiTheme(), "the preferred default (ADR-0485)");
+        assertEquals("style8", styles.activeHudTheme());
         assertEquals(6, KurumaRuntime.services().require(dev.kuruma.api.start.StartScreens.class).options().size());
     }
 

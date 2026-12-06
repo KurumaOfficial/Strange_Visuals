@@ -51,18 +51,7 @@ public final class MenuOverlays implements GuiOverlayRenderer {
     public void drawCosmetics(GuiGraphics graphics, CosmeticsView view, GuiThemeContext context) {
         paint.graphics(graphics);
         paint.update(context.theme(), System.currentTimeMillis());
-        CosmeticsPanel.draw(graphics, context.client().font, view, (box, kind) -> {
-            int fill = switch (kind) {
-                case PANEL -> MenuPaint.alpha(paint.bg(), 250);
-                case DOLL -> MenuPaint.alpha(paint.bg(), 170);
-                case CATEGORY -> MenuPaint.alpha(paint.main(), 210);
-                case ROW -> MenuPaint.alpha(paint.bg(), 222);
-                case SELECTED, HOVER -> MenuPaint.alpha(paint.main(), 140);
-            };
-            float radius = kind == CosmeticsPanel.Surface.PANEL ? 6 : 3;
-            paint.rect(box.x(), box.y(), box.width(), box.height(), radius, fill);
-            paint.border(box.x(), box.y(), box.width(), box.height(), radius, 0.6f, paint.cardBorder());
-        }, paint.text(), MenuPaint.alpha(paint.text(), 192), paint.text());
+        CosmeticsPanel.draw(graphics, view, CosmeticsPanel.Palette.of(paint.bg(), paint.main(), paint.text(), true));
     }
 
     public MenuOverlays(MenuPaint paint, GuiTexture previewBackground) {

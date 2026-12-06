@@ -76,7 +76,7 @@
     {
       "name": "menu-screens",
       "kind": "menu-style",
-      "styles": ["style2", "style5", "style6", "style7", "style8"]
+      "styles": ["style2", "style5", "style6", "style7", "style8", "style8_vanilla"]
     },
     {
       "name": "hud-style1",

@@ -55,16 +55,8 @@ final class Style1Overlays implements GuiOverlayRenderer {
     @Override
     public void drawCosmetics(GuiGraphics graphics, CosmeticsView view, GuiThemeContext context) {
         begin(graphics, context);
-        CosmeticsPanel.draw(graphics, context.client().font, view, (box, kind) -> {
-            int fill = switch (kind) {
-                case PANEL -> Style1Colors.guiRect(1);
-                case DOLL -> Style1Colors.rect(0.6f);
-                case CATEGORY, ROW -> Style1Colors.rect(0.88f);
-                case SELECTED, HOVER -> Style1Colors.rect(1);
-            };
-            ui.box(box.x(), box.y(), box.width(), box.height(), kind == CosmeticsPanel.Surface.PANEL ? 8 : 4,
-                1, 1, fill, Style1Colors.outline(1));
-        }, Style1Colors.text(1), Style1Colors.description(), ui.accent | 0xFF000000);
+        CosmeticsPanel.draw(graphics, view, CosmeticsPanel.Palette.of(Style1Colors.guiRect(1), ui.accent,
+            Style1Colors.text(1), true));
     }
 
     // --- chat bar --------------------------------------------------------------------------------
