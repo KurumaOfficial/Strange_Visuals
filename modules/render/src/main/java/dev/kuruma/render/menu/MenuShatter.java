@@ -54,12 +54,12 @@ public final class MenuShatter implements WorldRender.Listener {
     }
 
     /** Requests a copy of the current menu when the queued GUI elements reach the main target. */
-    static void request(Screen screen, WorldRender world, WorldProjection projection, float x, float y, float width,
+    public static void request(Screen screen, WorldRender world, WorldProjection projection, float x, float y, float width,
                         float height, Runnable close) {
         EFFECT.request = new Request(screen, world, projection, x, y, width, height, close);
     }
 
-    static void cancel(Screen screen) {
+    public static void cancel(Screen screen) {
         if (EFFECT.request != null && EFFECT.request.screen == screen) {
             EFFECT.request = null;
         }

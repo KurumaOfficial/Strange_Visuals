@@ -24,7 +24,12 @@ final class Style2HudStyle implements HudStyle {
     Style2HudStyle(Kit kit) {
         this.kit = kit;
         Map<HudElementType<?>, HudRenderer<?>> map = new HashMap<>();
-        put(map, HudElements.WATERMARK, new WatermarkRenderer(kit));
+        // Style 8's own watermark, after its reference (ADR-0488); the other layouts keep the shared one.
+        if (kit.layout() == Style2HudLayout.MODERN) {
+            put(map, HudElements.WATERMARK, new Style8WatermarkRenderer(kit));
+        } else {
+            put(map, HudElements.WATERMARK, new WatermarkRenderer(kit));
+        }
         put(map, HudElements.MODULES_LIST, new ModulesListRenderer(kit));
         put(map, HudElements.PLAYER_INFO, new PlayerInfoRenderer(kit));
         put(map, HudElements.HOT_KEYS, new HotKeysRenderer(kit));

@@ -131,6 +131,12 @@ SOFTWARE.
 |---|---|---|---|
 | `modules/menu-screens/src/main/resources/assets/kuruma/textures/start/style8/edition.png` (576×56) | `_strange_ref/2.0/StrangeVisuals-1.21.11/source/src/main/resources/assets/strangevisuals/textures/gui/vanilla/edition.png` (1024×128, SHA-256 `b83687fa87b6cbe9…`), обрезана до надписи (x 32–608, y 0–56), без других изменений | MIT, © 2026 StrangeVisuals Team & Contributors (как у знака выше) | Главное меню «Strange Vanilla», выбрано владельцем 2026-12-06 по умолчанию |
 
+## Значки меню стиля 3 (ADR-0487)
+
+| Что | Источник | Права | Основание |
+|---|---|---|---|
+| `modules/gui-style3/src/main/resources/assets/kuruma/textures/gui/style3/{ico_logo,ico_search,ico_orbit,ico_bolt,ico_spark,ico_save,world,star,other,menu,theme,person,interface,utilities}.png` | `_strange_ref/2.0/StrangeVisuals-1.21.11/source/src/main/resources/assets/strangevisuals/textures/gui/` (те же имена), побайтно | MIT, © 2026 StrangeVisuals Team & Contributors (как у знака выше) | Меню стиля 3 по эталону Beta, просьба владельца 2026-12-06 «реализовать нормально GUI strange 2.0 и HUD 2.0» |
+
 ## Шейдеры Strange 2.0 (небо, обводка и след рук)
 
 Решение владельца 2026-11-28 ([ADR-0216](ADR/0216-style8-sky-and-hands-held-back.md)): «взять шейдеры

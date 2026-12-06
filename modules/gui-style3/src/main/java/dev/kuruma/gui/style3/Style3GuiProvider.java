@@ -4,7 +4,6 @@ import dev.kuruma.api.gui.GuiOverlayRenderer;
 import dev.kuruma.api.gui.GuiTheme;
 import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.GuiThemeProvider;
-import dev.kuruma.render.menu.CatalogMenuScreen;
 import dev.kuruma.render.menu.MenuOverlays;
 import java.util.List;
 import net.minecraft.client.gui.screens.Screen;
@@ -42,7 +41,7 @@ public final class Style3GuiProvider implements GuiThemeProvider {
 
         @Override
         public Screen createScreen(GuiThemeContext context) {
-            return new CatalogMenuScreen(context, new Style3Paint(), CatalogMenuScreen.Layout.STYLE3, "gui.style3.");
+            return new Style3MenuScreen(context);
         }
 
         @Override

@@ -138,6 +138,16 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
         return view.label(order[row]);
     }
 
+    /** Ticks as the reference's capsules count them: {@code 30.0}, {@code 120}, or {@code ∞} for an endless effect. */
+    static String seconds(int ticks) {
+        if (ticks < 0) {
+            return "∞";
+        }
+        float seconds = ticks / 20f;
+        return seconds >= 100 ? Integer.toString(Math.round(seconds))
+            : String.format(java.util.Locale.ROOT, "%.1f", seconds);
+    }
+
     private String time(PotionsView view, int row) {
         if (preview) {
             return list ? PREVIEW_LIST_TIMES[row] : PREVIEW_COLUMN_TIMES[row];
@@ -221,14 +231,23 @@ final class PotionsRenderer implements HudRenderer<PotionsView> {
             Kit.round(graphics, barX, barY, 2, trackHeight, 1, kit.text(54, opacity));
             float filled = trackHeight * progress(view, row);
             boolean harmful = !preview && !view.beneficial(order[row]);
-            int tint = view.coloredEffects() && harmful ? 0xFFFF5C5C : kit.accent();
+            // Style 8's capsules, as its reference: white for a good effect, red for a harmful one (ADR-0488).
+            int tint = kit.layout() == Style2HudLayout.MODERN ? harmful ? 0xFFFF5C5C : 0xFFFFFFFF
+                : view.coloredEffects() && harmful ? 0xFFFF5C5C : kit.accent();
             if (filled > 0) {
                 Kit.round(graphics, barX, barY + trackHeight - filled, 2, filled, 1, Kit.with(tint, 224, opacity));
             }
         }
+        if (kit.layout() == Style2HudLayout.MODERN) {
+            // The reference counts seconds with a tenth under a hundred, in the effect's colour.
+            String seconds = preview ? time(view, row) : seconds(view.ticksLeft(order[row]));
+            boolean harmful = !preview && !view.beneficial(order[row]);
+            int color = Kit.with(harmful ? 0xFFFF5C5C : 0xFFFFFFFF, timeAlpha(view, row, 245, now), opacity);
+            kit.text(graphics, 6, seconds, x + (cardWidth - kit.width(6, seconds)) * 0.5f, y + cardHeight - 5, color);
+            return;
+        }
         String time = time(view, row);
-        int size = kit.layout() == Style2HudLayout.MODERN ? 6 : 5;
-        kit.text(graphics, size, time, x + (cardWidth - kit.width(size, time)) * 0.5f, y + cardHeight - 5,
+        kit.text(graphics, 5, time, x + (cardWidth - kit.width(5, time)) * 0.5f, y + cardHeight - 5,
             kit.text(timeAlpha(view, row, 218, now), opacity));
     }
 

@@ -19,8 +19,8 @@ import java.util.List;
  *
  * <p>The reference's {@code Watermark} module, setting for setting: layout Mono or Split (Mono);
  * background (on); coloured separators (off, Mono only) and their gradient (off, coloured only);
- * client parts - icon, client name, role, user - client name by default; system parts - FPS, server
- * address, ping, memory, CPU - FPS by default. The feature samples the values on the tick into
+ * client parts - icon, client name, role, user - icon and user by default; system parts - FPS, server
+ * address, ping, memory, CPU - FPS, ping and server by default, as style 8's reference shows them (ADR-0488). The feature samples the values on the tick into
  * {@link WatermarkData}; the HUD style draws them.
  */
 public final class WatermarkFeature extends Feature {
@@ -46,9 +46,9 @@ public final class WatermarkFeature extends Feature {
     private final BooleanSetting separatorGradient =
         settings().in(colors).when(() -> coloredSeparators.get()).bool("separatorgradient", false);
     private final MultiSelectSetting<ClientPart> clientParts = settings().multiSelect(
-        "clientinfo", ClientPart.class, List.of(ClientPart.values()), List.of(ClientPart.CLIENT_NAME));
+        "clientinfo", ClientPart.class, List.of(ClientPart.values()), List.of(ClientPart.ICON, ClientPart.USER));
     private final MultiSelectSetting<Style4Part> style4Parts = settings().multiSelect(
-        "systeminfo", Style4Part.class, List.of(Style4Part.values()), List.of(Style4Part.FPS));
+        "systeminfo", Style4Part.class, List.of(Style4Part.values()), List.of(Style4Part.FPS, Style4Part.PING, Style4Part.SERVER_IP));
     private final WatermarkData data = new WatermarkData(this);
     private final HudIconStyle icons;
     private ClientBranding branding;
