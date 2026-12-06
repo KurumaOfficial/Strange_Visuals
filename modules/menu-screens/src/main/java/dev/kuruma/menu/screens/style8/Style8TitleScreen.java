@@ -34,9 +34,9 @@ import org.joml.Matrix3x2f;
  * faint copy of the mark behind on the right, and the cosmos shader for a background. It opens in
  * 0.46 s, every part a little after the one before, and fades for 0.24 s before the row pressed acts.
  *
- * <p>Departures: the reference's two links to its own channels, its opening sound, the icons in its
- * rows (an atlas of distance-field glyphs this client has no renderer for), its accounts screen
- * (behind the card) and the "mods" row (it opens another mod's screen) are left out.
+ * <p>Departures: the reference's two links to its own channels, its opening sound, its accounts screen
+ * (behind the card) and the "mods" row (it opens another mod's screen) are left out; the rows' icons are
+ * the client's own line icons in the reference's places (ADR-0490).
  */
 final class Style8TitleScreen extends Screen {
 
@@ -267,6 +267,52 @@ final class Style8TitleScreen extends Screen {
         }
     }
 
+    /** The line icon of row {@code index} (a person, two people, a gear, a power sign) centred on {@code cx, cy}. */
+    private static void rowIcon(GuiGraphics graphics, int index, float cx, float cy, float r, int color) {
+        float w = 1.1f;
+        switch (index) {
+            case 0 -> {
+                ring(graphics, cx, cy - r * 0.35f, r * 0.38f, 0, 360, w, color);
+                ring(graphics, cx, cy + r * 0.95f, r * 0.75f, 180, 360, w, color);
+            }
+            case 1 -> {
+                ring(graphics, cx - r * 0.3f, cy - r * 0.35f, r * 0.34f, 0, 360, w, color);
+                ring(graphics, cx - r * 0.3f, cy + r * 0.95f, r * 0.62f, 180, 360, w, color);
+                ring(graphics, cx + r * 0.5f, cy - r * 0.3f, r * 0.27f, 0, 360, w, color);
+                ring(graphics, cx + r * 0.62f, cy + r * 0.85f, r * 0.45f, 230, 360, w, color);
+            }
+            case 2 -> {
+                ring(graphics, cx, cy, r * 0.5f, 0, 360, w, color);
+                for (int t = 0; t < 8; t++) {
+                    double a = t * Math.PI / 4;
+                    Draw.line(graphics, cx + (float) Math.cos(a) * r * 0.62f, cy + (float) Math.sin(a) * r * 0.62f,
+                        cx + (float) Math.cos(a) * r * 0.92f, cy + (float) Math.sin(a) * r * 0.92f, w * 1.5f, color);
+                }
+            }
+            default -> {
+                ring(graphics, cx, cy + r * 0.1f, r * 0.75f, -60, 240, w, color);
+                Draw.line(graphics, cx, cy - r * 0.95f, cx, cy - r * 0.05f, w, color);
+            }
+        }
+    }
+
+    /** An arc of a circle from {@code from} to {@code to} degrees (0 at the right, growing clockwise on screen). */
+    private static void ring(GuiGraphics graphics, float cx, float cy, float r, float from, float to, float w, int color) {
+        int steps = Math.max(6, Math.round((to - from) / 18));
+        double step = Math.toRadians((to - from) / steps);
+        double a = Math.toRadians(from);
+        float px = cx + (float) Math.cos(a) * r;
+        float py = cy + (float) Math.sin(a) * r;
+        for (int i = 1; i <= steps; i++) {
+            double b = a + step * i;
+            float nx = cx + (float) Math.cos(b) * r;
+            float ny = cy + (float) Math.sin(b) * r;
+            Draw.line(graphics, px, py, nx, ny, w, color);
+            px = nx;
+            py = ny;
+        }
+    }
+
     private void drawRows(GuiGraphics graphics, int mouseX, int mouseY, double seconds, float visible) {
         float x = columnX();
         float w = columnWidth();
@@ -293,8 +339,11 @@ final class Style8TitleScreen extends Screen {
                 Draw.radialGlow(graphics, rowX + across, y + ROW_HEIGHT * 0.5f, 22.0f,
                     alpha(cool(), 90 * (1.0f - appear)));
             }
+            // The row's icon at 17 from its left, as the reference draws its glyphs (radius 6.2), the label at 30.
+            rowIcon(graphics, i, rowX + 17.0f, y + ROW_HEIGHT * 0.5f, 5.4f,
+                alpha(Argb.mix(0xFFB9BFCC, 0xFFFFFFFF, hover) & 0xFFFFFF, (205 + hover * 50) * appear));
             int label = alpha(Argb.mix(0xFFD7DCE6, 0xFFFFFFFF, hover) & 0xFFFFFF, (215 + hover * 40) * appear);
-            Draw.text(graphics, FONT, 9.0f, labels[i], rowX + 14.0f, y + (ROW_HEIGHT - 9.0f) * 0.5f, label);
+            Draw.text(graphics, FONT, 9.0f, labels[i], rowX + 30.0f, y + (ROW_HEIGHT - 9.0f) * 0.5f, label);
         }
     }
 

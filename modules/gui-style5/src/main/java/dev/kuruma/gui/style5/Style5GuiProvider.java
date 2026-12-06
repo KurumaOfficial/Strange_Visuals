@@ -4,13 +4,12 @@ import dev.kuruma.api.gui.GuiOverlayRenderer;
 import dev.kuruma.api.gui.GuiTheme;
 import dev.kuruma.api.gui.GuiThemeContext;
 import dev.kuruma.api.gui.GuiThemeProvider;
-import dev.kuruma.render.menu.CatalogMenuScreen;
 import dev.kuruma.render.menu.MenuOverlays;
 import dev.kuruma.render.menu.PanelMenuScreen;
 import java.util.List;
 import net.minecraft.client.gui.screens.Screen;
 
-/** Registers style 5's two click-menu layouts - the docked one and the category panels - and their overlays. */
+/** Registers style 5's two click-menu layouts - the window of tiles (ADR-0489) and the category panels - and their overlays. */
 public final class Style5GuiProvider implements GuiThemeProvider {
 
     private static final String PREFIX = "gui.style5.";
@@ -53,7 +52,7 @@ public final class Style5GuiProvider implements GuiThemeProvider {
         @Override
         public Screen createScreen(GuiThemeContext context) {
             return id.equals("style5")
-                ? new CatalogMenuScreen(context, new Style5Paint(), CatalogMenuScreen.Layout.STYLE5, PREFIX)
+                ? new Style5MenuScreen(context)
                 : new PanelMenuScreen(context, new Style5Paint(), PREFIX);
         }
 

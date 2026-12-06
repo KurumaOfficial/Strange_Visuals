@@ -1,6 +1,6 @@
 {
   "style.gui.style5.name": "Linken",
-  "style.gui.style5.desc": "Docked categories, a card grid and a settings inspector",
+  "style.gui.style5.desc": "A window of feature tiles, a profile with pinned settings and a category dock",
   "style.gui.style5_panel.name": "Linken Panel",
   "style.gui.style5_panel.desc": "A panel per category with its settings inside",
   "gui.style5.bind": "Key",
@@ -31,5 +31,13 @@
   "gui.style5.unbound": "Unbound",
   "gui.style5.menu_style": "Menu style",
   "gui.style5.palette": "Palette",
-  "gui.style5.activity": "Activity"
+  "gui.style5.activity": "Activity",
+  "gui.style5.all": "All",
+  "gui.style5.search_hint": "Search features...",
+  "gui.style5.profile": "Profile",
+  "gui.style5.client": "Client:",
+  "gui.style5.interface": "Interface",
+  "gui.style5.media_none": "Nothing playing",
+  "gui.style5.no_settings": "No settings",
+  "gui.style5.pin_hint": "Right-click a tile to pin its settings"
 }

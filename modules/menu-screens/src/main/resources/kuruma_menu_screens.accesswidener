@@ -10,3 +10,5 @@ accessible field net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScr
 # Style 8's server list reads the entries the vanilla list keeps for games on the local network.
 accessible field net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen serverSelectionList Lnet/minecraft/client/gui/screens/multiplayer/ServerSelectionList;
 accessible field net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$NetworkServerEntry serverData Lnet/minecraft/client/server/LanServer;
+# Style 8's vanilla title drops the splash, as the reference does (ADR-0490).
+accessible field net/minecraft/client/gui/screens/TitleScreen splash Lnet/minecraft/client/gui/components/SplashRenderer;

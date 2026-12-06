@@ -1,6 +1,6 @@
 {
   "style.gui.style5.name": "Linken",
-  "style.gui.style5.desc": "Док категорий, сетка карточек и панель настроек",
+  "style.gui.style5.desc": "Окно с плитками функций, профиль с закреплёнными настройками и док категорий",
   "style.gui.style5_panel.name": "Linken Panel",
   "style.gui.style5_panel.desc": "Панель на каждую категорию, настройки внутри панели",
   "gui.style5.bind": "Клавиша",
@@ -31,5 +31,13 @@
   "gui.style5.unbound": "Не назначена",
   "gui.style5.menu_style": "Стиль меню",
   "gui.style5.palette": "Палитра",
-  "gui.style5.activity": "Активность"
+  "gui.style5.activity": "Активность",
+  "gui.style5.all": "Все",
+  "gui.style5.search_hint": "Поиск по функциям...",
+  "gui.style5.profile": "Профиль",
+  "gui.style5.client": "Клиент:",
+  "gui.style5.interface": "Интерфейс",
+  "gui.style5.media_none": "Ничего не играет",
+  "gui.style5.no_settings": "Нет настроек",
+  "gui.style5.pin_hint": "ПКМ по плитке — закрепить настройки"
 }

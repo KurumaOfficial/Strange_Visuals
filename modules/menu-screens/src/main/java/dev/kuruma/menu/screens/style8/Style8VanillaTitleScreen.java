@@ -1,37 +1,53 @@
 package dev.kuruma.menu.screens.style8;
 
+import dev.kuruma.api.client.ClientBranding;
 import dev.kuruma.api.client.MenuService;
 import dev.kuruma.api.start.StartScreenContext;
+import dev.kuruma.api.start.TitleVersionLine;
 import dev.kuruma.render.Draw;
 import dev.kuruma.render.GuiTexture;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.LogoRenderer;
 import net.minecraft.client.gui.components.PlainTextButton;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.ARGB;
 
 /**
- * The game's title screen as style 8's vanilla look shows it (ADR-0485). Everything vanilla does stays - its buttons,
- * panorama, splash and version line - with three changes made after vanilla lays it out: the copyright line and the
- * accessibility button are taken away, and the Realms button becomes the client's menu. The logo is drawn up to half
- * as large again, as far as the room above the buttons allows, with the client's name in place of "Java Edition".
+ * The game's title screen as style 8's vanilla look shows it (ADR-0485, ADR-0490). Vanilla's buttons and panorama
+ * stay, with these changes made after vanilla lays it out: the copyright line and the accessibility button are taken
+ * away, the Realms button becomes the client's menu with the player's name in green under it, the splash is gone, the
+ * main buttons carry the reference's pixel icons before their labels, and the version line drops the "modded" note
+ * for the client's initials. The logo is drawn up to half as large again, as far as the room above the buttons allows,
+ * with the client's name in place of "Java Edition".
  */
-final class Style8VanillaTitleScreen extends TitleScreen {
+final class Style8VanillaTitleScreen extends TitleScreen implements TitleVersionLine {
+
+    /**
+     * The reference's main menu icons (MIT): singleplayer, multiplayer, account, options, quit, a fifth of the strip
+     * each, enlarged four times without smoothing so the client's linear sampling keeps their pixels.
+     */
+    private static final GuiTexture ICONS = GuiTexture.classpath("/assets/kuruma/textures/start/style8/main_menu.png");
 
     private static final GuiTexture EDITION = GuiTexture.classpath("/assets/kuruma/textures/start/style8/edition.png");
     /** The picture's width over its height. */
     private static final float EDITION_ASPECT = 576.0f / 56.0f;
 
     private final StartScreenContext context;
+    private Button client;
 
     Style8VanillaTitleScreen(StartScreenContext context) {
         super(false, new Logo());
@@ -56,13 +72,77 @@ final class Style8VanillaTitleScreen extends TitleScreen {
         for (GuiEventListener child : gone) {
             removeWidget(child);
         }
+        client = null;
         if (realms != null) {
             removeWidget(realms);
-            addRenderableWidget(Button.builder(Component.literal(context.services()
-                    .require(dev.kuruma.api.client.ClientBranding.class).name()), button -> openMenu())
+            client = addRenderableWidget(Button.builder(Component.literal(context.services()
+                    .require(ClientBranding.class).name()), button -> openMenu())
                 .bounds(realms.getX(), realms.getY(), realms.getWidth(), realms.getHeight())
                 .build());
         }
+        // The main buttons get their icon: each is replaced by one that draws vanilla's button, the icon and the label.
+        List<Button> plain = new ArrayList<>();
+        for (GuiEventListener child : children()) {
+            if (child instanceof Button button && iconOf(button) >= 0) {
+                plain.add(button);
+            }
+        }
+        for (Button button : plain) {
+            int icon = iconOf(button);
+            removeWidget(button);
+            IconButton replaced = addRenderableWidget(new IconButton(button, icon));
+            replaced.active = button.active;
+        }
+        // The reference keeps its title clear of the splash.
+        splash = null;
+    }
+
+    /** The icon of {@code button} in the strip, or -1 when it has none. */
+    private int iconOf(Button button) {
+        if (button == client) {
+            return 2;
+        }
+        if (key(button, "menu.singleplayer")) {
+            return 0;
+        }
+        if (key(button, "menu.multiplayer")) {
+            return 1;
+        }
+        if (key(button, "menu.options")) {
+            return 3;
+        }
+        return key(button, "menu.quit") ? 4 : -1;
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        for (GuiEventListener child : children()) {
+            if (child instanceof IconButton button && button.icon == 2) {
+                var user = Minecraft.getInstance().getUser();
+                String name = user == null ? "" : user.getName();
+                graphics.drawCenteredString(font, name, width / 2, button.getY() + button.getHeight() + 2,
+                    ARGB.color(Math.round(255 * button.getAlpha()), 0x55FF55));
+            }
+        }
+    }
+
+    @Override
+    public String versionLine(String vanilla) {
+        String line = vanilla.replace(I18n.get("menu.modded"), "").strip();
+        String initials = initials(context.services().require(ClientBranding.class).name());
+        return initials.isEmpty() || line.endsWith(" " + initials) ? line : line + " " + initials;
+    }
+
+    /** The first letters of the words of {@code name}, in capitals: "SV" for a two-word name. */
+    static String initials(String name) {
+        StringBuilder out = new StringBuilder();
+        for (String word : name.strip().split("\\s+")) {
+            if (!word.isEmpty()) {
+                out.appendCodePoint(Character.toUpperCase(word.codePointAt(0)));
+            }
+        }
+        return out.toString();
     }
 
     private void openMenu() {
@@ -76,6 +156,54 @@ final class Style8VanillaTitleScreen extends TitleScreen {
     private static boolean key(AbstractWidget widget, String key) {
         return widget.getMessage() != null && widget.getMessage().getContents() instanceof TranslatableContents text
             && key.equals(text.getKey());
+    }
+
+    /**
+     * A main button with its icon: vanilla's button, then the icon (16, or 12 when the label is long or the button
+     * narrow) and the label centred together, 4 apart, as the reference lays them out. A press does what the
+     * button it replaced did.
+     */
+    private static final class IconButton extends AbstractButton {
+        private final Button original;
+        private final int icon;
+
+        IconButton(Button original, int icon) {
+            super(original.getX(), original.getY(), original.getWidth(), original.getHeight(), original.getMessage());
+            this.original = original;
+            this.icon = icon;
+        }
+
+        @Override
+        public void onPress(InputWithModifiers input) {
+            original.onPress(input);
+        }
+
+        @Override
+        protected void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            renderDefaultSprite(graphics);
+            var font = Minecraft.getInstance().font;
+            int w = getWidth();
+            int h = getHeight();
+            int size = Math.min(16, Math.min(w - 4, h - 4));
+            int textW = font.width(getMessage());
+            int gap = 4;
+            if (textW > 0 && (size + gap + textW > w - 8 || w <= 80)) {
+                size = Math.min(12, h - 4);
+                gap = 3;
+            }
+            int total = size + gap + textW;
+            int x = total <= w - 8 ? getX() + (w - total) / 2 : getX() + 4;
+            int alphaByte = Math.round(255 * alpha);
+            Draw.sprite(graphics, ICONS, x, getY() + (h - size) / 2f, size, size, icon / 5f, 0, (icon + 1) / 5f, 1,
+                ARGB.color(alphaByte, active ? 0xFFFFFF : 0xA0A0A0));
+            int color = ARGB.color(alphaByte, active ? 0xFFFFFF : 0xA0A0A0);
+            graphics.drawString(font, getMessage(), x + size + gap, getY() + (h - 8) / 2, color);
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+            defaultButtonNarrationText(output);
+        }
     }
 
     /** The game's logo, larger where there is room, with the client's name under it. */
