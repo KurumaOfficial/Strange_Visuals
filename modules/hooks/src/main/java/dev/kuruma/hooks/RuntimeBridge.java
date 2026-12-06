@@ -665,6 +665,23 @@ public final class RuntimeBridge {
         if (pose != null) {
             pose.pose(state, model);
         }
+        if (character(state)) {
+            dev.kuruma.api.client.AvatarCharacter figure = override(dev.kuruma.api.client.OverrideSlots.AVATAR_CHARACTER);
+            if (figure != null) {
+                figure.pose(state, model);
+            }
+        }
+    }
+
+    /** Whether the character override (ADR-0482) draws the player of {@code state}; asked once, as the state is extracted. */
+    public static boolean replacedByCharacter(net.minecraft.client.renderer.entity.state.AvatarRenderState state, boolean doll) {
+        dev.kuruma.api.client.AvatarCharacter figure = override(dev.kuruma.api.client.OverrideSlots.AVATAR_CHARACTER);
+        return figure != null && figure.replaces(state, doll);
+    }
+
+    /** Whether {@code state} was extracted as a player drawn as a character: vanilla leaves out its body, armour and cape. */
+    public static boolean character(net.minecraft.client.renderer.entity.state.LivingEntityRenderState state) {
+        return state instanceof CharacterRenderState figure && figure.kuruma$character();
     }
 
     /** Hips of a player model above its feet, in blocks once the model's own scale is applied (12 of 24 texels × 0.9375 scale, measured from the model's top). */

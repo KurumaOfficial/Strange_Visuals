@@ -97,6 +97,9 @@ public final class OverrideSlots {
     public static final OverrideSlot<ArmPose> ARM_POSE = new OverrideSlot<>("arm_pose", ArmPose.class);
     /** A whole-body pose of one's own player (the ninja run, ADR-0474), over the arm pose and under animations. */
     public static final OverrideSlot<BodyPose> BODY_POSE = new OverrideSlot<>("body_pose", BodyPose.class);
+    /** A character drawn in place of one's own player model (Rudy, ADR-0482). */
+    public static final OverrideSlot<AvatarCharacter> AVATAR_CHARACTER =
+        new OverrideSlot<>("avatar_character", AvatarCharacter.class);
     /** Optional death effect models submitted in the entity pass. */
     public static final OverrideSlot<WorldRender.EntityEffect> DEATH_EFFECT_MODEL =
         new OverrideSlot<>("death_effect_model", WorldRender.EntityEffect.class);

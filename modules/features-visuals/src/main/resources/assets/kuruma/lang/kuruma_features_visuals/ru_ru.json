@@ -3920,6 +3920,10 @@
   "setting.companions.scale.desc": "Во сколько раз компаньон меньше или больше обычного",
   "setting.companions.firstperson.name": "От первого лица",
   "setting.companions.firstperson.desc": "Показывать компаньона в виде от первого лица",
+  "setting.companions.scenekey.name": "Клавиша сцены ворона",
+  "setting.companions.scenekey.desc": "Нажмите, когда надет ворон: он взлетает, стая кружит вокруг вас в тёмном дыму и разлетается",
+  "setting.companions.sceneplay.name": "Сыграть сцену ворона",
+  "setting.companions.sceneplay.desc": "Проигрывает сцену один раз сейчас, если надет ворон",
   "feature.halosprites.name": "Нимб из огоньков",
   "feature.halosprites.desc": "Кольцо светящихся точек над головой, вращающееся и «дышащее»",
   "setting.halosprites.radius.name": "Радиус",
@@ -3975,7 +3979,10 @@
   "setting.wavecape.wind.name": "Ветер",
   "setting.wavecape.wind.desc": "Лёгкая волна бежит по плащу, даже когда игрок стоит",
   "cosmetics.category.poses": "Позы",
+  "cosmetics.category.characters": "Персонажи",
   "feature.ninjarun.name": "Бег ниндзя",
   "feature.ninjarun.desc": "На бегу корпус наклоняется вперёд, руки отведены назад, голова чуть опущена",
+  "feature.rudycharacter.name": "Руди",
+  "feature.rudycharacter.desc": "Ваш игрок становится Руди: жёсткий персонаж ходит, машет и держит предметы как вы; броня и плащ не рисуются. Модель: «chicken gun real rudy model», автор amogusstrikesback2 (Sketchfab), CC BY 4.0",
   "cosmetics.companion.raven": "Ворон"
 }

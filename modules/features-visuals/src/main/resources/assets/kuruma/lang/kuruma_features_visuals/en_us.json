@@ -3920,6 +3920,10 @@
   "setting.companions.scale.desc": "How many times smaller or bigger than usual",
   "setting.companions.firstperson.name": "In first person",
   "setting.companions.firstperson.desc": "Show the companion in the first-person view",
+  "setting.companions.scenekey.name": "Raven scene key",
+  "setting.companions.scenekey.desc": "Press it while the raven is worn: it rises, a flock circles you in dark smoke and breaks away",
+  "setting.companions.sceneplay.name": "Play the raven scene",
+  "setting.companions.sceneplay.desc": "Plays the scene once now, if the raven is worn",
   "feature.halosprites.name": "Sprite Halo",
   "feature.halosprites.desc": "A ring of glowing points over the head, turning and breathing",
   "setting.halosprites.radius.name": "Radius",
@@ -3975,7 +3979,10 @@
   "setting.wavecape.wind.name": "Wind",
   "setting.wavecape.wind.desc": "A light wave runs down the cape even while you stand still",
   "cosmetics.category.poses": "Poses",
+  "cosmetics.category.characters": "Characters",
   "feature.ninjarun.name": "Ninja Run",
   "feature.ninjarun.desc": "While running, the body leans forward with both arms streaming back and the head dipped",
+  "feature.rudycharacter.name": "Rudy",
+  "feature.rudycharacter.desc": "Your player becomes Rudy: a rigid character that walks, swings and holds items like you do; armour and cape are not drawn. Model: \"chicken gun real rudy model\" by amogusstrikesback2 (Sketchfab), CC BY 4.0",
   "cosmetics.companion.raven": "Raven"
 }

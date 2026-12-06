@@ -2,6 +2,7 @@ package dev.kuruma.features.visuals;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import dev.kuruma.api.client.Cosmetics;
 import dev.kuruma.api.client.EntityTexture;
 import dev.kuruma.api.client.OverrideSlots;
@@ -12,12 +13,15 @@ import dev.kuruma.api.feature.FeatureCategory;
 import dev.kuruma.api.service.ServiceRegistry;
 import dev.kuruma.api.setting.BooleanSetting;
 import dev.kuruma.api.setting.FloatSetting;
+import dev.kuruma.api.setting.KeyBindSetting;
 import dev.kuruma.api.setting.Setting;
 import dev.kuruma.api.setting.StringSetting;
 import dev.kuruma.features.visuals.companion.CompanionKind;
 import dev.kuruma.features.visuals.companion.CompanionMotion;
+import dev.kuruma.features.visuals.companion.RavenScene;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +34,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
@@ -55,9 +60,13 @@ import org.slf4j.LoggerFactory;
  * kind than the worn one is a second body of its own, ticked while the doll is drawn and dropped two seconds after
  * it is not, so trying one on never remakes the creature in the world.
  *
+ * <p>The raven has a scene of its own (ADR-0483), played by its key or its menu button: it rises, a flock of ravens in
+ * its picture circles the player in dark smoke and breaks away ({@link RavenScene}); the flock is the raven's render
+ * state submitted again at each bird's place. Nothing of it is heard: the scene has no sounds.
+ *
  * <p>While no companion is worn the entity pass is not asked for anything (the override slot is
- * empty) and no creature exists. The per-frame work allocates nothing of its own: the creature and
- * its render state are made once when it is put on.
+ * empty) and no creature exists. Outside the raven's scene the per-frame work allocates nothing of its own: the
+ * creature and its render state are made once when it is put on.
  */
 public final class CompanionsFeature extends Feature implements WorldRender.EntityEffect {
 
@@ -72,11 +81,18 @@ public final class CompanionsFeature extends Feature implements WorldRender.Enti
     private final FloatSetting speed = settings().steppedFloat("speed", 1.15f, 0.05f, 5.0f, 0.01f);
     private final FloatSetting scale = settings().steppedFloat("scale", 0.55f, 0.15f, 2.0f, 0.01f);
     private final BooleanSetting firstPerson = settings().bool("firstperson", true);
+    private final KeyBindSetting sceneKey = settings().keyBind("scenekey", KeyBindSetting.UNBOUND);
+    private final Setting<?> scenePlay = settings().action("sceneplay", this::playScene);
 
     private final CompanionMotion motion = new CompanionMotion();
     private final Quaternionf turn = new Quaternionf();
     private final Body world = new Body();
     private final Body doll = new Body();
+    private final RavenScene scene = new RavenScene();
+    private final double[] bird = new double[5];
+    private EntityRenderState flock;
+    private EntityRenderer<Entity, EntityRenderState> flockRenderer;
+    private boolean sceneHeld;
     private final Map<CompanionKind, Identifier> pictures = new EnumMap<>(CompanionKind.class);
     private final EntityTexture pictureSwap = this::pictureFor;
     private Overrides overrides;
@@ -135,7 +151,7 @@ public final class CompanionsFeature extends Feature implements WorldRender.Enti
         var category = new Cosmetics.Category("companions", "cosmetics.category.companions");
         for (CompanionKind kind : CompanionKind.values()) {
             cosmetics.register(category, new Cosmetics.Item("companion_" + kind.id(), "cosmetics.companion." + kind.id(),
-                "cosmetics.companion.desc", shown, () -> kind.id().equals(worn.value()), on -> wear(kind, on),
+                "cosmetics.companion.desc", kind == CompanionKind.RAVEN ? ravenSettings(shown) : shown, () -> kind.id().equals(worn.value()), on -> wear(kind, on),
                 (pose, collector, light, state, model) -> { },
                 (pose, collector, light, state, model) -> drawBesideDoll(kind, pose, collector)));
         }
@@ -145,6 +161,47 @@ public final class CompanionsFeature extends Feature implements WorldRender.Enti
     @Override
     public void onTick(ServiceRegistry services) {
         sync();
+        Minecraft minecraft = Minecraft.getInstance();
+        boolean down = sceneKey.isBound() && minecraft.screen == null && sceneKey.isDown(minecraft.getWindow());
+        if (down && !sceneHeld) {
+            playScene();
+        }
+        sceneHeld = down;
+        smoke(minecraft);
+    }
+
+    private List<Setting<?>> ravenSettings(List<Setting<?>> shown) {
+        var list = new ArrayList<Setting<?>>(shown);
+        list.add(sceneKey);
+        list.add(scenePlay);
+        return List.copyOf(list);
+    }
+
+    /** Starts the raven's scene (ADR-0483) when the raven is worn and in the world; nothing otherwise. */
+    private void playScene() {
+        if (CompanionKind.of(worn.value()) == CompanionKind.RAVEN && world.creature != null) {
+            scene.start(Util.getMillis());
+        }
+    }
+
+    /** Dark smoke about the player while the flock circles; client-side particles only. */
+    private void smoke(Minecraft minecraft) {
+        long elapsed = scene.elapsed(Util.getMillis());
+        LocalPlayer player = minecraft.player;
+        if (elapsed < 0L || player == null || minecraft.level == null) {
+            return;
+        }
+        float thick = RavenScene.smoke(elapsed);
+        var random = player.getRandom();
+        // A thin veil: the birds have to show through it. Ink now and then, grey smoke otherwise.
+        int count = random.nextFloat() < thick * 0.9f ? (random.nextFloat() < thick * 0.5f ? 2 : 1) : 0;
+        for (int i = 0; i < count; i++) {
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            double r = 0.5 + random.nextDouble() * 0.5;
+            minecraft.level.addParticle(random.nextInt(4) == 0 ? ParticleTypes.SQUID_INK : ParticleTypes.SMOKE,
+                player.getX() + Math.cos(angle) * r, player.getY() + random.nextDouble() * 1.8,
+                player.getZ() + Math.sin(angle) * r, 0.0, 0.02, 0.0);
+        }
     }
 
     private void wear(CompanionKind kind, boolean on) {
@@ -173,6 +230,7 @@ public final class CompanionsFeature extends Feature implements WorldRender.Enti
             installed = false;
             world.clear();
             motion.reset();
+            scene.stop();
         }
         if (doll.creature != null && Util.getMillis() - dollSeen > DOLL_IDLE_MILLIS) {
             doll.clear();
@@ -188,8 +246,9 @@ public final class CompanionsFeature extends Feature implements WorldRender.Enti
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         CompanionKind kind = CompanionKind.of(worn.value());
+        long elapsed = scene.elapsed(Util.getMillis());
         if (kind == null || player == null || minecraft.level == null || player.isSpectator()
-            || minecraft.options.getCameraType().isFirstPerson() && !firstPerson.get()
+            || minecraft.options.getCameraType().isFirstPerson() && !firstPerson.get() && elapsed < 0L
             || !ensure(world, minecraft.level, kind)) {
             return;
         }
@@ -202,12 +261,47 @@ public final class CompanionsFeature extends Feature implements WorldRender.Enti
         double x = creature.xo + (creature.getX() - creature.xo) * partial;
         double y = creature.yo + (creature.getY() - creature.yo) * partial;
         double z = creature.zo + (creature.getZ() - creature.zo) * partial;
+        y += RavenScene.LIFT * RavenScene.rise(elapsed);
         world.renderer.extractRenderState(creature, world.state, partial);
         pose.pushPose();
         pose.translate(x - camera.pos.x, y - camera.pos.y, z - camera.pos.z);
         pose.scale(size, size, size);
         minecraft.getEntityRenderDispatcher().submit(world.state, camera, 0.0, 0.0, 0.0, pose, collector);
         pose.popPose();
+        if (elapsed >= 0L && kind == CompanionKind.RAVEN) {
+            drawFlock(player, creature, elapsed, partial, size, pose, camera, collector);
+        }
+    }
+
+    /**
+     * The flock of the raven's scene (ADR-0483): the raven's render state once more, without its shadow, submitted at
+     * each bird's place and turned its way; a bird going away shrinks, as the entity pass draws no see-through bodies.
+     */
+    private void drawFlock(LocalPlayer player, Entity creature, long elapsed, float partial, float size, PoseStack pose,
+                           CameraRenderState camera, SubmitNodeCollector collector) {
+        if (flock == null || flockRenderer != world.renderer) {
+            flockRenderer = world.renderer;
+            flock = world.renderer.createRenderState();
+        }
+        flockRenderer.extractRenderState(creature, flock, partial);
+        flock.shadowRadius = 0.0f;
+        flock.shadowPieces.clear();
+        float facing = flock instanceof LivingEntityRenderState living ? living.bodyRot : 0.0f;
+        var feet = player.getPosition(partial);
+        var dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
+        for (int i = 0; i < RavenScene.FLOCK; i++) {
+            if (!RavenScene.bird(i, elapsed, bird)) {
+                continue;
+            }
+            float each = (float) (size * bird[4]);
+            pose.pushPose();
+            pose.translate(feet.x + bird[0] - camera.pos.x, feet.y + bird[1] - camera.pos.y, feet.z + bird[2] - camera.pos.z);
+            // The renderer turns the body by its own yaw; this turn makes up the difference to the bird's.
+            pose.mulPose(Axis.YP.rotationDegrees(facing - (float) bird[3]));
+            pose.scale(each, each, each);
+            dispatcher.submit(flock, camera, 0.0, 0.0, 0.0, pose, collector);
+            pose.popPose();
+        }
     }
 
     /** The creature, standing beside the doll of the cosmetics menu, turned to face the front. */
@@ -283,6 +377,9 @@ public final class CompanionsFeature extends Feature implements WorldRender.Enti
     /** The picture drawn on one of our creatures in place of the game's, or {@code null} for any other entity. */
     private Identifier pictureFor(LivingEntityRenderState state) {
         if (state == world.state && world.kind != null) {
+            return pictures.get(world.kind);
+        }
+        if (state == flock && world.kind != null) {
             return pictures.get(world.kind);
         }
         if (state == doll.state && doll.kind != null) {

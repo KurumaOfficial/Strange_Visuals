@@ -26,9 +26,25 @@ public final class HandPassDispatcher implements HandPass {
         listeners.remove(listener);
     }
 
+    /** Whole-frame listeners first, then the rest (ADR-0484). */
     @Override
     public void beforeHand() {
+        before(true);
+        before(false);
+    }
+
+    /** The rest first, then the whole-frame listeners, so that they filter what the others put on the screen (ADR-0484). */
+    @Override
+    public void afterHand() {
+        after(false);
+        after(true);
+    }
+
+    private void before(boolean wholeFrame) {
         for (Listener listener : listeners) {
+            if (wholeFrame(listener) != wholeFrame) {
+                continue;
+            }
             long started = dev.kuruma.core.perf.Timings.start();
             try {
                 listener.beforeHand();
@@ -39,9 +55,11 @@ public final class HandPassDispatcher implements HandPass {
         }
     }
 
-    @Override
-    public void afterHand() {
+    private void after(boolean wholeFrame) {
         for (Listener listener : listeners) {
+            if (wholeFrame(listener) != wholeFrame) {
+                continue;
+            }
             long started = dev.kuruma.core.perf.Timings.start();
             try {
                 listener.afterHand();
@@ -50,6 +68,10 @@ public final class HandPassDispatcher implements HandPass {
             }
             dev.kuruma.core.perf.Timings.end("world/hand-after", started);
         }
+    }
+
+    private static boolean wholeFrame(Listener listener) {
+        return listener.wholeFrame();
     }
 
     @Override

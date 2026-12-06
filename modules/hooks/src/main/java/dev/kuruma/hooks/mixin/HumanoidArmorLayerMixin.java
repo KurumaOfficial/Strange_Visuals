@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Leaves out worn armour while it is hidden. */
+/** Leaves out worn armour while it is hidden, and on a player drawn as a character (ADR-0482). */
 @Mixin(HumanoidArmorLayer.class)
 abstract class HumanoidArmorLayerMixin {
 
@@ -19,7 +19,7 @@ abstract class HumanoidArmorLayerMixin {
         + "ILnet/minecraft/client/renderer/entity/state/HumanoidRenderState;FF)V", at = @At("HEAD"), cancellable = true)
     private void kuruma$hide(PoseStack pose, SubmitNodeCollector collector, int light, HumanoidRenderState state,
                              float yaw, float pitch, CallbackInfo callback) {
-        if (RuntimeBridge.hideVanillaOverlay(OverlayEffect.ARMOR)) {
+        if (RuntimeBridge.hideVanillaOverlay(OverlayEffect.ARMOR) || RuntimeBridge.character(state)) {
             callback.cancel();
         }
     }

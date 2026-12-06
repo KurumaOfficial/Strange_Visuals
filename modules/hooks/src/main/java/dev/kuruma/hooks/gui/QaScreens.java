@@ -1,11 +1,16 @@
 package dev.kuruma.hooks.gui;
 
+import dev.kuruma.api.client.Notifications;
+import dev.kuruma.api.feature.FeatureCatalog;
+import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.runtime.KurumaRuntime;
+import dev.kuruma.api.setting.ActionSetting;
 import java.util.Locale;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -21,7 +26,11 @@ import net.minecraft.world.item.Items;
  *   <li>{@code scene:<parts>}, parts joined by {@code +}: {@code front} or {@code back} (third-person camera),
  *   {@code run} (forward and sprint held), {@code jump} (jump held), {@code use} (use held), {@code away} (the
  *   integrated server moves the player 48 blocks from the spawn, clear of the villagers standing there),
- *   {@code main=<item>} and {@code off=<item>} (items put in the hands by the integrated server).</li>
+ *   {@code main=<item>} and {@code off=<item>} (items put in the hands by the integrated server), {@code tab}
+ *   (the player list held, with an objective in it so that a lone player's list shows), {@code throw} (use held for a second and a half, then let go for a second, over and
+ *   over: a trident is thrown), {@code look=<pitch>} (the camera's pitch, -90 straight up), {@code notify} (a
+ *   feature switched on notice every three seconds) and {@code act=<feature>.<button>@<tick>} (that menu button
+ *   pressed once, the given number of ticks into the scene).</li>
  * </ul>
  * It acts three seconds into the first world. A scene's keys are set as held inside the game every tick from then
  * on: no key press leaves the game and the window is never brought forward. Without the property it is a
@@ -37,6 +46,13 @@ public final class QaScreens {
     private static boolean run;
     private static boolean jump;
     private static boolean use;
+    private static boolean tab;
+    private static boolean throwing;
+    private static boolean notify;
+    private static Float pitch;
+    private static int held;
+    private static String act;
+    private static int actAt;
 
     private QaScreens() {}
 
@@ -81,16 +97,32 @@ public final class QaScreens {
                 case "jump" -> jump = true;
                 case "use" -> use = true;
                 case "away" -> away = true;
+                case "tab" -> tab = true;
+                case "throw" -> throwing = true;
+                case "notify" -> notify = true;
                 default -> {
-                    if (word.startsWith("main=")) {
+                    if (word.startsWith("look=")) {
+                        pitch = Float.parseFloat(word.substring(5));
+                    } else if (word.startsWith("main=")) {
                         main = word.substring(5);
                     } else if (word.startsWith("off=")) {
                         off = word.substring(4);
+                    } else if (word.startsWith("act=") && word.indexOf('@') > 4) {
+                        act = word.substring(4, word.indexOf('@'));
+                        actAt = Integer.parseInt(word.substring(word.indexOf('@') + 1));
                     }
                 }
             }
         }
         var server = minecraft.getSingleplayerServer();
+        if (server != null && tab) {
+            // Vanilla hides the player list of a lone player in a local world unless an objective is shown in it.
+            server.execute(() -> {
+                var source = server.createCommandSourceStack();
+                server.getCommands().performPrefixedCommand(source, "scoreboard objectives add qa dummy");
+                server.getCommands().performPrefixedCommand(source, "scoreboard objectives setdisplay list qa");
+            });
+        }
         if (server != null && (main != null || off != null || away)) {
             var id = minecraft.player.getUUID();
             String mainItem = main;
@@ -127,6 +159,34 @@ public final class QaScreens {
         press(minecraft.options.keySprint, run);
         press(minecraft.options.keyJump, jump);
         press(minecraft.options.keyUse, use);
+        press(minecraft.options.keyPlayerList, tab);
+        held++;
+        if (throwing) {
+            minecraft.options.keyUse.setDown(held % 50 < 30);
+        }
+        if (pitch != null) {
+            minecraft.player.setXRot(pitch);
+            minecraft.player.xRotO = pitch;
+        }
+        if (act != null && held == actAt) {
+            press(act);
+        }
+        if (notify && held % 60 == 1) {
+            var lang = KurumaRuntime.services().require(LocalizationService.class);
+            var title = Component.literal(lang.get("feature.zoom.name"));
+            var detail = Component.literal(lang.get("notification.module.state.enabled"));
+            KurumaRuntime.services().require(Notifications.class).push(title, 2500,
+                new Notifications.Presentation(Notifications.Kind.ENABLED, "module.zoom", title, detail));
+        }
+    }
+
+    /** Presses the menu button {@code <feature>.<button>}, as a click on it in the menu would. */
+    private static void press(String button) {
+        int dot = button.indexOf('.');
+        KurumaRuntime.services().require(FeatureCatalog.class).find(button.substring(0, dot))
+            .flatMap(feature -> feature.setting(button.substring(dot + 1)))
+            .filter(ActionSetting.class::isInstance)
+            .ifPresent(setting -> ((ActionSetting) setting).invoke());
     }
 
     private static void press(KeyMapping key, boolean wanted) {

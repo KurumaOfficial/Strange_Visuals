@@ -85,7 +85,7 @@ abstract class LivingEntityRendererMixin {
     @ModifyExpressionValue(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getRenderType(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;ZZZ)Lnet/minecraft/client/renderer/rendertype/RenderType;"))
     private RenderType kuruma$solidBody(RenderType type, @Local(argsOnly = true) LivingEntityRenderState state) {
-        if (type != null && RuntimeBridge.animated(state)) {
+        if (type != null && (RuntimeBridge.animated(state) || RuntimeBridge.character(state))) {
             return null;
         }
         HitColor.Flash flash = ((HitColorRenderState) state).kuruma$hitColor();

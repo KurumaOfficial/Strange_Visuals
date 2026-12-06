@@ -32,6 +32,15 @@ public interface HandPass {
          */
         default void handDrawn(boolean mainHand, net.minecraft.world.item.ItemStack item) {
         }
+
+        /**
+         * Whether this listener filters the whole frame (ADR-0484): it is called before every other listener ahead
+         * of the hand and after every other one behind it, so a hand pass that keeps and puts back a picture of the
+         * scene never loses the filter, whichever of them was turned on first.
+         */
+        default boolean wholeFrame() {
+            return false;
+        }
     }
 
     void add(Listener listener);

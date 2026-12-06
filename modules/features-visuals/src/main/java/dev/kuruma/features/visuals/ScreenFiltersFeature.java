@@ -163,6 +163,12 @@ public final class ScreenFiltersFeature extends Feature implements HandPass.List
         }
     }
 
+    /** The filters cover the whole frame: graded before a hand pass keeps the scene, applied after it puts it back (ADR-0484). */
+    @Override
+    public boolean wholeFrame() {
+        return true;
+    }
+
     @Override
     public void beforeHand() {
         if (ambience.get()) {

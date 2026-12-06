@@ -56,6 +56,8 @@ abstract class AvatarRendererMixin extends LivingEntityRenderer<net.minecraft.wo
         if (KurumaRuntime.isReady()) {
             KurumaRuntime.services().require(Cosmetics.class).prepare(state, CosmeticDoll.drawing());
         }
+        ((dev.kuruma.hooks.CharacterRenderState) state).kuruma$character(
+            RuntimeBridge.replacedByCharacter(state, CosmeticDoll.drawing()));
         if (RuntimeBridge.animated(state)) {
             state.rightHandItemState.clear();
             state.leftHandItemState.clear();
