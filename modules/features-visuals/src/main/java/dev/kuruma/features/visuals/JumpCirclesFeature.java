@@ -168,6 +168,14 @@ public final class JumpCirclesFeature extends Feature implements WorldRender.Lis
 
     public JumpCirclesFeature() {
         super("jumpcircles", FeatureCategory.VISUALS);
+        // Circles of the variant left behind would go on drawing under the new one for seconds (ADR-0501).
+        variant.addListener(ignored -> {
+            circles.clear();
+            style2Circles.clear();
+            style7Circles.clear();
+            ripples.clear();
+            resetStyle4(null);
+        });
     }
 
     private boolean custom() {

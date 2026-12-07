@@ -25,7 +25,7 @@ final class Style4BlockOutline {
         motion.opacity = 0.0f;
     }
 
-    void render(WorldRender.Context context, int outline, int fill, double radius, float corner, int speed) {
+    void render(WorldRender.Context context, int outline, int fill, double radius, float corner, int speed, boolean through) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (minecraft.level == null || player == null) {
@@ -51,7 +51,7 @@ final class Style4BlockOutline {
         motion.advance(dt, speed, hasTarget);
         if (motion.opacity > 0.0f && motion.withinReach(eyeX, eyeY, eyeZ, reach)) {
             WorldBoxOutline.draw(context, motion.min, motion.max,
-                fade(outline, motion.opacity), fade(fill, motion.opacity), radius, corner);
+                fade(outline, motion.opacity), fade(fill, motion.opacity), radius, corner, through);
         }
     }
 

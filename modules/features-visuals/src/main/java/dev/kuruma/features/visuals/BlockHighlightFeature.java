@@ -86,6 +86,8 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
         .when(() -> style4Mode.value() == Style4Mode.CORNERS)
         .steppedFloat("style4corner", 0.3f, 0.1f, 1.0f, 0.05f);
     private final IntSetting style4Speed = settings().in(style4Group).integer("style4speed", 8, 1, 20);
+    /** The reference's "Through walls", on by default: the outline and fill are drawn over blocks (ADR-0499). */
+    private final BooleanSetting style4Walls = settings().in(style4Group).bool("style4walls", true);
     private final GroupSetting style5Group = settings().when(this::style5).group("style5");
     private final EnumSetting<Style5BlockOutline.Palette> style5Palette = settings().in(style5Group).when(this::style5)
         .enumValue("style5palette", Style5BlockOutline.Palette.class, Style5BlockOutline.Palette.AURORA);
@@ -183,7 +185,8 @@ public final class BlockHighlightFeature extends Feature implements WorldRender.
         if (variant.value() == Variant.STYLE4) {
             float corner = style4Mode.value() == Style4Mode.CORNERS ? style4Corner.get() : 0.0f;
             int fill = style4Fill.get() ? style4FillColor.get() : 0;
-            style4Outline.render(context, style4LineColor.get(), fill, style4Width.get() * 0.01, corner, style4Speed.get());
+            style4Outline.render(context, style4LineColor.get(), fill, style4Width.get() * 0.01, corner, style4Speed.get(),
+                style4Walls.get());
             return;
         }
         if (style5()) {

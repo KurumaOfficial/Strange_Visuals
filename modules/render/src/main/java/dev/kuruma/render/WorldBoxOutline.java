@@ -6,7 +6,7 @@ import dev.kuruma.api.client.WorldRender;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3dc;
 
-/** A depth-tested box outline made of translucent octagonal tubes. */
+/** A box outline made of translucent octagonal tubes, depth tested or seen through walls. */
 public final class WorldBoxOutline {
 
     private static final int SIDES = 8;
@@ -30,6 +30,12 @@ public final class WorldBoxOutline {
      */
     public static void draw(WorldRender.Context context, Vector3dc min, Vector3dc max, int outline, int fill,
                             double radius, double cornerLength) {
+        draw(context, min, max, outline, fill, radius, cornerLength, false);
+    }
+
+    /** As {@link #draw(WorldRender.Context, Vector3dc, Vector3dc, int, int, double, double)}; {@code through} draws over blocks. */
+    public static void draw(WorldRender.Context context, Vector3dc min, Vector3dc max, int outline, int fill,
+                            double radius, double cornerLength, boolean through) {
         Vec3 camera = context.camera();
         PoseStack.Pose pose = context.pose().last();
         double x1 = min.x() - camera.x;
@@ -39,14 +45,16 @@ public final class WorldBoxOutline {
         double y2 = max.y() - camera.y;
         double z2 = max.z() - camera.z;
         if ((fill >>> 24) != 0) {
-            VertexConsumer quads = context.buffers().getBuffer(WorldPipelines.TRANSLUCENT_QUADS);
+            var quadType = through ? WorldPipelines.TRANSLUCENT_QUADS_THROUGH : WorldPipelines.TRANSLUCENT_QUADS;
+            VertexConsumer quads = context.buffers().getBuffer(quadType);
             fillBox(quads, pose, fill, x1, y1, z1, x2, y2, z2);
-            context.flush(WorldPipelines.TRANSLUCENT_QUADS);
+            context.flush(quadType);
         }
         if ((outline >>> 24) == 0) {
             return;
         }
-        VertexConsumer tubes = context.buffers().getBuffer(WorldPipelines.TRANSLUCENT_TRIANGLES);
+        VertexConsumer tubes = context.buffers().getBuffer(through ? WorldPipelines.TRANSLUCENT_TRIANGLES_THROUGH
+            : WorldPipelines.TRANSLUCENT_TRIANGLES);
         edges(tubes, pose, x1, y1, z1, x2, y2, z2, radius, cornerLength, outline);
     }
 

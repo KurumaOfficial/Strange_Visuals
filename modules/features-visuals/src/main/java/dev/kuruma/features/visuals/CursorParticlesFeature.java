@@ -60,11 +60,12 @@ public final class CursorParticlesFeature extends Feature implements ScreenOverl
     private final IntSetting lifetime = settings().integer("lifetime", 620, 180, 2200);
     private final FloatSetting size = settings().floating("size", 3.0f, 1.2f, 8.0f);
     private final FloatSetting speed = settings().floating("speed", 1.0f, 0.3f, 3.0f);
-    private final BooleanSetting rainbow = settings().bool("rainbow", false);
+    // Shown only while they decide the colour: the shader theme comes first, then the rainbow (ADR-0501).
+    private final BooleanSetting rainbow = settings().when(() -> !this.shaderColors.get()).bool("rainbow", false);
     private final BooleanSetting shaderColors = settings().bool("shadercolors", true);
     private final EnumSetting<Style2ShaderTheme> shaderTheme = settings().when(shaderColors::get)
         .enumValue("shadertheme", Style2ShaderTheme.class, Style2ShaderTheme.COSMOS);
-    private final ColorSetting color = settings().color("color", 0xFF8CD2FF);
+    private final ColorSetting color = settings().when(() -> !shaderColors.get() && !rainbow.get()).color("color", 0xFF8CD2FF);
 
     interface Dots {
         void dot(GuiGraphics graphics, float x, float y, float width, float height, float radius, float smoothness, int color);

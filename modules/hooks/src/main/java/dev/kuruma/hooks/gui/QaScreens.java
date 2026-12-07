@@ -30,7 +30,8 @@ import net.minecraft.world.item.Items;
  *   {@code wardrobe} or {@code wardrobe:<item id>} (the wardrobe with that item's settings open, so the doll wears it);</li>
  *   <li>{@code scene:<parts>}, parts joined by {@code +}: {@code front} or {@code back} (third-person camera),
  *   {@code run} (forward and sprint held), {@code jump} (jump held), {@code use} (use held), {@code away} (the
- *   integrated server moves the player 48 blocks from the spawn, clear of the villagers standing there),
+ *   integrated server moves the player 48 blocks from the spawn, clear of the villagers standing there), {@code clear}
+ *   (every entity but players removed, before the scene's own mobs are put),
  *   {@code main=<item>} and {@code off=<item>} (items put in the hands by the integrated server), {@code tab}
  *   (the player list held, with an objective in it so that a lone player's list shows), {@code throw} (use held for a second and a half, then let go for a second, over and
  *   over: a trident is thrown), {@code look=<pitch>} (the camera's pitch, -90 straight up), {@code notify} (a
@@ -39,7 +40,12 @@ import net.minecraft.world.item.Items;
  *   that mob, with one point of health and no mind of its own, four and a half blocks before the player, and at the
  *   tick the player hits it as a click would: the kill effects play, ADR-0493) and {@code hit=<kind>@<tick>} (from
  *   that tick, twenty-five hits eleven ticks apart on the nearest living thing of that kind, the fake player
- *   being {@code minecraft:player}, ADR-0494);</li>
+ *   being {@code minecraft:player}, ADR-0494; {@code hit=<kind>@<tick>*<count>} that many hits instead;
+ *   {@code kill=<mob>@<tick>*<count>} a new victim and a new kill every four seconds, that many times),
+ *   {@code mob=<mob>} (the integrated server puts that mob, with a thousand points of health and no mind of its own,
+ *   three blocks before the player, a target for hits) and {@code cycle=<feature>.<setting>@<ticks>} (every that many
+ *   ticks the choice or multi-choice setting takes its next option, alone, the option written in the chat so that
+ *   the frame says what it shows, ADR-0498);</li>
  *   <li>{@code chat:<line>+...+<text>}, {@code ~} standing for a space: the chat opened, every line but the last
  *   sent from it as Enter would, then a second later the last typed into its input, so its suggestions show.</li>
  * </ul>
@@ -69,6 +75,13 @@ public final class QaScreens {
     private static int killAt;
     private static String hitKind;
     private static int hitAt;
+    private static int hitCount = 25;
+    private static int killCount = 1;
+    private static final int KILL_EVERY = 80;
+    private static String mobKind;
+    private static String cycleKey;
+    private static int cycleEvery;
+    private static int cycleStep;
     private static int pressTicks;
     private static String chatText;
     private static int chatTicks;
@@ -144,6 +157,7 @@ public final class QaScreens {
         String main = null;
         String off = null;
         boolean away = false;
+        boolean clear = false;
         for (String part : parts.split("\\+")) {
             String word = part.strip().toLowerCase(Locale.ROOT);
             switch (word) {
@@ -153,6 +167,7 @@ public final class QaScreens {
                 case "jump" -> jump = true;
                 case "use" -> use = true;
                 case "away" -> away = true;
+                case "clear" -> clear = true;
                 case "tab" -> tab = true;
                 case "throw" -> throwing = true;
                 case "notify" -> notify = true;
@@ -168,10 +183,25 @@ public final class QaScreens {
                         actAt = Integer.parseInt(word.substring(word.indexOf('@') + 1));
                     } else if (word.startsWith("hit=") && word.indexOf('@') > 4) {
                         hitKind = word.substring(4, word.indexOf('@'));
-                        hitAt = Integer.parseInt(word.substring(word.indexOf('@') + 1));
+                        String when = word.substring(word.indexOf('@') + 1);
+                        int star = when.indexOf('*');
+                        hitAt = Integer.parseInt(star < 0 ? when : when.substring(0, star));
+                        if (star > 0) {
+                            hitCount = Integer.parseInt(when.substring(star + 1));
+                        }
+                    } else if (word.startsWith("mob=")) {
+                        mobKind = word.substring(4);
+                    } else if (word.startsWith("cycle=") && word.indexOf('@') > 6) {
+                        cycleKey = part.strip().substring(6, word.indexOf('@'));
+                        cycleEvery = Math.max(1, Integer.parseInt(word.substring(word.indexOf('@') + 1)));
                     } else if (word.startsWith("kill=") && word.indexOf('@') > 5) {
                         killMob = word.substring(5, word.indexOf('@'));
-                        killAt = Integer.parseInt(word.substring(word.indexOf('@') + 1));
+                        String when = word.substring(word.indexOf('@') + 1);
+                        int star = when.indexOf('*');
+                        killAt = Integer.parseInt(star < 0 ? when : when.substring(0, star));
+                        if (star > 0) {
+                            killCount = Integer.parseInt(when.substring(star + 1));
+                        }
                     }
                 }
             }
@@ -207,23 +237,54 @@ public final class QaScreens {
                 player.getInventory().add(new ItemStack(Items.ARROW, 64));
             });
         }
+        if (server != null && clear) {
+            // the test world's villagers walk up to the player and stand in front of the camera
+            server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
+                "kill @e[type=!minecraft:player]"));
+        }
         // after the move above: the server runs what it is handed in order
-        if (server != null && killMob != null) {
+        if (server != null && mobKind != null) {
             var id = minecraft.player.getUUID();
-            String mob = killMob;
+            String mob = mobKind;
             server.execute(() -> {
                 ServerPlayer player = server.getPlayerList().getPlayer(id);
                 if (player == null) {
                     return;
                 }
                 double yaw = Math.toRadians(player.getYRot());
-                String at = String.format(Locale.ROOT, "%.2f %.2f %.2f", player.getX() - Math.sin(yaw) * 4.5,
-                    player.getY(), player.getZ() + Math.cos(yaw) * 4.5);
+                String at = String.format(Locale.ROOT, "%.2f %.2f %.2f", player.getX() - Math.sin(yaw) * 3.0,
+                    player.getY(), player.getZ() + Math.cos(yaw) * 3.0);
                 server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
-                    "summon " + mob + " " + at + " {Health:1.0f,NoAI:1b,PersistenceRequired:1b,Rotation:["
+                    "summon " + mob + " " + at + " {NoAI:1b,PersistenceRequired:1b,Health:1000.0f,"
+                        + "attributes:[{id:\"minecraft:max_health\",base:1000.0}],Rotation:["
                         + String.format(Locale.ROOT, "%.1f", player.getYRot() + 180.0f) + "f,0f]}");
             });
         }
+        if (server != null && killMob != null) {
+            summonVictim(minecraft);
+        }
+    }
+
+    /** The integrated server puts the scene's victim, with one point of health, four and a half blocks before the player. */
+    private static void summonVictim(Minecraft minecraft) {
+        var server = minecraft.getSingleplayerServer();
+        if (server == null || minecraft.player == null) {
+            return;
+        }
+        var id = minecraft.player.getUUID();
+        String mob = killMob;
+        server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (player == null) {
+                return;
+            }
+            double yaw = Math.toRadians(player.getYRot());
+            String at = String.format(Locale.ROOT, "%.2f %.2f %.2f", player.getX() - Math.sin(yaw) * 4.5,
+                player.getY(), player.getZ() + Math.cos(yaw) * 4.5);
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
+                "summon " + mob + " " + at + " {Health:1.0f,NoAI:1b,PersistenceRequired:1b,Rotation:["
+                    + String.format(Locale.ROOT, "%.1f", player.getYRot() + 180.0f) + "f,0f]}");
+        });
     }
 
     /** Does the menu steps due at {@code tick}: clicks and wheel turns on the open screen, as the mouse would. */
@@ -290,11 +351,18 @@ public final class QaScreens {
         if (act != null && held == actAt) {
             press(act);
         }
-        if (killMob != null && held == killAt) {
+        if (killMob != null && held >= killAt && (held - killAt) % KILL_EVERY == 0 && (held - killAt) / KILL_EVERY < killCount) {
             hitNearest(minecraft, killMob);
         }
-        if (hitKind != null && held >= hitAt && (held - hitAt) % 11 == 0 && (held - hitAt) / 11 < 25) {
+        if (killMob != null && held > killAt && (held - killAt) % KILL_EVERY == KILL_EVERY - 15
+            && (held - killAt) / KILL_EVERY + 1 < killCount) {
+            summonVictim(minecraft);
+        }
+        if (hitKind != null && held >= hitAt && (held - hitAt) % 11 == 0 && (held - hitAt) / 11 < hitCount) {
             hitNearest(minecraft, hitKind);
+        }
+        if (cycleKey != null && held % cycleEvery == 1) {
+            cycle(minecraft);
         }
         if (notify && held % 60 == 1) {
             var lang = KurumaRuntime.services().require(LocalizationService.class);
@@ -330,6 +398,44 @@ public final class QaScreens {
         } else {
             LOGGER.info("qa hit {}: nothing of that kind within ten blocks", kindName);
         }
+    }
+
+    /** Gives the cycled setting its next allowed option, alone, and says which in the chat and the log. */
+    private static void cycle(Minecraft minecraft) {
+        int dot = cycleKey.indexOf('.');
+        var setting = KurumaRuntime.services().require(FeatureCatalog.class).find(cycleKey.substring(0, dot))
+            .flatMap(feature -> feature.setting(cycleKey.substring(dot + 1))).orElse(null);
+        String shown = null;
+        if (setting instanceof dev.kuruma.api.setting.EnumSetting<?> choice) {
+            shown = cycleChoice(choice);
+        } else if (setting instanceof dev.kuruma.api.setting.MultiSelectSetting<?> many) {
+            shown = cycleMany(many);
+        }
+        cycleStep++;
+        if (shown != null) {
+            LOGGER.info("qa cycle {} = {}", cycleKey, shown);
+            minecraft.gui.getChat().addMessage(Component.literal(cycleKey + " = " + shown));
+        }
+    }
+
+    private static <E extends Enum<E>> String cycleChoice(dev.kuruma.api.setting.EnumSetting<E> choice) {
+        var options = choice.options().stream().filter(choice::isAllowed).toList();
+        if (options.isEmpty()) {
+            return null;
+        }
+        E next = options.get(cycleStep % options.size());
+        choice.set(next);
+        return next.name();
+    }
+
+    private static <E extends Enum<E>> String cycleMany(dev.kuruma.api.setting.MultiSelectSetting<E> many) {
+        var options = many.value().allowedOptions();
+        if (options.isEmpty()) {
+            return null;
+        }
+        E next = options.get(cycleStep % options.size());
+        many.set(many.value().with(java.util.List.of(next)));
+        return next.name();
     }
 
     /** Presses the menu button {@code <feature>.<button>}, as a click on it in the menu would. */
