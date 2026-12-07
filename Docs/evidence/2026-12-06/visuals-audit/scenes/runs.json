@@ -1,0 +1,86 @@
+[
+  {
+    "name": "hands-styles-r3",
+    "scene": "scene:clear+main=minecraft:diamond_sword+off=minecraft:shield+cycle=handsshader.variant@70",
+    "seconds": 23,
+    "cfg": "handsshader.enabled=true;handsshader.style6outline=true;handsshader.style6pattern=true"
+  },
+  {
+    "name": "combat-modes",
+    "scene": "scene:script=combat-modes+main=minecraft:wooden_sword+hit=minecraft:pig@34*235",
+    "seconds": 116,
+    "cfg": "hitparticles.style6size=0.5;hitparticles.style6count=5;hitparticles.style4lifetime=1.0;hitboxes.style6looklines=true"
+  },
+  {
+    "name": "occlusion",
+    "scene": "scene:clear+script=occlusion",
+    "seconds": 23,
+    "cfg": "blockhighlight.enabled=true;blockhighlight.variant=STYLE4;blockhighlight.style4fill=true;blockhighlight.style4width=2.5"
+  },
+  {
+    "name": "avatar-cosmetics",
+    "scene": "scene:clear+script=avatar-cosmetics",
+    "seconds": 69,
+    "cfg": "cosmeticcapes.enabled=true;cosmeticmodels.enabled=true"
+  },
+  {
+    "name": "emotes-graffiti-animations",
+    "scene": "scene:clear+script=emotes-graffiti-animations",
+    "seconds": 35,
+    "cfg": "emotes.volume=0;playeranimations.autothirdperson=false"
+  },
+  {
+    "name": "inventory-cursor",
+    "scene": "scene:clear+script=inventory-cursor",
+    "seconds": 50,
+    "cfg": "shulkerpreview.previewkey=75;trinket.iconsize=29;trinket.soundvolume=0;cursorparticles.size=5;cursorparticles.lifetime=1250"
+  },
+  {
+    "name": "world-overlays",
+    "scene": "scene:clear+script=world-overlays",
+    "seconds": 61,
+    "cfg": "particletweaks.ashsize=3;particletweaks.whiteashsize=3;droppeditems.textscale=1.4"
+  },
+  {
+    "name": "world-filters",
+    "scene": "scene:clear+script=world-filters",
+    "seconds": 58,
+    "cfg": "fogblur.blurgeometry=true;fogblur.strength=14;fogblur.distance=10;fogblur.focusauto=false;fogblur.focusdistance=4;worldtint.color=-3645082;glint.color=-62515;glint.style6allgear=true"
+  },
+  {
+    "name": "target-final",
+    "scene": "scene:clear+script=target-final",
+    "seconds": 45,
+    "cfg": "hitboxes.style6looklines=true;targetrender.style6clientcolor=false;targetrender.style6color=-9200641"
+  },
+  {
+    "name": "jump-final",
+    "scene": "scene:back+clear+jump+script=jump-final",
+    "seconds": 53,
+    "cfg": "jumphit.size=5.0;jumphit.speed=0.8"
+  },
+  {
+    "name": "kill-final",
+    "scene": "scene:clear+main=minecraft:diamond_sword+script=kill-final+kill=minecraft:pig@59*10",
+    "seconds": 53,
+    "cfg": "killeffect.enabled=true;killeffect.variant=STYLE2;killeffect.style9amount=55;killeffect.style9spread=1.2"
+  },
+  {
+    "name": "world-addendum",
+    "scene": "scene:clear+script=world-addendum",
+    "seconds": 33,
+    "cfg": "arrownametag.range=18;itemradius.linewidth=4;droppeditems.textscale=1.4"
+  },
+  {
+    "name": "avatar-final",
+    "scene": "scene:clear+throw+script=avatar-final",
+    "seconds": 154,
+    "cfg": "playerscaler.size=1.65;playerscaler.sizex=0.65;playerscaler.sizey=1.7;playerscaler.sizez=1.4;playeroutlines.auraothers=true;nametags.showself=true;orbitspheres.radius=1.05;orbitspheres.height=0.35;orbitspheres.speed=0.65;orbitspheres.size=0.10;ghost.time=2300;ghost.trail=10;trails.style6clientcolor=false;trails.style6color=-16646656;trails.style9projectiles=true;trails.style9width=4;trails.style9hold=1.2;trails.style9color=-42369"
+  },
+  {
+    "name": "shader-and-projectile",
+    "scene": "scene:clear+throw+main=minecraft:diamond_sword+script=shader-and-projectile",
+    "seconds": 31,
+    "cfg": "handsshader.variant=STYLE1;handsshader.mainshader=BALATRO;handsshader.dualshadermode=false;trails.style9self=false;trails.style9rainbow=false;trails.style9projectiles=true;trails.style9width=5;trails.style9color=-42369"
+  }
+]

@@ -1,30 +1,26 @@
 package dev.kuruma.features.visuals;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 class Style9AshTest {
 
     @Test
-    void halfTheAshIsWhite() {
-        assertTrue(Style9Ash.white(0.0));
-        assertTrue(Style9Ash.white(0.49));
-        assertFalse(Style9Ash.white(0.5));
-        assertFalse(Style9Ash.white(0.99));
+    void ashStartsAboveTheTargetAndFalls() {
+        var center = Style9Ash.drift(new Vec3(-3.0, 71.0, 8.0), 1.0f, 0.0, 0.0, 0.0, 0.0);
+        assertEquals(new Style9Ash.Drift(-3.0, 73.0, 8.0, -0.1), center);
     }
 
     @Test
-    void ashFliesOutwardAndRises() {
-        double[] up = Style9Ash.velocity(0.0, 1.0, 0.1);
-        assertEquals(0.0, up[0], 1e-9);
-        assertTrue(up[1] > 0.1);
-        double[] side = Style9Ash.velocity(Math.PI / 2, 0.0, 0.1);
-        assertEquals(0.0, side[0], 1e-9);
-        assertEquals(0.1, side[2], 1e-9);
-        assertEquals(0.04, side[1], 1e-9);
+    void spreadScalesTheSourceCloudAndVariationInFallSpeed() {
+        var wide = Style9Ash.drift(Vec3.ZERO, 2.0f, 1.0, 1.0, -1.0, 1.0);
+        assertEquals(0.4, wide.x(), 1e-9);
+        assertEquals(-0.4, wide.z(), 1e-9);
+        assertEquals(1.9070162554, wide.y(), 1e-9);
+        assertEquals(-0.1929837446, wide.down(), 1e-9);
     }
 
     @Test

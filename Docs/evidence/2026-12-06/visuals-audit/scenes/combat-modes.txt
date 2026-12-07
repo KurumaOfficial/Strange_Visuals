@@ -1,0 +1,122 @@
+0 command gamerule minecraft:send_command_feedback false
+0 command execute align xyz run tp @s ~0.5 ~ ~0.5 0 0
+4 command summon minecraft:pig ~ ~ ~3.2 {NoAI:1b,PersistenceRequired:1b,Health:1000.0f,attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:knockback_resistance",base:1.0}],Rotation:[180.0f,0.0f]}
+4 look 7
+35 set hitparticles.enabled=true
+35 set hitparticles.variant=STYLE2
+35 set hitparticles.style2type=HEART
+38 label Hit Particles 2 HEART
+74 set hitparticles.style2type=STAR
+77 label Hit Particles 2 STAR
+113 set hitparticles.style2type=SNOW
+116 label Hit Particles 2 SNOW
+152 set hitparticles.style2type=BLOOM
+155 label Hit Particles 2 BLOOM
+191 set hitparticles.style2type=DOLLAR
+194 label Hit Particles 2 DOLLAR
+230 set hitparticles.style2type=TRIANGLE
+233 label Hit Particles 2 TRIANGLE
+269 set hitparticles.style2type=SAKURA
+272 label Hit Particles 2 SAKURA
+308 set hitparticles.style2type=GEMINI
+311 label Hit Particles 2 GEMINI
+347 set hitparticles.style2type=SIMS
+350 label Hit Particles 2 SIMS
+386 set hitparticles.style2style=THEME
+389 label Hit Particles 2 THEME
+425 set hitparticles.variant=STYLE4
+425 set hitparticles.style4rainbow=false
+428 label Hit Particles 4 Rainbow false
+464 set hitparticles.style4rainbow=true
+467 label Hit Particles 4 Rainbow true
+503 set hitparticles.variant=STYLE6
+503 set hitparticles.style6texture=STAR
+506 label Hit Particles 6 Texture STAR
+542 set hitparticles.style6texture=CIRCLE
+545 label Hit Particles 6 Texture CIRCLE
+581 set hitparticles.style6texture=TWIRL
+584 label Hit Particles 6 Texture TWIRL
+620 set hitparticles.style6texture=FLARE
+623 label Hit Particles 6 Texture FLARE
+659 set hitparticles.style6texture=BAT
+662 label Hit Particles 6 Texture BAT
+698 set hitparticles.style6texture=CANDY
+701 label Hit Particles 6 Texture CANDY
+737 set hitparticles.style6texture=GHOST
+740 label Hit Particles 6 Texture GHOST
+776 set hitparticles.style6texture=PUMPKIN
+779 label Hit Particles 6 Texture PUMPKIN
+815 set hitparticles.style6texture=SPARKLE
+818 label Hit Particles 6 Texture SPARKLE
+854 set hitparticles.style6texture=LENS_FLARE
+857 label Hit Particles 6 Texture LENS_FLARE
+893 set hitparticles.style6texture=STAR
+893 set hitparticles.style6motion=REALISTIC
+896 label Hit Particles 6 Motion REALISTIC
+932 set hitparticles.style6motion=NO_COLLISION
+935 label Hit Particles 6 Motion NO_COLLISION
+971 set hitparticles.style6motion=NONE
+974 label Hit Particles 6 Motion NONE
+1010 set hitparticles.style6motion=ATTRACT
+1013 label Hit Particles 6 Motion ATTRACT
+1049 set hitparticles.style6motion=REPEL
+1052 label Hit Particles 6 Motion REPEL
+1088 set hitparticles.style6motion=ORBIT
+1091 label Hit Particles 6 Motion ORBIT
+1127 set hitparticles.style6motion=TURBULENCE
+1130 label Hit Particles 6 Motion TURBULENCE
+1166 set hitparticles.style6motion=SPIRAL
+1169 label Hit Particles 6 Motion SPIRAL
+1205 set hitparticles.variant=STYLE7
+1205 set hitparticles.style7type=DOLLAR
+1208 label Hit Particles 7 Texture DOLLAR
+1244 set hitparticles.style7type=GLOW
+1247 label Hit Particles 7 Texture GLOW
+1283 set hitparticles.style7type=HEART
+1286 label Hit Particles 7 Texture HEART
+1322 set hitparticles.style7type=LIGHTNING
+1325 label Hit Particles 7 Texture LIGHTNING
+1361 set hitparticles.style7type=DOT
+1364 label Hit Particles 7 Texture DOT
+1400 set hitparticles.style7type=SNOWFLAKE
+1403 label Hit Particles 7 Texture SNOWFLAKE
+1439 set hitparticles.style7type=STAR
+1442 label Hit Particles 7 Texture STAR
+1478 set hitparticles.style7type=SPARKLE
+1481 label Hit Particles 7 Texture SPARKLE
+1517 set hitparticles.style7type=RANDOM
+1520 label Hit Particles 7 Texture RANDOM
+1556 set hitparticles.style7physics=BOUNCE
+1556 set hitparticles.style7type=GLOW
+1559 label Hit Particles 7 BOUNCE
+1595 set hitparticles.enabled=false
+1595 set targetrender.enabled=true
+1595 set targetrender.variant=STYLE6
+1595 set targetrender.style6mode=GHOSTS
+1598 label Target Render 6 GHOSTS
+1634 set targetrender.style6mode=CIRCLE
+1637 label Target Render 6 CIRCLE
+1673 set targetrender.style6mode=SQUARE
+1676 label Target Render 6 SQUARE
+1712 set targetrender.style6mode=ORBIT
+1715 label Target Render 6 ORBIT
+1751 set targetrender.style6mode=RINGS
+1754 label Target Render 6 RINGS
+1790 set targetrender.style6mode=RIBBONS
+1793 label Target Render 6 RIBBONS
+1829 set targetrender.style6mode=SCANNER
+1832 label Target Render 6 SCANNER
+1868 set targetrender.style6mode=ORBIT
+1868 set targetrender.style6shape=ARROWS
+1871 label Target Render 6 ORBIT ARROWS
+1907 set targetrender.style6shape=DIAMONDS
+1910 label Target Render 6 ORBIT DIAMONDS
+1946 set targetrender.style6shape=CUBES
+1949 label Target Render 6 ORBIT CUBES
+1985 set targetrender.enabled=false
+1985 set hitboxes.enabled=true
+1985 set hitboxes.variant=STYLE6
+1985 set hitboxes.style6mode=NORMAL
+1988 label Hitboxes 6 NORMAL
+2024 set hitboxes.style6mode=CORNERS
+2027 label Hitboxes 6 CORNERS

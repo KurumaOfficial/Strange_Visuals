@@ -1,0 +1,36 @@
+0 command tp @s 2350.5 -60 2600.5 0 29
+0 look 30
+35 set jumphit.enabled=true
+35 set jumphit.mode=WAVE
+38 label Jump Hit WAVE
+90 set jumphit.mode=PULSE
+93 label Jump Hit PULSE
+145 set jumphit.mode=CIRCLES
+148 label Jump Hit CIRCLES
+200 set jumphit.mode=EXPLOSION
+203 label Jump Hit EXPLOSION
+255 set jumphit.onlanding=true
+255 set jumphit.mode=WAVE
+258 label Jump Hit LANDING
+310 set jumphit.enabled=false
+310 set jumpcircles.enabled=true
+310 set jumpcircles.variant=STYLE4
+310 set jumpcircles.style4mode=PARTICLES
+313 label Jump Circles 4 PARTICLES
+365 set jumpcircles.style4mode=WAVES
+368 label Jump Circles 4 WAVES
+420 set jumpcircles.variant=STYLE6
+420 set jumpcircles.style6mode=CIRCLE
+423 label Jump Circles 6 CIRCLE
+475 set jumpcircles.style6mode=PARTICLES
+478 label Jump Circles 6 PARTICLES
+530 set jumpcircles.style6mode=CIRCLE_AND_PARTICLES
+533 label Jump Circles 6 CIRCLE_AND_PARTICLES
+585 set jumpcircles.style6mode=BLOCK_WAVE
+588 label Jump Circles 6 BLOCK_WAVE
+640 set jumpcircles.style6mode=SHADER_WAVE
+643 label Jump Circles 6 SHADER_WAVE
+695 set jumpcircles.style6mode=FROST
+698 label Jump Circles 6 FROST
+750 set jumpcircles.style6mode=LOTUS
+753 label Jump Circles 6 LOTUS

@@ -34,45 +34,39 @@ float handCoverage(vec2 at) {
     return t * t * (3.0 - 2.0 * t);
 }
 
-// The hand's own pixels are closer than 0.99; the cleared background is further than 0.99 (a depth
-// of exactly 0.99 is neither, as the effects were tuned).
-bool onHand(float depth) {
-    return depth < 0.99;
-}
+const mat2 DIAGONALS = mat2(1.0, 1.0, 1.0, -1.0);
 
-bool offHand(float depth) {
-    return depth > 0.99;
-}
-
-// The swirling, pixelated paint of the card game's backdrop. Colors[0..2]: the paints; Colors[3]:
-// red is contrast (times ten), green is lighting. Time is already scaled.
-vec4 swirl(vec2 size, vec2 pixel, float contrast, float lighting) {
-    float diagonal = length(size);
-    float block = diagonal / 745.0;
-    vec2 p = (floor(pixel / block) * block - 0.5 * size) / diagonal;
-    float radius = length(p);
-    // A fixed twist (the paint does not spin by itself): the angle turns more towards the edge.
-    // The offset by the middle and back is kept: the folds below magnify any rounding.
-    float angle = atan(p.y, p.x) + (-0.4 + 302.2) - 20.0 * (0.25 * radius + (1.0 - 0.25));
-    vec2 middle = (size / diagonal) / 2.0;
-    p = (vec2(radius * cos(angle) + middle.x, radius * sin(angle) + middle.y) - middle) * 30.0;
-    float flow = Time * 7.0;
-    vec2 q = vec2(p.x + p.y);
-    for (int fold = 0; fold < 5; fold++) {
-        q += sin(max(p.x, p.y)) + p;
-        p += 0.5 * vec2(cos(5.1123314 + 0.353 * q.y + flow * 0.131121), sin(q.x - 0.113 * flow));
-        p -= cos(p.x + p.y) - sin(p.x * 0.711 - p.y);
+float foldedRadius(vec2 uv) {
+    float span = length(Resolution);
+    vec2 cells = 745.0 * Resolution / span;
+    vec2 center = (floor(uv * cells) - 0.5 * cells) / 745.0;
+    float twist = 286.8 - 5.0 * length(center);
+    vec2 basis = vec2(cos(twist), sin(twist));
+    mat2 turn = mat2(basis, vec2(-basis.y, basis.x));
+    vec2 folds = DIAGONALS * (30.0 * (turn * center));
+    vec2 travel = vec2(2.0 * folds.x, 0.0);
+    vec2 clock = Time * vec2(0.917847, -0.791);
+    for (int layer = 0; layer < 5; ++layer) {
+        float ridge = 0.5 * (folds.x + abs(folds.y));
+        travel += folds + vec2(2.0 * sin(ridge), 0.0);
+        vec2 phase = 0.5 * DIAGONALS * travel;
+        vec2 drift = vec2(cos(clock.x + 5.1123314 + phase.y * 0.353), sin(clock.y + phase.x));
+        folds += 0.5 * DIAGONALS * drift;
+        float slope = dot(folds, vec2(-0.1445, 0.8555));
+        folds.x += 2.0 * (sin(slope) - cos(folds.x));
     }
-    float sharpness = 0.25 * contrast + 0.5 * 0.25 + 1.2;
-    float paint = min(2.0, max(0.0, length(p) * 0.035 * sharpness));
-    float first = max(0.0, 1.0 - sharpness * abs(1.0 - paint));
-    float second = max(0.0, 1.0 - sharpness * abs(paint));
-    float third = 1.0 - min(1.0, first + second);
-    float light = (lighting - 0.2) * max(first * 5.0 - 4.0, 0.0) + lighting * max(second * 5.0 - 4.0, 0.0);
-    vec4 base = vec4(Colors[0].rgb, 1.0);
-    vec4 painted = base * first + vec4(Colors[1].rgb, 1.0) * second + vec4(third * Colors[2].rgb, third);
-    float wash = 0.3 / contrast;
-    return wash * base + (1.0 - wash) * painted + light;
+    return length(folds) * inversesqrt(2.0);
+}
+
+vec3 palette(float radius) {
+    float contrast = 10.0 * Colors[3].r;
+    float edge = 1.325 + 0.25 * contrast;
+    float band = min(radius * (0.035 * edge), 2.0);
+    vec2 inks = max(vec2(0.0), vec2(1.0) - edge * abs(vec2(band - 1.0, band)));
+    vec3 ink = Colors[2].rgb * max(0.0, 1.0 - inks.x - inks.y);
+    ink += Colors[0].rgb * inks.x + Colors[1].rgb * inks.y;
+    float light = dot(max(5.0 * inks - 4.0, vec2(0.0)), Colors[3].gg - vec2(0.2, 0.0));
+    return mix(ink, Colors[0].rgb, 0.3 / contrast) + light;
 }
 
 void main() {
@@ -80,7 +74,6 @@ void main() {
     if (coverage < 0.01) {
         discard;
     }
-    vec4 paint = swirl(Resolution, texCoord * Resolution, Colors[3].r * 10.0, Colors[3].g);
     vec3 scene = texture(SceneSampler, texCoord).rgb;
-    fragColor = vec4(mix(scene, paint.rgb, 0.85), coverage);
+    fragColor = vec4(mix(scene, palette(foldedRadius(texCoord)), 0.85), coverage);
 }

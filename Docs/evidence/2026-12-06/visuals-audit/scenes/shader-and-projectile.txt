@@ -1,0 +1,21 @@
+0 command tp @s 2670.5 -60 2670.5 0 0
+0 command gamemode creative @s
+1 command item replace entity @s weapon.offhand with minecraft:air
+20 set handsshader.enabled=true
+32 label Hands Shader STYLE1 Balatro
+107 set handsshader.enabled=false
+107 set skinswap.enabled=true
+107 set skinswap.scope=SELF
+107 camera THIRD_PERSON_FRONT
+107 command tp @s ~ ~ ~ 180 0
+115 command kill @e[type=minecraft:villager,distance=..10]
+125 label Skin Swap SELF visible
+192 set skinswap.enabled=false
+192 camera THIRD_PERSON_BACK
+192 command item replace entity @s weapon.mainhand with minecraft:bow
+192 set trails.variant=STYLE9
+192 set trails.enabled=true
+192 look -3
+192 strafe true
+211 label Trails 9 arrow launch
+373 strafe false

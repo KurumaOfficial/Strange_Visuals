@@ -17,8 +17,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -50,6 +52,7 @@ public final class JumpHitFeature extends Feature implements WorldRender.Listene
     private static final int GLOW_LAYERS = 4;
     private static final float GLOW_INTENSITY = 1.7f;
     private static final float LIFT = 0.02f;
+    private static final double OUTLINE_PADDING = 0.002;
 
     private final EnumSetting<Mode> mode = settings().enumValue("mode", Mode.class, Mode.WAVE);
     private final FloatSetting size = settings().floating("size", 3.2f, 1.5f, 8.0f);
@@ -60,24 +63,23 @@ public final class JumpHitFeature extends Feature implements WorldRender.Listene
     private final BooleanSetting thirdPersonOnly = settings().bool("thirdpersononly", false);
 
     private final List<Effect> effects = new ArrayList<>();
-    private final List<Column> columns = new ArrayList<>();
     private WorldRender world;
+    private ClientLevel effectLevel;
     private boolean wasInAir;
     private boolean wasOnGround;
 
-    private record Effect(double surfaceY, double originX, double originZ, float radius, long duration, long spawned) {
+    private record Effect(GroundColumn[] ground, float[] alphas, float radius, long duration, long spawned) {
 
         float progress(long now) {
             return Mth.clamp((float) (now - spawned) / (float) duration, 0.0f, 1.0f);
         }
     }
 
-    /** A lit ground block of this frame and its pattern strength, before the pass's own share. */
-    private record Column(BlockPos pos, float alpha, float distNorm, float angNorm) {
-    }
+    /** Collision boxes in world coordinates, sampled once when the jump or landing triggers. */
+    record GroundColumn(double dist, float distNorm, float angNorm, List<AABB> boxes) {}
 
     @FunctionalInterface
-    private interface Pattern {
+    interface Pattern {
         float alpha(double dist, float distNorm, float angNorm);
     }
 
@@ -97,6 +99,7 @@ public final class JumpHitFeature extends Feature implements WorldRender.Listene
             world.removeListener(this);
         }
         world = null;
+        effectLevel = null;
         effects.clear();
         wasInAir = false;
         wasOnGround = false;
@@ -111,7 +114,7 @@ public final class JumpHitFeature extends Feature implements WorldRender.Listene
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         ClientLevel level = minecraft.level;
-        if (player == null || level == null) {
+        if (player == null || level == null || level != effectLevel) {
             return;
         }
         long now = System.currentTimeMillis();
@@ -129,7 +132,7 @@ public final class JumpHitFeature extends Feature implements WorldRender.Listene
                 effects.remove(i--);
                 continue;
             }
-            draw(lines, matrix, camera, level, effect, progress, time);
+            draw(lines, matrix, camera, effect, progress, time);
         }
     }
 
@@ -143,6 +146,12 @@ public final class JumpHitFeature extends Feature implements WorldRender.Listene
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         ClientLevel level = minecraft.level;
+        if (level != effectLevel || player == null) {
+            effectLevel = level;
+            effects.clear();
+            wasInAir = false;
+            wasOnGround = false;
+        }
         if (player == null || level == null) {
             return;
         }
@@ -159,7 +168,9 @@ public final class JumpHitFeature extends Feature implements WorldRender.Listene
         if (spawn) {
             double surface = groundY(player, level);
             long duration = (long) (1200.0f / Math.max(0.25f, speed.get()));
-            effects.add(new Effect(surface, player.getX(), player.getZ(), size.get(), duration, now));
+            float radius = size.get();
+            GroundColumn[] ground = captureGround(level, player.getX(), player.getZ(), surface, radius);
+            effects.add(new Effect(ground, new float[ground.length], radius, duration, now));
         }
         wasInAir = !onGround;
         wasOnGround = onGround;
@@ -175,18 +186,17 @@ public final class JumpHitFeature extends Feature implements WorldRender.Listene
         return player.blockPosition().below().getY() + 1.0;
     }
 
-    private void draw(VertexConsumer lines, Matrix4f matrix, Vec3 camera, ClientLevel level, Effect effect, float progress,
+    private void draw(VertexConsumer lines, Matrix4f matrix, Vec3 camera, Effect effect, float progress,
                       float time) {
-        collect(level, effect, pattern(effect, progress, time));
-        if (columns.isEmpty()) {
+        if (!lightColumns(effect.ground(), effect.alphas(), pattern(effect, progress, time))) {
             return;
         }
         // The plain outline, then four paler, weaker ones: the reference's glow passes.
-        pass(lines, matrix, camera, level, time, 1.0f, 0.0f);
+        pass(lines, matrix, camera, effect, time, 1.0f, 0.0f);
         for (int i = 1; i <= GLOW_LAYERS; i++) {
             float t = i / (float) (GLOW_LAYERS + 1);
             float alphaMul = (float) Math.pow(1.0f - t, 2.1f) * 0.6f * GLOW_INTENSITY;
-            pass(lines, matrix, camera, level, time, alphaMul, 0.08f + 0.5f * t);
+            pass(lines, matrix, camera, effect, time, alphaMul, 0.08f + 0.5f * t);
         }
     }
 
@@ -243,96 +253,102 @@ public final class JumpHitFeature extends Feature implements WorldRender.Listene
         };
     }
 
-    /** The ground blocks the pattern lights this frame; the five passes share them. */
-    private void collect(ClientLevel level, Effect e, Pattern pattern) {
-        columns.clear();
-        int scan = Mth.ceil(e.radius() + 3.5f);
-        int cx = Mth.floor(e.originX());
-        int cz = Mth.floor(e.originZ());
+    static GroundColumn[] captureGround(BlockGetter level, double originX, double originZ, double surfaceY, float radius) {
+        List<GroundColumn> columns = new ArrayList<>();
+        int scan = Mth.ceil(radius + 3.5f);
+        int cx = Mth.floor(originX);
+        int cz = Mth.floor(originZ);
+        int top = Mth.floor(surfaceY + 1.25);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = cx - scan; x <= cx + scan; x++) {
             for (int z = cz - scan; z <= cz + scan; z++) {
-                double dx = x + 0.5 - e.originX();
-                double dz = z + 0.5 - e.originZ();
+                double dx = x + 0.5 - originX;
+                double dz = z + 0.5 - originZ;
                 double dist = Math.sqrt(dx * dx + dz * dz);
-                if (dist > e.radius() + 3.5) {
+                if (dist > radius + 3.5) {
                     continue;
                 }
-                float distNorm = (float) Mth.clamp(dist / e.radius(), 0.0, 1.0);
+                VoxelShape shape = ground(level, pos, x, z, top, surfaceY + 1.05);
+                if (shape.isEmpty()) {
+                    continue;
+                }
+                float distNorm = (float) Mth.clamp(dist / radius, 0.0, 1.0);
                 double turn = Math.atan2(dz, dx) / (Math.PI * 2.0);
                 float angNorm = (float) (turn - Math.floor(turn));
-                float alpha = pattern.alpha(dist, distNorm, angNorm);
-                if (alpha < 0.01f) {
-                    continue;
-                }
-                BlockPos ground = ground(level, x, z, e.surfaceY());
-                if (ground != null) {
-                    columns.add(new Column(ground, alpha, distNorm, angNorm));
-                }
+                List<AABB> boxes = new ArrayList<>(1);
+                shape.forAllBoxes((x1, y1, z1, x2, y2, z2) -> boxes.add(new AABB(
+                    x1 + pos.getX() - OUTLINE_PADDING, y1 + pos.getY() - OUTLINE_PADDING, z1 + pos.getZ() - OUTLINE_PADDING,
+                    x2 + pos.getX() + OUTLINE_PADDING, y2 + pos.getY() + OUTLINE_PADDING, z2 + pos.getZ() + OUTLINE_PADDING)));
+                columns.add(new GroundColumn(dist, distNorm, angNorm, boxes));
             }
         }
+        return columns.toArray(GroundColumn[]::new);
+    }
+
+    /** All passes share the same per-frame pattern without allocating a list of lit columns. */
+    static boolean lightColumns(GroundColumn[] ground, float[] alphas, Pattern pattern) {
+        boolean visible = false;
+        for (int i = 0; i < ground.length; i++) {
+            GroundColumn column = ground[i];
+            float alpha = pattern.alpha(column.dist(), column.distNorm(), column.angNorm());
+            alphas[i] = alpha;
+            visible |= alpha >= 0.01f;
+        }
+        return visible;
     }
 
     /** The highest solid block of the column not above the jump's ground, leaves and logs skipped. */
-    private static BlockPos ground(ClientLevel level, int x, int z, double surfaceY) {
-        int top = Mth.floor(surfaceY + 1.25);
+    private static VoxelShape ground(BlockGetter level, BlockPos.MutableBlockPos pos, int x, int z, int top, double limit) {
         for (int y = top; y >= top - 16; y--) {
-            BlockPos pos = new BlockPos(x, y, z);
+            pos.set(x, y, z);
             BlockState state = level.getBlockState(pos);
             if (state.isAir() || state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS)) {
                 continue;
             }
             VoxelShape shape = state.getCollisionShape(level, pos, CollisionContext.empty());
-            if (shape.isEmpty()) {
-                continue;
+            if (!shape.isEmpty() && shape.max(Direction.Axis.Y) + y <= limit) {
+                return shape;
             }
-            double maxTop = -1e9;
-            for (AABB box : shape.toAabbs()) {
-                maxTop = Math.max(maxTop, box.maxY + pos.getY());
-            }
-            if (maxTop > surfaceY + 1.05) {
-                continue;
-            }
-            return pos;
         }
-        return null;
+        return net.minecraft.world.phys.shapes.Shapes.empty();
     }
 
-    private void pass(VertexConsumer lines, Matrix4f matrix, Vec3 camera, ClientLevel level, float time, float alphaMul,
+    private void pass(VertexConsumer lines, Matrix4f matrix, Vec3 camera, Effect effect, float time, float alphaMul,
                       float mixToWhite) {
-        for (Column column : columns) {
+        for (int i = 0; i < effect.ground().length; i++) {
+            float strength = effect.alphas()[i];
+            int alpha = (int) (255.0f * strength * alphaMul);
+            if (strength < 0.01f || alpha <= 0) {
+                continue;
+            }
+            GroundColumn column = effect.ground()[i];
             int rgb = colorOf(column.distNorm(), column.angNorm(), time);
             if (mixToWhite > 0.0f) {
                 rgb = mixWhite(rgb, mixToWhite);
             }
-            int alpha = (int) (255.0f * column.alpha() * alphaMul);
-            if (alpha <= 0) {
-                continue;
-            }
-            BlockState state = level.getBlockState(column.pos());
-            if (state.isAir()) {
-                continue;
-            }
-            VoxelShape shape = state.getCollisionShape(level, column.pos(), CollisionContext.empty());
             // The reference sends an alpha above 255 on to the vertex, where its low byte is kept;
             // overlapping rings and the burst's flash then dimmed instead of brightening. Held at 255.
             float a = Math.min(alpha, 255) / 255.0f;
             float r = (rgb >> 16 & 0xFF) / 255.0f;
             float g = (rgb >> 8 & 0xFF) / 255.0f;
             float b = (rgb & 0xFF) / 255.0f;
-            for (AABB local : shape.toAabbs()) {
-                AABB box = local.move(column.pos()).inflate(0.002).move(-camera.x, LIFT - camera.y, -camera.z);
-                outline(lines, matrix, box, r, g, b, a);
+            List<AABB> boxes = column.boxes();
+            for (int j = 0; j < boxes.size(); j++) {
+                AABB box = boxes.get(j);
+                outline(lines, matrix,
+                    (float) (box.minX - camera.x), (float) (box.minY + (LIFT - camera.y)), (float) (box.minZ - camera.z),
+                    (float) (box.maxX - camera.x), (float) (box.maxY + (LIFT - camera.y)), (float) (box.maxZ - camera.z), r, g, b, a);
             }
         }
     }
 
     static void outline(VertexConsumer lines, Matrix4f matrix, AABB bb, float r, float g, float b, float a) {
-        float x1 = (float) bb.minX;
-        float y1 = (float) bb.minY;
-        float z1 = (float) bb.minZ;
-        float x2 = (float) bb.maxX;
-        float y2 = (float) bb.maxY;
-        float z2 = (float) bb.maxZ;
+        outline(lines, matrix, (float) bb.minX, (float) bb.minY, (float) bb.minZ,
+            (float) bb.maxX, (float) bb.maxY, (float) bb.maxZ, r, g, b, a);
+    }
+
+    private static void outline(VertexConsumer lines, Matrix4f matrix, float x1, float y1, float z1,
+                                float x2, float y2, float z2, float r, float g, float b, float a) {
         line(lines, matrix, x1, y1, z1, x2, y1, z1, r, g, b, a);
         line(lines, matrix, x2, y1, z1, x2, y1, z2, r, g, b, a);
         line(lines, matrix, x2, y1, z2, x1, y1, z2, r, g, b, a);

@@ -563,7 +563,7 @@ public final class KillEffectFeature extends Feature implements WorldRender.List
         Vec3 at = entity.position().add(0, entity.getBbHeight() / 2.0, 0);
         if (style9()) {
             if (style9Mode.value() != Style9Ash.Mode.LIGHTNING) {
-                Style9Ash.burst(Minecraft.getInstance().level, at, style9Amount.get(), style9Spread.get());
+                Style9Ash.burst(Minecraft.getInstance(), entity.position(), style9Amount.get(), style9Spread.get());
             }
             if (style9Mode.value() != Style9Ash.Mode.ASH) {
                 thunder(at);

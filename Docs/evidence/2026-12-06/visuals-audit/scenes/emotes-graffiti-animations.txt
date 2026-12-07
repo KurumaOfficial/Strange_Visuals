@@ -1,0 +1,34 @@
+0 command gamerule minecraft:send_command_feedback false
+0 command tp @s 1928.5 -58 2465.5 0 0
+0 look 0
+6 command item replace entity @s weapon.mainhand with minecraft:air
+6 command item replace entity @s weapon.offhand with minecraft:air
+6 command fill ~-1 ~ ~1 ~1 ~3 ~5 minecraft:air
+7 command setblock ~ ~1 ~3 minecraft:white_concrete
+30 set emotes.enabled=true
+30 camera FIRST_PERSON
+30 key key.keyboard.b
+34 label Emotes wheel
+45 turn 0 -100
+84 release
+88 label Emotes animated
+180 set emotes.enabled=false
+180 camera FIRST_PERSON
+180 set graffiti.enabled=true
+180 key key.keyboard.g
+184 label Graffiti picker
+231 release
+235 label Graffiti decal
+284 set graffiti.enabled=false
+284 camera THIRD_PERSON_FRONT
+284 set playeranimations.enabled=true
+284 set playeranimations.mode=XB
+284 key key.keyboard.x
+288 label Player Animations XB
+335 set playeranimations.mode=LOW
+339 label Player Animations LOW
+386 release
+388 set playeranimations.mode=HI
+394 key key.keyboard.x
+398 label Player Animations HI
+443 release

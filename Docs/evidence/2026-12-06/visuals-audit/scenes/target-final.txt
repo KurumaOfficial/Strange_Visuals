@@ -1,0 +1,42 @@
+0 command gamerule minecraft:send_command_feedback false
+0 command tp @s 2250.5 -60 2540.5 0 0
+0 look 0
+
+
+6 command item replace entity @s weapon.offhand with minecraft:air
+6 command gamemode creative @s
+12 command kill @e[type=minecraft:villager,distance=..12]
+13 command summon minecraft:pig ~ ~ ~3 {NoAI:1b,PersistenceRequired:1b}
+16 aim minecraft:pig
+30 set targetrender.enabled=true
+30 set targetrender.variant=STYLE6
+30 set targetrender.style6mode=GHOSTS
+34 label Target Render 6 GHOSTS
+85 set targetrender.style6mode=CIRCLE
+89 label Target Render 6 CIRCLE
+140 set targetrender.style6mode=SQUARE
+144 label Target Render 6 SQUARE
+195 set targetrender.style6mode=ORBIT
+199 label Target Render 6 ORBIT
+250 set targetrender.style6mode=RINGS
+254 label Target Render 6 RINGS
+305 set targetrender.style6mode=RIBBONS
+309 label Target Render 6 RIBBONS
+360 set targetrender.style6mode=SCANNER
+364 label Target Render 6 SCANNER
+415 set targetrender.style6mode=ORBIT
+415 set targetrender.style6shape=ARROWS
+419 label Target Render 6 ORBIT ARROWS
+470 set targetrender.style6shape=DIAMONDS
+474 label Target Render 6 ORBIT DIAMONDS
+525 set targetrender.style6shape=CUBES
+529 label Target Render 6 ORBIT CUBES
+580 set targetrender.enabled=false
+580 set hitboxes.enabled=true
+580 set hitboxes.variant=STYLE6
+580 hitboxes true
+580 set hitboxes.style6mode=NORMAL
+584 label Hitboxes 6 NORMAL
+643 set hitboxes.style6mode=CORNERS
+647 label Hitboxes 6 CORNERS
+700 hitboxes false

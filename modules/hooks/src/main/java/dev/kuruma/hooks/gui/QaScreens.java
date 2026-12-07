@@ -1,21 +1,45 @@
 package dev.kuruma.hooks.gui;
 
+import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.kuruma.api.client.Friends;
+import dev.kuruma.api.client.OverrideSlots;
 import dev.kuruma.api.client.Notifications;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.localization.LocalizationService;
 import dev.kuruma.api.runtime.KurumaRuntime;
 import dev.kuruma.api.setting.ActionSetting;
+import dev.kuruma.api.setting.BooleanSetting;
+import dev.kuruma.api.setting.EnumSetting;
+import dev.kuruma.api.setting.GroupSetting;
+import dev.kuruma.api.setting.MultiSelectSetting;
+import dev.kuruma.api.setting.Setting;
+import dev.kuruma.api.setting.StringSetting;
+import dev.kuruma.hooks.RuntimeBridge;
+import dev.kuruma.hooks.mixin.QaMouseAccessor;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.Locale;
+import java.util.UUID;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.client.gui.components.debug.DebugScreenEntries;
+import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Sets up what a screenshot run on a window that never has focus is to show (ADR-0476, ADR-0479). The property
@@ -87,8 +111,21 @@ public final class QaScreens {
     private static int chatTicks;
     private static String[] menuSteps;
     private static int menuTicks;
+    private static final ArrayDeque<SceneStep> script = new ArrayDeque<>();
+    private static int scriptTicks;
+    private static int scriptKey = org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN;
+    private static boolean cursorCircle;
+    private static boolean breakBlock;
+    private static Identifier aimKind;
+    private static boolean strafe;
+
+    private record SceneStep(int tick, String action, String argument) {}
 
     private QaScreens() {}
+
+    public static boolean keyHeld(int key) {
+        return key >= org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE && key == scriptKey;
+    }
 
     public static void tick() {
         if (SCREEN == null) {
@@ -101,6 +138,13 @@ public final class QaScreens {
             }
             if (menuSteps != null) {
                 menuStep(minecraft, ++menuTicks);
+            }
+            while (!script.isEmpty() && script.peek().tick() <= scriptTicks) {
+                runStep(minecraft, script.remove());
+            }
+            scriptTicks++;
+            if (cursorCircle && minecraft.screen != null) {
+                moveCursor(minecraft, Math.cos(scriptTicks * 0.21) * 147, Math.sin(scriptTicks * 0.21) * 88);
             }
             if (chatText != null && ++chatTicks == 20
                 && minecraft.screen instanceof net.minecraft.client.gui.screens.ChatScreen chat) {
@@ -191,6 +235,8 @@ public final class QaScreens {
                         }
                     } else if (word.startsWith("mob=")) {
                         mobKind = word.substring(4);
+                    } else if (word.startsWith("script=")) {
+                        loadScript(minecraft, word.substring(7));
                     } else if (word.startsWith("cycle=") && word.indexOf('@') > 6) {
                         cycleKey = part.strip().substring(6, word.indexOf('@'));
                         cycleEvery = Math.max(1, Integer.parseInt(word.substring(word.indexOf('@') + 1)));
@@ -265,6 +311,163 @@ public final class QaScreens {
         }
     }
 
+    /** The dev run reads numbered scene steps from a text file in its private game directory. */
+    private static void loadScript(Minecraft minecraft, String name) {
+        if (!name.matches("[a-z0-9-]+") || minecraft.getSingleplayerServer() == null) {
+            throw new IllegalArgumentException("Expected a QA script name and a local test world");
+        }
+        try {
+            for (String line : Files.readAllLines(minecraft.gameDirectory.toPath().resolve(Path.of("qa", name + ".txt")))) {
+                if (line.isBlank() || line.startsWith("#")) {
+                    continue;
+                }
+                String[] step = line.split(" ", 3);
+                int tick = Integer.parseInt(step[0]);
+                if (tick < 0 || !script.isEmpty() && script.getLast().tick() > tick) {
+                    throw new IllegalArgumentException("QA steps must have ascending nonnegative ticks: " + line);
+                }
+                script.add(new SceneStep(tick, step[1], step.length == 3 ? step[2] : ""));
+            }
+        } catch (IOException error) {
+            throw new UncheckedIOException("Reading QA script " + name, error);
+        }
+    }
+
+    private static void runStep(Minecraft minecraft, SceneStep step) {
+        switch (step.action()) {
+            case "command" -> {
+                var server = minecraft.getSingleplayerServer();
+                if (server == null || minecraft.player == null) {
+                    throw new IllegalStateException("QA scene lost its local player");
+                }
+                var id = minecraft.player.getUUID();
+                server.execute(() -> {
+                    ServerPlayer player = server.getPlayerList().getPlayer(id);
+                    if (player != null) {
+                        var source = server.createCommandSourceStack().withEntity(player)
+                            .withPosition(player.position()).withRotation(player.getRotationVector()).withLevel(player.level());
+                        server.getCommands().performPrefixedCommand(source, step.argument());
+                    }
+                });
+            }
+            case "set" -> setSceneSetting(step.argument());
+            case "act" -> press(step.argument());
+            case "friend" -> KurumaRuntime.services().require(Friends.class).add(step.argument());
+            case "avatar" -> placeAvatar(minecraft, step.argument());
+            case "catalog" -> logChoices(step.argument());
+            case "key" -> scriptKey = InputConstants.getKey(step.argument()).getValue();
+            case "release" -> scriptKey = org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN;
+            case "turn" -> {
+                String[] deltas = step.argument().split(" ", 2);
+                var capture = RuntimeBridge.override(OverrideSlots.LOOK_CAPTURE);
+                if (capture == null) {
+                    throw new IllegalStateException("No pointer is open for QA turn");
+                }
+                capture.turn(Double.parseDouble(deltas[0]), Double.parseDouble(deltas[1]));
+            }
+            case "camera" -> minecraft.options.setCameraType(CameraType.valueOf(step.argument()));
+            case "look" -> pitch = Float.parseFloat(step.argument());
+            case "aim" -> aimKind = step.argument().equals("off") ? null : Identifier.parse(step.argument());
+            case "hitboxes" -> minecraft.debugEntries.setStatus(DebugScreenEntries.ENTITY_HITBOXES,
+                Boolean.parseBoolean(step.argument()) ? DebugScreenEntryStatus.ALWAYS_ON : DebugScreenEntryStatus.NEVER);
+            case "run" -> {
+                run = Boolean.parseBoolean(step.argument());
+                minecraft.options.keyUp.setDown(run);
+                minecraft.options.keySprint.setDown(run);
+            }
+            case "strafe" -> {
+                strafe = Boolean.parseBoolean(step.argument());
+                minecraft.options.keyRight.setDown(strafe);
+            }
+            case "break" -> {
+                breakBlock = Boolean.parseBoolean(step.argument());
+                if (breakBlock && minecraft.gameMode != null && minecraft.hitResult instanceof BlockHitResult block) {
+                    minecraft.gameMode.startDestroyBlock(block.getBlockPos(), block.getDirection());
+                } else if (minecraft.gameMode != null) {
+                    minecraft.gameMode.stopDestroyBlock();
+                }
+            }
+            case "mouse" -> {
+                String[] offset = step.argument().split(" ", 2);
+                moveCursor(minecraft, Double.parseDouble(offset[0]), Double.parseDouble(offset[1]));
+            }
+            case "cursor" -> cursorCircle = Boolean.parseBoolean(step.argument());
+            case "label" -> LOGGER.info("qa frame {}", step.argument());
+            case "inventory" -> minecraft.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(minecraft.player));
+            case "menu" -> KurumaRuntime.services().require(dev.kuruma.api.client.MenuService.class).open();
+            case "close" -> minecraft.setScreen(null);
+            default -> throw new IllegalArgumentException("Unknown QA step: " + step.action());
+        }
+    }
+
+    private static void logChoices(String ids) {
+        var features = KurumaRuntime.services().require(FeatureCatalog.class);
+        for (String id : ids.split(" ")) {
+            for (Setting<?> setting : features.find(id).orElseThrow().settingList()) {
+                if (setting instanceof EnumSetting<?> choice) {
+                    LOGGER.info("qa options {}.{} = {}", id, setting.id(), choice.options());
+                } else if (setting instanceof MultiSelectSetting<?> many) {
+                    LOGGER.info("qa options {}.{} = {}", id, setting.id(), many.value().allowedOptions());
+                }
+            }
+        }
+    }
+
+    /** Places a remote-shaped client fixture in the local scene, with a stable look direction. */
+    private static void placeAvatar(Minecraft minecraft, String argument) {
+        String[] words = argument.split(" ");
+        var self = minecraft.player;
+        if (self == null || minecraft.level == null || minecraft.getSingleplayerServer() == null) {
+            throw new IllegalStateException("No local test world for the QA avatar");
+        }
+        var avatar = new RemotePlayer(minecraft.level, new GameProfile(UUID.randomUUID(), words[0]));
+        float yaw = Float.parseFloat(words[4]);
+        float pitch = Float.parseFloat(words[5]);
+        avatar.snapTo(self.getX() + Double.parseDouble(words[1]), self.getY() + Double.parseDouble(words[2]),
+            self.getZ() + Double.parseDouble(words[3]), yaw, pitch);
+        avatar.setYHeadRot(yaw);
+        avatar.yBodyRot = yaw;
+        avatar.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
+        avatar.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
+        minecraft.level.addEntity(avatar);
+    }
+
+    private static void moveCursor(Minecraft minecraft, double x, double y) {
+        var window = minecraft.getWindow();
+        var mouse = (QaMouseAccessor) minecraft.mouseHandler;
+        mouse.kuruma$sceneX(window.getScreenWidth() * (0.5 + x / window.getGuiScaledWidth()));
+        mouse.kuruma$sceneY(window.getScreenHeight() * (0.5 + y / window.getGuiScaledHeight()));
+    }
+
+    private static void setSceneSetting(String argument) {
+        String[] change = argument.split("[.=]", 3);
+        var features = KurumaRuntime.services().require(FeatureCatalog.class);
+        if (change[1].equals("enabled")) {
+            features.setEnabled(change[0], Boolean.parseBoolean(change[2]));
+            return;
+        }
+        Setting<?> setting = features.find(change[0]).flatMap(feature -> feature.setting(change[1])).orElseThrow();
+        if (setting instanceof BooleanSetting flag) {
+            flag.set(Boolean.parseBoolean(change[2]));
+        } else if (setting instanceof GroupSetting group && group.hasToggle()) {
+            group.set(Boolean.parseBoolean(change[2]));
+        } else if (setting instanceof EnumSetting<?> choice) {
+            setSceneChoice(choice, change[2]);
+        } else if (setting instanceof StringSetting string) {
+            string.set(change[2]);
+        } else {
+            throw new IllegalArgumentException("Unsupported QA setting: " + argument);
+        }
+    }
+
+    private static <E extends Enum<E>> void setSceneChoice(EnumSetting<E> choice, String name) {
+        E option = choice.options().stream().filter(value -> value.name().equals(name)).findFirst().orElseThrow();
+        if (!choice.isAllowed(option)) {
+            throw new IllegalArgumentException("Unavailable QA option: " + name);
+        }
+        choice.set(option);
+    }
+
     /** The integrated server puts the scene's victim, with one point of health, four and a half blocks before the player. */
     private static void summonVictim(Minecraft minecraft) {
         var server = minecraft.getSingleplayerServer();
@@ -337,6 +540,7 @@ public final class QaScreens {
         }
         press(minecraft.options.keyUp, run);
         press(minecraft.options.keySprint, run);
+        press(minecraft.options.keyRight, strafe);
         press(minecraft.options.keyJump, jump);
         press(minecraft.options.keyUse, use);
         press(minecraft.options.keyPlayerList, tab);
@@ -347,6 +551,21 @@ public final class QaScreens {
         if (pitch != null) {
             minecraft.player.setXRot(pitch);
             minecraft.player.xRotO = pitch;
+        }
+        if (aimKind != null) {
+            LivingEntity target = nearest(minecraft, aimKind);
+            if (target != null) {
+                var direction = target.getBoundingBox().getCenter().subtract(minecraft.player.getEyePosition());
+                float yaw = (float) Math.toDegrees(Math.atan2(-direction.x, direction.z));
+                float elevation = (float) -Math.toDegrees(Math.atan2(direction.y, direction.horizontalDistance()));
+                minecraft.player.setYRot(yaw);
+                minecraft.player.setXRot(elevation);
+                minecraft.player.yRotO = yaw;
+                minecraft.player.xRotO = elevation;
+            }
+        }
+        if (breakBlock && minecraft.gameMode != null && minecraft.hitResult instanceof BlockHitResult block) {
+            minecraft.gameMode.continueDestroyBlock(block.getBlockPos(), block.getDirection());
         }
         if (act != null && held == actAt) {
             press(act);
@@ -379,16 +598,7 @@ public final class QaScreens {
      */
     private static void hitNearest(Minecraft minecraft, String kindName) {
         Identifier kind = Identifier.parse(kindName);
-        net.minecraft.world.entity.LivingEntity nearest = null;
-        double best = 100.0;
-        for (var entity : minecraft.level.entitiesForRendering()) {
-            if (entity instanceof net.minecraft.world.entity.LivingEntity living && entity != minecraft.player
-                && living.isAlive() && kind.equals(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()))
-                && minecraft.player.distanceToSqr(entity) < best) {
-                nearest = living;
-                best = minecraft.player.distanceToSqr(entity);
-            }
-        }
+        LivingEntity nearest = nearest(minecraft, kind);
         if (nearest != null && minecraft.gameMode != null) {
             float before = nearest.getHealth() + nearest.getAbsorptionAmount();
             minecraft.gameMode.attack(minecraft.player, nearest);
@@ -398,6 +608,22 @@ public final class QaScreens {
         } else {
             LOGGER.info("qa hit {}: nothing of that kind within ten blocks", kindName);
         }
+    }
+
+    private static LivingEntity nearest(Minecraft minecraft, Identifier kind) {
+        LivingEntity nearest = null;
+        double range = 100.0;
+        for (var entity : minecraft.level.entitiesForRendering()) {
+            if (entity instanceof LivingEntity living && entity != minecraft.player && living.isAlive()
+                && kind.equals(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()))) {
+                double distance = minecraft.player.distanceToSqr(entity);
+                if (distance < range) {
+                    nearest = living;
+                    range = distance;
+                }
+            }
+        }
+        return nearest;
     }
 
     /** Gives the cycled setting its next allowed option, alone, and says which in the chat and the log. */
@@ -410,6 +636,9 @@ public final class QaScreens {
             shown = cycleChoice(choice);
         } else if (setting instanceof dev.kuruma.api.setting.MultiSelectSetting<?> many) {
             shown = cycleMany(many);
+        } else if (setting instanceof BooleanSetting flag) {
+            flag.set(cycleStep % 2 != 0);
+            shown = Boolean.toString(flag.get());
         }
         cycleStep++;
         if (shown != null) {

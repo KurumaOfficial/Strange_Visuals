@@ -1,0 +1,52 @@
+0 command gamerule minecraft:send_command_feedback false
+0 command tp @s 1968.5 -58 2465.5 0 0
+0 look 0
+4 command gamemode survival @s
+6 command item replace entity @s hotbar.0 with minecraft:purple_shulker_box[minecraft:container=[{slot:0,item:{id:"minecraft:diamond",count:3}},{slot:2,item:{id:"minecraft:golden_apple",count:2}}]]
+25 inventory
+35 set shulkerpreview.enabled=true
+35 mouse -72 67
+39 label Shulker Preview ALWAYS
+92 set shulkerpreview.previewmode=HOLD
+96 label Shulker Preview HOLD before
+148 key key.keyboard.k
+152 label Shulker Preview HOLD pressed
+200 release
+200 set shulkerpreview.enabled=false
+200 set trinket.enabled=true
+200 mouse 200 135
+206 set trinket.icontype=ATOM
+210 label Trinket ATOM
+243 set trinket.icontype=BALL
+247 label Trinket BALL
+280 set trinket.icontype=BANANA
+284 label Trinket BANANA
+317 set trinket.icontype=CAT
+321 label Trinket CAT
+354 set trinket.icontype=DONUT
+358 label Trinket DONUT
+391 set trinket.icontype=FLAME
+395 label Trinket FLAME
+428 set trinket.icontype=FLOWER
+432 label Trinket FLOWER
+465 set trinket.icontype=GEM
+469 label Trinket GEM
+502 set trinket.icontype=GHOST
+506 label Trinket GHOST
+539 set trinket.icontype=MCTIERS
+543 label Trinket MCTIERS
+576 close
+576 set trinket.enabled=false
+576 set cursorparticles.enabled=true
+581 menu
+584 cursor true
+598 set cursorparticles.shadercolors=true
+602 label Cursor Particles Shader Theme
+647 set cursorparticles.shadercolors=false
+647 set cursorparticles.rainbow=true
+651 label Cursor Particles rainbow
+696 set cursorparticles.rainbow=false
+700 label Cursor Particles custom color
+742 cursor false
+742 close
+749 command gamemode creative @s

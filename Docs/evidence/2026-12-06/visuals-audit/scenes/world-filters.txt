@@ -1,0 +1,62 @@
+0 command gamerule minecraft:send_command_feedback false
+0 command tp @s 2048.5 -58 2465.5 0 0
+0 look 0
+6 command gamemode creative @s
+8 command item replace entity @s weapon.mainhand with minecraft:ender_pearl
+27 look -1
+32 set trajectories.enabled=true
+32 set trajectories.variant=STYLE1
+36 label Trajectories STYLE1
+91 set trajectories.variant=STYLE9
+95 label Trajectories STYLE9
+146 set trajectories.enabled=false
+146 command item replace entity @s weapon.mainhand with minecraft:diamond_sword[minecraft:enchantment_glint_override=true]
+146 command item replace entity @s armor.chest with minecraft:diamond_chestplate[minecraft:damage=370,minecraft:enchantment_glint_override=true]
+146 command item replace entity @s armor.head with minecraft:diamond_helmet[minecraft:damage=120]
+148 look 10
+161 set glint.enabled=true
+161 set glint.look=CLASSIC
+165 label Glint CLASSIC
+216 set glint.look=STYLE6
+216 set glint.style6mode=GRADIENT
+220 label Glint STYLE6
+267 set glint.enabled=false
+267 set armorcolor.enabled=true
+267 camera THIRD_PERSON_FRONT
+275 set armorcolor.mode=STATIC
+279 label Armor Color STATIC
+327 set armorcolor.mode=GRADIENT
+331 label Armor Color GRADIENT
+379 set armorcolor.mode=DURABILITY
+383 label Armor Color DURABILITY
+431 camera FIRST_PERSON
+431 set armorcolor.enabled=false
+431 set screenfilters.enabled=true
+431 set screenfilters.ambience=true
+439 set screenfilters.look=NATURAL
+443 label Screen Filters NATURAL
+490 set screenfilters.look=CINEMATIC
+494 label Screen Filters CINEMATIC
+541 set screenfilters.look=COLD_NIGHT
+545 label Screen Filters COLD_NIGHT
+592 set screenfilters.look=GOLDEN_HOUR
+596 label Screen Filters GOLDEN_HOUR
+643 set screenfilters.look=DREAM
+647 label Screen Filters DREAM
+694 set screenfilters.ambience=false
+694 set screenfilters.motionblur=true
+694 run true
+694 set screenfilters.motionblurkind=FRAMES
+698 label Screen Filters motion FRAMES
+746 set screenfilters.motionblurkind=CAMERA
+750 label Screen Filters motion CAMERA
+798 run false
+798 set screenfilters.enabled=false
+810 set worldtint.enabled=true
+814 label World Tint
+862 set worldtint.enabled=false
+862 set fogblur.enabled=true
+862 look 0
+866 label Fog Blur distance
+914 set fogblur.depthoffield=true
+918 label Fog Blur depth of field

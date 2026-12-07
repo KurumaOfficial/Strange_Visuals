@@ -149,15 +149,7 @@ final class RippleJumps {
         lotusSize = lotus.steppedFloat("style6lotussize", 1.0f, 0.5f, 2.5f, 0.1f);
         lotusDuration = lotus.steppedFloat("style6lotusduration", 3.0f, 1.5f, 6.0f, 0.1f);
         lotusColor = lotus.color("style6lotuscolor", LOTUS_COLOR);
-        mode.addListener(selected -> {
-            if (selected == Mode.SHADER_WAVE) {
-                circles.clear();
-                waves.clear();
-                particles.clear();
-            } else {
-                distortion.clear();
-            }
-        });
+        mode.addListener(ignored -> clear());
     }
 
     /** The circle's growth at {@code progress}: an exponential ease out, exactly 1 at the end. */
