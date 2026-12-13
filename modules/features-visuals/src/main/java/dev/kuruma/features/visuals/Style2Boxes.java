@@ -136,7 +136,8 @@ final class Style2Boxes {
         colors.clear();
         corners.clear();
         for (Entity entity : minecraft.level.getEntities(player, player.getBoundingBox().inflate(range))) {
-            if (entity.isRemoved() || entity.isInvisible() || player.distanceToSqr(entity) > range * range) {
+            if (entity.isRemoved() || player.distanceToSqr(entity) > range * range
+                || !HitboxesFeature.visibleTo(entity, player)) {
                 continue;
             }
             boolean isPlayer = entity instanceof Player;

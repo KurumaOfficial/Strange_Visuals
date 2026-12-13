@@ -1,0 +1,50 @@
+1 command time set day
+1 command weather clear
+1 command tp @s ~ ~ ~ 0 8
+1 set fakeplayer.enabled=false
+1 set fakeplayer.variant=STYLE1
+1 set fakeplayer.invisibility=true
+1 set targetrender.enabled=false
+1 set hitboxes.enabled=true
+1 set hitboxes.overridecolor=true
+1 set hitboxes.eyesline=true
+1 set hitboxes.style6looklines=true
+1 set hitboxes.playermarkers=false
+1 set hitboxes.style2mode=BOTH
+1 hitboxes true
+6 set fakeplayer.enabled=true
+14 command tp @s ~1 ~ ~-4 0 8
+22 avatar Visible 1 0 4 180 0
+25 set hitboxes.variant=STYLE1
+29 label STYLE1-hidden
+50 set fakeplayer.invisibility=false
+54 label STYLE1-visible
+75 set fakeplayer.invisibility=true
+79 label STYLE1-hidden-again
+100 set hitboxes.variant=STYLE2
+104 label STYLE2-hidden
+125 set fakeplayer.invisibility=false
+129 label STYLE2-visible
+150 set fakeplayer.invisibility=true
+154 label STYLE2-hidden-again
+175 set hitboxes.variant=STYLE4
+179 label STYLE4-hidden
+200 set fakeplayer.invisibility=false
+204 label STYLE4-visible
+225 set fakeplayer.invisibility=true
+229 label STYLE4-hidden-again
+250 set hitboxes.variant=STYLE6
+254 label STYLE6-hidden
+275 set fakeplayer.invisibility=false
+279 label STYLE6-visible
+300 set fakeplayer.invisibility=true
+304 label STYLE6-hidden-again
+325 set hitboxes.variant=STYLE7
+329 label STYLE7-hidden
+350 set fakeplayer.invisibility=false
+354 label STYLE7-visible
+375 set fakeplayer.invisibility=true
+379 label STYLE7-hidden-again
+400 set fakeplayer.enabled=false
+400 hitboxes false
+400 label visibility-complete

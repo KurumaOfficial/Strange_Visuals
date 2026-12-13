@@ -21,8 +21,10 @@ import dev.kuruma.render.PlayerBoneEffect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -261,7 +263,8 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         visible.clear();
         boxes.clear();
         for (Entity entity : minecraft.level.entitiesForRendering()) {
-            if (shown(entity, cameraEntity, firstPerson) && context.frustum().isVisible(entity.getBoundingBox())) {
+            if (shown(entity, minecraft.player, cameraEntity, firstPerson)
+                && context.frustum().isVisible(entity.getBoundingBox())) {
                 visible.add(entity);
                 boxes.add(box(entity, camera, partial));
             }
@@ -308,7 +311,7 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         visible.clear();
         boxes.clear();
         for (Entity entity : minecraft.level.entitiesForRendering()) {
-            if (!entity.isInvisible() && shown(entity, cameraEntity, firstPerson)
+            if (shown(entity, minecraft.player, cameraEntity, firstPerson)
                 && context.frustum().isVisible(entity.getBoundingBox())) {
                 visible.add(entity);
                 Vec3 offset = entity.getPosition(partial).subtract(entity.position()).subtract(camera);
@@ -338,8 +341,14 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         }
     }
 
-    private static boolean shown(Entity entity, Entity cameraEntity, boolean firstPerson) {
-        return entity != cameraEntity || !firstPerson;
+    private static boolean shown(Entity entity, Player observer, Entity cameraEntity, boolean firstPerson) {
+        return (entity != cameraEntity || !firstPerson) && visibleTo(entity, observer);
+    }
+
+    /** All variants hide invisible entities, even when the viewer can see a translucent teammate. */
+    static boolean visibleTo(Entity entity, Player observer) {
+        return observer != null && !entity.isSpectator() && !entity.isInvisible() && !entity.isInvisibleTo(observer)
+            && !(entity instanceof LivingEntity living && living.hasEffect(MobEffects.INVISIBILITY));
     }
 
     private static boolean debugEnabled(Minecraft minecraft) {
