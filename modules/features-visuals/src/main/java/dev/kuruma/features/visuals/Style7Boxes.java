@@ -95,17 +95,15 @@ final class Style7Boxes {
     }
 
     /** Whether an entity of this kind is boxed: yourself outside the first person, the rest by the filter. */
-    static boolean boxed(Entity entity, Entity self, boolean firstPerson, boolean onlyPlayers) {
-        if (!(entity instanceof LivingEntity living) || !living.isAlive() || living.isRemoved() || living.isInvisible()) {
+    private static boolean boxed(Entity entity, Player observer, Entity self, boolean firstPerson, boolean onlyPlayers) {
+        if (!(entity instanceof LivingEntity living) || !living.isAlive() || living.isRemoved()
+            || !HitboxesFeature.visibleTo(entity, observer)) {
             return false;
         }
         if (entity == self) {
             return !firstPerson;
         }
-        if (entity instanceof Player player) {
-            return !player.isSpectator();
-        }
-        return !onlyPlayers && entity instanceof Mob;
+        return entity instanceof Player || !onlyPlayers && entity instanceof Mob;
     }
 
     /**
@@ -196,11 +194,11 @@ final class Style7Boxes {
         if (players) {
             var list = minecraft.level.players();
             for (int i = 0; i < list.size(); i++) {
-                collect(list.get(i), self, firstPerson, true, context);
+                collect(list.get(i), minecraft.player, self, firstPerson, true, context);
             }
         } else {
             for (Entity entity : minecraft.level.entitiesForRendering()) {
-                collect(entity, self, firstPerson, false, context);
+                collect(entity, minecraft.player, self, firstPerson, false, context);
             }
         }
         if (shown.isEmpty()) {
@@ -253,8 +251,9 @@ final class Style7Boxes {
         }
     }
 
-    private void collect(Entity entity, Entity self, boolean firstPerson, boolean players, WorldRender.Context context) {
-        if (!boxed(entity, self, firstPerson, players) || self != null && entity != self
+    private void collect(Entity entity, Player observer, Entity self, boolean firstPerson, boolean players,
+                         WorldRender.Context context) {
+        if (!boxed(entity, observer, self, firstPerson, players) || self != null && entity != self
             && !MarkRange.within(self.distanceToSqr(entity))
             || !context.frustum().isVisible(entity.getBoundingBox())) {
             return;

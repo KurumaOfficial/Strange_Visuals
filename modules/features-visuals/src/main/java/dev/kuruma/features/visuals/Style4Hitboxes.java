@@ -142,8 +142,8 @@ final class Style4Hitboxes {
     }
 
     private static boolean eligible(LocalPlayer player, Entity entity) {
-        return entity.isAlive() && !entity.isInvisible() && !entity.isSpectator()
-            && player.distanceToSqr(entity) <= RANGE_SQUARED;
+        return entity.isAlive() && player.distanceToSqr(entity) <= RANGE_SQUARED
+            && HitboxesFeature.visibleTo(entity, player);
     }
 
     private static boolean drawable(Minecraft minecraft, WorldRender.Context context, LocalPlayer player, Entity entity) {
