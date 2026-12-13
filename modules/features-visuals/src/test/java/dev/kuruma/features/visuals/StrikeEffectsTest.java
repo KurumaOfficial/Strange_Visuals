@@ -30,6 +30,8 @@ final class StrikeEffectsTest {
         variant.set(HitParticlesFeature.Variant.SHOCK);
         assertTrue(group.isVisible());
         variant.set(HitParticlesFeature.Variant.STYLE2_SLASH);
+        assertTrue(group.isVisible(), "the reference's Slash shares the strike settings (ADR-0502)");
+        variant.set(HitParticlesFeature.Variant.STYLE6);
         assertFalse(group.isVisible());
 
         size.set(0.1f);

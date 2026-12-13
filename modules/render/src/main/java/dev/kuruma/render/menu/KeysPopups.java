@@ -1,6 +1,8 @@
 package dev.kuruma.render.menu;
 
+import dev.kuruma.api.client.CommandBinds;
 import dev.kuruma.api.feature.Feature;
+import dev.kuruma.render.menu.KeysScreen.Binding;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.input.KeyEvent;
@@ -175,7 +177,7 @@ final class KeysPopups {
         private final DockAnim bound = new DockAnim(0);
         private final Hover add = new Hover();
         private final Hover remove = new Hover();
-        private Feature last;
+        private Binding last;
 
         KeyPopup(KeysScreen screen, int code, float anchorX, float anchorY) {
             super(screen, anchorX, anchorY, true);
@@ -183,8 +185,8 @@ final class KeysPopups {
             bound.set(screen.boundTo(code) != null ? 1 : 0);
         }
 
-        private Feature feature() {
-            Feature now = screen.boundTo(code);
+        private Binding feature() {
+            Binding now = screen.boundTo(code);
             if (now != null) {
                 last = now;
             }
@@ -207,7 +209,7 @@ final class KeysPopups {
         @Override
         float width() {
             float empty = PAD + head() + PAD + 4 + addWidth() + PAD;
-            Feature feature = feature();
+            Binding feature = feature();
             float names = feature == null ? 0 : Math.max(screen.paint().measure(KeysKit.NORMAL, screen.name(feature)),
                 screen.paint().regularMeasure(KeysKit.SMALL, screen.category(feature)));
             float full = Math.clamp(Math.max(PAD + head() + PAD, 12 + names + 4 + 12 + 4 + PAD), 128, 192);
@@ -252,7 +254,7 @@ final class KeysPopups {
                 float cardY = y + 28;
                 float cardWidth = w - 16;
                 paint.rect(cardX, cardY, cardWidth, 25.5f, 4, KeysKit.at(kit.card, fade));
-                Feature feature = feature();
+                Binding feature = feature();
                 if (feature != null) {
                     float room = Math.max(0, cardWidth - 4 - 4 - 12 - 4);
                     String name = KeysKit.fit(paint, KeysKit.NORMAL, screen.name(feature), room, true);
@@ -326,7 +328,11 @@ final class KeysPopups {
             }
             captured = true;
             this.code = code;
-            screen.open(new AddPopup(screen, code, x + w / 2, y + h));
+            if (screen.boundTo(code) != null) {
+                screen.open(new KeyPopup(screen, code, x + w / 2, y + h));
+            } else {
+                screen.open(new AddPopup(screen, code, x + w / 2, y + h));
+            }
         }
 
         @Override
@@ -370,7 +376,7 @@ final class KeysPopups {
     /** Picks a feature by name for a key: the name completes as it is typed. */
     static final class AddPopup extends Popup {
         private final int code;
-        private final TextEdit edit = new TextEdit(cp -> Character.isLetterOrDigit(cp) || cp == ' ', 64);
+        private final TextEdit edit = new TextEdit(CommandBinds::printable, CommandBinds.MAX_LENGTH);
         private final DockRows.EditMarks marks = new DockRows.EditMarks();
         private final DockAnim blink = new DockAnim(1);
         private final Hover addHover = new Hover();
@@ -407,7 +413,7 @@ final class KeysPopups {
                 return resolved;
             }
             resolvedFor = typed;
-            resolved = match(screen.features(), screen::name, typed);
+            resolved = typed.stripLeading().startsWith("/") ? null : match(screen.features(), screen::name, typed);
             return resolved;
         }
 
@@ -452,7 +458,7 @@ final class KeysPopups {
             }
             paint.rect(fieldX, fieldY, INNER, 19, 4, KeysKit.at(kit.keyHover, alpha));
             field(paint, kit, fieldX, fieldY, alpha);
-            boolean can = resolve() != null;
+            boolean can = canCommit();
             if (can != readyShown) {
                 readyShown = can;
                 ready.to(can ? 1 : 0, 0.15, DockAnim.OUT_QUAD);
@@ -460,8 +466,8 @@ final class KeysPopups {
             float on = ready.get();
             float buttonY = fieldY + 19 + 6;
             float hover = addHover.update(screen, can && Row.inside(mx, my, fieldX, buttonY, INNER, 16));
-            int fill = DockTones.mix(kit.key, DockTones.mix(kit.keyHover, kit.badge, hover), on);
-            int ink = DockTones.mix(kit.badge, DockTones.mix(kit.dim, kit.white, hover), on);
+            int fill = DockTones.mix(kit.key, DockTones.mix(kit.accent, kit.white, 0.12f * hover), on);
+            int ink = DockTones.mix(kit.dim, kit.white, on);
             button(fieldX, buttonY, INNER, ADD, screen.text("keys.add"), fill, ink, alpha);
         }
 
@@ -506,10 +512,16 @@ final class KeysPopups {
             paint.graphics().disableScissor();
         }
 
+        private boolean canCommit() {
+            return resolve() != null || CommandBinds.valid(edit.text().strip());
+        }
+
         private void commit() {
             Feature feature = resolve();
             if (feature != null) {
                 screen.bind(code, feature);
+            } else {
+                screen.bindCommand(code, edit.text().strip());
             }
         }
 
@@ -539,7 +551,7 @@ final class KeysPopups {
             }
             int key = event.key();
             if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
-                if (resolve() != null) {
+                if (canCommit()) {
                     commit();
                 } else {
                     edit.focus(false);

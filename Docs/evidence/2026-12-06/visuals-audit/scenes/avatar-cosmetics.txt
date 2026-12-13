@@ -1,0 +1,66 @@
+0 command gamerule minecraft:send_command_feedback false
+0 command tp @s 1888.5 -58 2465.5 0 0
+0 look 0
+5 command gamemode creative @s
+5 command item replace entity @s weapon.mainhand with minecraft:air
+5 command item replace entity @s weapon.offhand with minecraft:air
+5 command fill ~-2 ~ ~1 ~2 ~3 ~6 minecraft:air
+6 command item replace entity @s armor.head with minecraft:air
+6 command item replace entity @s armor.chest with minecraft:air
+6 command item replace entity @s armor.legs with minecraft:air
+6 command item replace entity @s armor.feet with minecraft:air
+34 camera THIRD_PERSON_BACK
+34 set kurumacape.enabled=true
+38 label Kuruma Cape
+90 set kurumacape.enabled=false
+90 set cosmeticcapes.cape=cape_jaguar
+94 label Capes JAGUAR
+146 set cosmeticcapes.cape=cape_sword
+150 label Capes SWORD animation
+202 set cosmeticcapes.cape=
+202 set cosmeticmodels.wings=wings_baby_dragon
+206 label Model Cosmetics animated wings
+258 set cosmeticmodels.wings=
+258 set cosmeticmodels.hat=hat_penguin
+258 set cosmeticmodels.back=back_backpack
+262 label Model Cosmetics hat and back
+314 camera THIRD_PERSON_FRONT
+314 set cosmeticmodels.back=
+314 set cosmeticmodels.hat=hat_armadillo
+318 label Model Cosmetics animated texture
+370 set cosmeticmodels.hat=
+370 set parrot.enabled=true
+370 set parrot.feathers=YELLOW_BLUE
+374 label Shoulder Parrot RIGHT YELLOW_BLUE
+419 set parrot.feathers=RED_BLUE
+423 label Shoulder Parrot RIGHT RED_BLUE
+468 set parrot.feathers=GREEN
+472 label Shoulder Parrot RIGHT GREEN
+517 set parrot.feathers=BLUE
+521 label Shoulder Parrot RIGHT BLUE
+615 set parrot.shoulder=LEFT
+619 label Shoulder Parrot LEFT
+668 set parrot.enabled=false
+668 set lightwear.crown=HALO
+672 label Lightwear Crown HALO
+718 set lightwear.crown=ORBIT
+722 label Lightwear Crown ORBIT
+768 set lightwear.crown=SPIRES
+772 label Lightwear Crown SPIRES
+818 set lightwear.crown=NONE
+818 set lightwear.back=KAGUNE
+822 label Lightwear Back KAGUNE
+868 set lightwear.back=SERAPH
+872 label Lightwear Back SERAPH
+918 set lightwear.back=TENDRILS
+922 label Lightwear Back TENDRILS
+968 set lightwear.back=NONE
+968 set lightwear.aura=SHARDS
+972 label Lightwear Aura SHARDS
+1018 set lightwear.aura=EMBERS
+1022 label Lightwear Aura EMBERS
+1068 set lightwear.aura=RUNES
+1072 label Lightwear Aura RUNES
+1118 set lightwear.aura=NONE
+1118 set rudycharacter.enabled=true
+1122 label Rudy Character

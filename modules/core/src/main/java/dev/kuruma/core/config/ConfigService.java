@@ -98,6 +98,7 @@ public final class ConfigService {
     private boolean loaded;
     private boolean readOnly;
     private boolean dirty;
+    private volatile boolean retryWrite;
     private long lastChange;
     private long lastWrite;
 
@@ -181,7 +182,7 @@ public final class ConfigService {
 
     /** Hands a pending change to the IO executor when it is due. Call it every client tick. */
     public void tick() {
-        if (!dirty || readOnly) {
+        if ((!dirty && !retryWrite) || readOnly) {
             return;
         }
         long now = clock.getAsLong();
@@ -190,6 +191,7 @@ public final class ConfigService {
         }
         JsonObject snapshot = snapshot();
         dirty = false;
+        retryWrite = false;
         lastWrite = now;
         try {
             io.execute(() -> write(snapshot));
@@ -208,6 +210,7 @@ public final class ConfigService {
         }
         JsonObject snapshot = snapshot();
         dirty = false;
+        retryWrite = false;
         lastWrite = clock.getAsLong();
         try {
             CompletableFuture.runAsync(() -> write(snapshot), io).get(SHUTDOWN_WRITE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
@@ -321,16 +324,6 @@ public final class ConfigService {
         String id = feature.id();
         boolean repaired = false;
 
-        JsonElement enabled = section.get(KEY_ENABLED);
-        if (enabled != null) {
-            boolean accepted = enabled instanceof JsonPrimitive primitive && primitive.isBoolean()
-                && features.setEnabled(id, primitive.getAsBoolean());
-            if (!accepted) {
-                LOGGER.warn("Config value {} is not a valid '{}' state for '{}'", enabled, KEY_ENABLED, id);
-                repaired = true;
-            }
-        }
-
         JsonElement bind = section.get(KEY_BIND);
         if (bind != null) {
             if (feature.bindable() && isWhole(bind) && KeyBindSetting.isValidCode(bind.getAsInt())) {
@@ -352,6 +345,16 @@ public final class ConfigService {
         } else if (stored != null) {
             LOGGER.warn("Config block '{}' of '{}' is not an object; using defaults", KEY_SETTINGS, id);
             repaired = true;
+        }
+
+        JsonElement enabled = section.get(KEY_ENABLED);
+        if (enabled != null) {
+            boolean accepted = enabled instanceof JsonPrimitive primitive && primitive.isBoolean()
+                && features.setEnabled(id, primitive.getAsBoolean());
+            if (!accepted) {
+                LOGGER.warn("Config value {} is not a valid '{}' state for '{}'", enabled, KEY_ENABLED, id);
+                repaired = true;
+            }
         }
         return repaired;
     }
@@ -442,6 +445,22 @@ public final class ConfigService {
         return snapshot().getAsJsonObject(KEY_FEATURES);
     }
 
+    /** The live config is authoritative unless an active profile was restored or edited later. */
+    boolean preferProfile(Path path, JsonObject sections) {
+        if (!document.has(KEY_FEATURES)) {
+            return true;
+        }
+        if (sections.equals(document.get(KEY_FEATURES))) {
+            return false;
+        }
+        try {
+            return Files.getLastModifiedTime(path).compareTo(Files.getLastModifiedTime(file)) > 0;
+        } catch (IOException e) {
+            LOGGER.warn("Could not compare the config with {}", path, e);
+            return false;
+        }
+    }
+
     /** The directory the config file is in. */
     public java.nio.file.Path directory() {
         return file.toAbsolutePath().getParent();
@@ -458,6 +477,8 @@ public final class ConfigService {
             AtomicFiles.write(file, GSON.toJson(snapshot) + "\n");
         } catch (IOException | RuntimeException e) {
             LOGGER.error("Could not save {}", file, e);
+            retryWrite = true;
+            return;
         }
         for (java.util.function.Consumer<JsonObject> listener : writeListeners) {
             try {

@@ -114,6 +114,11 @@ public final class WorldPipelines {
         RenderSetup.builder(colored("translucent_triangles_through", Blend.TRANSLUCENT, VertexFormat.Mode.TRIANGLES, false, false,
             false)).createRenderSetup());
 
+    /** Coloured, translucent quads, both sides, no depth writes, drawn over everything: fills seen through walls. */
+    public static final RenderType TRANSLUCENT_QUADS_THROUGH = RenderType.create("kuruma_world_translucent_quads_through",
+        RenderSetup.builder(colored("translucent_quads_through", Blend.TRANSLUCENT, VertexFormat.Mode.QUADS, false, false,
+            false)).sortOnUpload().createRenderSetup());
+
     /** Wide coloured lines (vanilla's line shader, width per vertex), blended translucently, drawn over everything. */
     public static final RenderType TRANSLUCENT_LINES_THROUGH = RenderType.create("kuruma_world_translucent_lines_through",
         RenderSetup.builder(wideLines("translucent_lines_through", false, Blend.TRANSLUCENT)).createRenderSetup());

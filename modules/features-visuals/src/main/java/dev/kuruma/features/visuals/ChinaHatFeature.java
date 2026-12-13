@@ -81,7 +81,8 @@ public final class ChinaHatFeature extends Feature {
     private final GroupSetting alpha = settings().when(style1).group("alpha");
     private final FloatSetting centerAlpha = settings().in(alpha).floating("centeralpha", 1, 0, 1);
     private final FloatSetting edgeAlpha = settings().in(alpha).floating("edgealpha", 0.4f, 0, 1);
-    private final dev.kuruma.api.setting.BooleanSetting onFriends = settings().bool("renderonfriends", false);
+    // on by default, as in the references (ADR-0500)
+    private final dev.kuruma.api.setting.BooleanSetting onFriends = settings().bool("renderonfriends", true);
     private final FloatSetting rotationSpeed = settings().when(style1).floating("rotationspeed", -0.2f, -3, 3);
     // Style 2's hat, with its defaults.
     private final GroupSetting style2Group = settings().when(style2).group("style2");

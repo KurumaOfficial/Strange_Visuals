@@ -1,4 +1,5 @@
 {
+  "gui.style6.keys.command": "Chat command",
   "style.gui.style6.name": "Pulse",
   "style.gui.style6.desc": "One panel, a movable dock and settings in popovers",
   "gui.style6.bind": "Activation key",
@@ -67,8 +68,8 @@
   "gui.style6.keys.key": "Key",
   "gui.style6.keys.add": "Add",
   "gui.style6.keys.add.title": "Adding an action",
-  "gui.style6.keys.add.note": "Choose the feature the selected button should switch.",
-  "gui.style6.keys.add.placeholder": "Type a name",
+  "gui.style6.keys.add.note": "Enter a feature name or /command. A command opens in chat. Press Enter in chat to send it.",
+  "gui.style6.keys.add.placeholder": "Feature or /command",
   "gui.style6.keys.welcome.title": "Keyboard shortcuts",
   "gui.style6.keys.welcome.body": "Select a key or mouse button to edit its assignment. Quick bind captures a key before you choose a %s feature.",
   "gui.style6.bindshared": "Also on this key: %s - they act together",

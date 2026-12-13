@@ -1,0 +1,25 @@
+0 command tp @s 2400.5 -60 2600.5 0 12
+0 look 12
+15 command summon minecraft:pig ~ ~ ~4.5 {NoAI:1b,Health:1.0f,PersistenceRequired:1b}
+18 command item replace entity @s weapon.offhand with minecraft:air
+34 set killeffect.killmode=NONE
+37 label Kill Effect 2 NONE
+114 set killeffect.killmode=LIGHTNING
+117 label Kill Effect 2 LIGHTNING
+194 set killeffect.killmode=PARTICLES
+197 label Kill Effect 2 PARTICLES
+274 set killeffect.killmode=FLASH
+277 label Kill Effect 2 FLASH
+354 set killeffect.killmode=SHOCKWAVE
+357 label Kill Effect 2 SHOCKWAVE
+434 set killeffect.killmode=VANILLA
+437 label Kill Effect 2 VANILLA
+514 set killeffect.killmode=COMBO
+517 label Kill Effect 2 COMBO
+590 set killeffect.variant=STYLE9
+590 set killeffect.style9mode=ASH
+594 label Kill Effect 9 ASH
+670 set killeffect.style9mode=LIGHTNING
+674 label Kill Effect 9 LIGHTNING
+750 set killeffect.style9mode=BOTH
+754 label Kill Effect 9 BOTH

@@ -7,17 +7,24 @@ import org.joml.Vector3f;
 
 /**
  * Glass-and-light marks left where a blow lands: an Impact ring facing the attacker with five
- * streaks thrown past it, a Shock ring opening on the ground, or a soap bubble drifting up (drawn
+ * streaks thrown past it, a Slash (a leaning crescent across the blow, its lean turning with every other slot),
+ * a Shock ring opening on the ground, or a soap bubble drifting up (drawn
  * by the world lens from {@link #bubbles}). Up to eight at once, the oldest replaced first. Ages run on a clock that steps at most 50 ms per frame, so a stalled frame does
  * not skip an effect.
  */
 final class StrikeEffects {
 
-    enum Style { IMPACT, SHOCK }
+    enum Style { IMPACT, SLASH, SHOCK }
 
     static final int POOL = 8;
     private static final int RING_SEGMENTS = 40;
     private static final int STREAKS = 5;
+    private static final int CRESCENT_PIECES = 22;
+    private static final float SLASH_LEAN = 0.85f;
+    /** Per crescent edge, 2.1 radians centred on the upright: the sine, the cosine and the thickness profile. */
+    private static final float[] CRESCENT_SIDE = new float[CRESCENT_PIECES + 1];
+    private static final float[] CRESCENT_UP = new float[CRESCENT_PIECES + 1];
+    private static final float[] CRESCENT_BULGE = new float[CRESCENT_PIECES + 1];
     private static final float STAND_OFF = 0.3f;
     private static final float MAX_STEP = 0.05f;
     private static final float BUBBLE_RADIUS = 0.45f;
@@ -34,6 +41,12 @@ final class StrikeEffects {
         for (int i = 0; i < STREAKS; i++) {
             STREAK_SEEDS[i] = GlowMesh.noise(5 * i + 1);
         }
+        for (int edge = 0; edge <= CRESCENT_PIECES; edge++) {
+            double angle = 2.1 * ((double) edge / CRESCENT_PIECES - 0.5);
+            CRESCENT_SIDE[edge] = (float) Math.sin(angle);
+            CRESCENT_UP[edge] = (float) Math.cos(angle);
+            CRESCENT_BULGE[edge] = (float) Math.cos(1.4 * angle);
+        }
     }
 
     private static final Vec3 STRAIGHT_ON = new Vec3(0.0, 0.0, 1.0);
@@ -45,6 +58,8 @@ final class StrikeEffects {
     private final float[] headingZ = new float[POOL];
     private final float[] bornAt = new float[POOL];
     private final float[] force = new float[POOL];
+    /** The lowest a Shock ring may lie: the target's feet, or no limit. */
+    private final double[] floor = new double[POOL];
     private final GlowMesh mesh = new GlowMesh(0, POOL * RING_SEGMENTS, POOL * (RING_SEGMENTS + STREAKS));
     private final Vector3f a = new Vector3f();
     private final Vector3f b = new Vector3f();
@@ -79,6 +94,14 @@ final class StrikeEffects {
      * stands 0.3 blocks back towards the eye, and a weak blow still counts as 0.35.
      */
     void add(Vec3 eye, Vec3 point, float charge) {
+        add(eye, point, charge, Double.NEGATIVE_INFINITY);
+    }
+
+    /**
+     * As {@link #add(Vec3, Vec3, float)}; a Shock ring of this blow lies no lower than {@code feet} (a hair above), so
+     * that under a target shorter than a player it is not buried in the ground (ADR-0502).
+     */
+    void add(Vec3 eye, Vec3 point, float charge, double feet) {
         Vec3 toward = point.subtract(eye);
         Vec3 unit = toward.lengthSqr() > 1.0e-4 ? toward.normalize() : STRAIGHT_ON;
         Vec3 standing = point.subtract(unit.scale(STAND_OFF));
@@ -89,6 +112,7 @@ final class StrikeEffects {
         headingZ[slot] = (float) unit.z;
         bornAt[slot] = clock;
         force[slot] = charge < MIN_FORCE ? MIN_FORCE : charge;
+        floor[slot] = feet + 0.02;
     }
 
     /** How far through its life the mark in {@code slot} is, or a value outside 0..1 when none. */
@@ -161,11 +185,15 @@ final class StrikeEffects {
                 float z = (float) mark.z;
                 if (style == Style.IMPACT) {
                     impact(x, y, z, headingX[slot], headingZ[slot], age, left, fade, scale, rgb);
+                } else if (style == Style.SLASH) {
+                    slash(x, y, z, headingX[slot], headingZ[slot], age, left * left, fade, scale, rgb,
+                        (slot & 1) == 0 ? SLASH_LEAN : -SLASH_LEAN);
                 } else {
                     // Shock lies flat 1.1 blocks under the struck point and spreads twice as fast.
                     axisU.set(1.0f, 0.0f, 0.0f);
                     axisV.set(0.0f, 0.0f, 1.0f);
-                    band(x, y - 1.1f, z, scale * (0.3f + age * 2.2f), scale * 0.2f * left,
+                    float ground = (float) Math.max(y - 1.1, floor[slot] - camera.y);
+                    band(x, ground, z, scale * (0.3f + age * 2.2f), scale * 0.2f * left,
                         GlowMesh.argb(GlowMesh.deepen(rgb, 0.2f), fade * 0.4f),
                         GlowMesh.argb(GlowMesh.lift(rgb, 0.5f), fade * 0.35f));
                 }
@@ -200,6 +228,42 @@ final class StrikeEffects {
             d.set(root).add(0.0f, half, 0.0f);
             mesh.glow(head, head, tail, tail, a, b, c, d);
         }
+    }
+
+    /**
+     * A crescent across the blow (ADR-0502): {@link #CRESCENT_PIECES} pieces spread over 2.1 radians about the upright, its
+     * middle radius growing from half the scale to one and a quarter, its half-thickness a fifth of the scale shaped by
+     * {@link #CRESCENT_BULGE} and shrinking with {@code shrink}; tipped forward or back by {@code lean}. Dark glass from
+     * half to an eighth of the fade outwards, light from 0.45 of it to nothing.
+     */
+    private void slash(float x, float y, float z, float headingX, float headingZ, float age, float shrink, float fade,
+                       float scale, int rgb, float lean) {
+        float middle = scale * (0.5f + 0.75f * age);
+        float bulge = 0.2f * scale * shrink;
+        int glass = GlowMesh.deepen(rgb, 0.15f);
+        int light = GlowMesh.lift(rgb, 0.55f);
+        int glassIn = GlowMesh.argb(glass, 0.5f * fade);
+        int glassOut = GlowMesh.argb(glass, 0.12f * fade);
+        int lightIn = GlowMesh.argb(light, 0.45f * fade);
+        axisU.set(-headingZ, 0.0f, headingX);
+        for (int piece = 0; piece < CRESCENT_PIECES; piece++) {
+            float near = bulge * CRESCENT_BULGE[piece];
+            float far = bulge * CRESCENT_BULGE[piece + 1];
+            if (near > 0.0f && far > 0.0f) {
+                crescent(a, x, y, z, piece, lean, middle - near);
+                crescent(b, x, y, z, piece + 1, lean, middle - far);
+                crescent(c, x, y, z, piece + 1, lean, middle + far);
+                crescent(d, x, y, z, piece, lean, middle + near);
+                mesh.glassBand(glassIn, glassOut, a, b, c, d);
+                mesh.glowBand(lightIn, light & 0xFFFFFF, a, b, c, d);
+            }
+        }
+    }
+
+    /** The crescent's edge {@code edge} at {@code radius}: sideways along {@link #axisU}, up by the lean. */
+    private void crescent(Vector3f out, float x, float y, float z, int edge, float lean, float radius) {
+        float side = CRESCENT_SIDE[edge] * radius;
+        out.set(x + axisU.x * side, y + CRESCENT_UP[edge] * radius * lean, z + axisU.z * side);
     }
 
     /**

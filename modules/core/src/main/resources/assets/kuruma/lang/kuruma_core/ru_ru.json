@@ -1,4 +1,7 @@
 {
+  "connection.risk.title": "Strange Visuals • Риск блокировки",
+  "connection.risk.body": "Мы не смогли подтвердить, что FunTime и HolyWorld разрешают эту версию Strange Visuals. За использование мода на этих и других серверах возможна блокировка.\n\nПроверьте правила сервера. Продолжая, вы играете на свой страх и риск.",
+  "connection.risk.join": "Всё равно войти",
   "client.name.alternate": "Strange",
   "cosmetics.title": "Косметика",
   "cosmetics.category.hats": "Шапки",

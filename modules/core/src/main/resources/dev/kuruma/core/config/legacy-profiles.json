@@ -1,0 +1,735 @@
+{
+  "Armor HUD": {
+    "id": "armor",
+    "fields": {
+      "style6durability": "Прочность"
+    },
+    "modes": {
+      "Прочность": [
+        "BAR",
+        "PERCENT"
+      ]
+    }
+  },
+  "Cooldowns HUD": {
+    "id": "cooldowns",
+    "fields": {
+      "style6scale": "Масштаб"
+    }
+  },
+  "Hit Counter": {
+    "id": "hitcounter",
+    "fields": {
+      "playersonly": "Только игроки",
+      "window": "Окно серии, сек",
+      "breakonmiss": "Обрывать при промахе",
+      "clientcolor": "Цвет клиента",
+      "color": "Свой цвет"
+    }
+  },
+  "Hotkeys": {
+    "id": "hotkeys",
+    "fields": {
+      "style6scale": "Масштаб"
+    }
+  },
+  "Inventory HUD": {
+    "id": "inventory",
+    "fields": {
+      "style6scale": "Масштаб",
+      "style6background": "Общий фон",
+      "style6slotbackground": "Фон слотов"
+    }
+  },
+  "Low HP": {
+    "id": "lowhp",
+    "fields": {
+      "threshold": "Порог, %",
+      "heart": "Сердце",
+      "edges": "Подсветка краёв",
+      "edgestrength": "Сила подсветки",
+      "heartbeat": "Сердцебиение",
+      "volume": "Громкость"
+    }
+  },
+  "Potions": {
+    "id": "potions",
+    "fields": {
+      "style6scale": "Масштаб"
+    }
+  },
+  "Saturation HUD": {
+    "id": "saturation"
+  },
+  "Target HUD": {
+    "id": "targethud",
+    "fields": {
+      "scale": "Масштаб"
+    }
+  },
+  "TNT Timer": {
+    "id": "tnttimer"
+  },
+  "Totem Bar": {
+    "id": "totembar"
+  },
+  "Watermark": {
+    "id": "watermark"
+  },
+  "Armor Notifier": {
+    "id": "lowarmornotify",
+    "defaults": {
+      "variant": "STYLE6"
+    },
+    "fields": {
+      "style6threshold": "Порог (%)"
+    }
+  },
+  "Auto Respawn": {
+    "id": "autorespawn"
+  },
+  "Chat Helper": {
+    "id": "chathelper",
+    "fields": {
+      "antispam": "Анти спам",
+      "keephistory": "Сохранять историю",
+      "fixlayout": "Фикс раскладки команд"
+    }
+  },
+  "Free Look": {
+    "id": "freelook",
+    "fields": {
+      "activation": "Режим активации",
+      "key": "Кнопка FreeLook"
+    },
+    "modes": {
+      "Режим активации": [
+        "HOLD",
+        "TOGGLE"
+      ]
+    }
+  },
+  "Item Pickup Logger": {
+    "id": "itempickup"
+  },
+  "Predictions": {
+    "id": "trajectories"
+  },
+  "PVP Safe": {
+    "id": "pvpsafe"
+  },
+  "Shulker Preview": {
+    "id": "shulkerpreview"
+  },
+  "Sprint": {
+    "id": "autorun"
+  },
+  "Streamer Mode": {
+    "id": "nameprotect",
+    "fields": {
+      "hideown": "Скрыть ник"
+    }
+  },
+  "Zoom": {
+    "id": "zoom",
+    "defaults": {
+      "mode": "STYLE6"
+    },
+    "fields": {
+      "key": "Кнопка зума",
+      "style6fov": "Стартовый FOV"
+    }
+  },
+  "Arrow Nametag": {
+    "id": "arrownametag"
+  },
+  "Aspect Ratio": {
+    "id": "aspectratio",
+    "defaults": {
+      "usepreset": true
+    },
+    "fields": {
+      "preset": "Пресеты",
+      "style6ratio": "Соотношение"
+    },
+    "modes": {
+      "Пресеты": [
+        "WIDE_16_9",
+        "CLASSIC_4_3",
+        "ULTRAWIDE_21_9",
+        "SQUARE_1_1",
+        "STYLE6"
+      ]
+    }
+  },
+  "Atmosphere": {
+    "id": "time",
+    "fields": {
+      "preset": "Время суток",
+      "weather": "Погода"
+    },
+    "modes": {
+      "Время суток": [
+        null,
+        "DAY",
+        "SUNSET",
+        "NIGHT",
+        "MIDNIGHT",
+        "SUNRISE"
+      ],
+      "Погода": [
+        "SERVER",
+        "CLEAR",
+        "RAIN",
+        "SNOW",
+        "THUNDER"
+      ]
+    }
+  },
+  "Block Overlay": {
+    "id": "blockhighlight",
+    "defaults": {
+      "variant": "STYLE6"
+    },
+    "fields": {
+      "style6outline": "Обводка",
+      "style6linewidth": "Толщина линий",
+      "style6fill": "Заливка",
+      "style6filltype": "Тип заливки",
+      "style6fillalpha": "Прозрачность заливки",
+      "style6shader": "Шейдер",
+      "style6shaderspeed": "Скорость анимации",
+      "style6shaderalpha": "Прозрачность",
+      "style6animation": "Режим анимации",
+      "style6clientcolor": "Цвет клиента",
+      "style6color": "Кастомный цвет"
+    },
+    "modes": {
+      "Тип заливки": [
+        "PLAIN",
+        "SHADER"
+      ],
+      "Шейдер": [
+        "NEBULA",
+        "STARS",
+        "WEB",
+        "PLASMA"
+      ],
+      "Режим анимации": [
+        "NONE",
+        "BREATH",
+        "WAVE"
+      ]
+    }
+  },
+  "Body Glow": {
+    "id": "playeroutlines",
+    "defaults": {
+      "mode": "STYLE6"
+    },
+    "fields": {
+      "style6size": "Размер",
+      "style6alpha": "Прозрачность",
+      "style6clientcolor": "Цвет клиента",
+      "style6color": "Кастомный цвет"
+    }
+  },
+  "China Hat": {
+    "id": "chinahat",
+    "defaults": {
+      "variant": "STYLE6"
+    },
+    "fields": {
+      "style6height": "Высота",
+      "style6alpha": "Прозрачность",
+      "style6outline": "Обводка",
+      "style6clientcolor": "Цвет клиента",
+      "style6color": "Кастомный цвет"
+    }
+  },
+  "Crosshair": {
+    "id": "crosshair",
+    "defaults": {
+      "style": "STYLE6"
+    },
+    "fields": {
+      "style6length": "Длина",
+      "style6thickness": "Толщина",
+      "style6gap": "Отступ",
+      "style6outline": "Обводка",
+      "style6dot": "Точка",
+      "style6targetcolor": "Менять цвет при наводке",
+      "style6dynamic": "Динамический",
+      "style6clientcolor": "Цвет клиента",
+      "style6color": "Кастомный цвет"
+    }
+  },
+  "Custom Hand": {
+    "id": "handsshader",
+    "defaults": {
+      "variant": "STYLE6"
+    },
+    "fields": {
+      "style6pattern": "Шейдер",
+      "style6outline": "Обводка",
+      "style6patterntype": "Тип шейдера",
+      "style6trail": "След руки",
+      "style6traillength": "Длина следа",
+      "style6traildensity": "Плотность следа",
+      "style6speed": "Скорость шейдера",
+      "style6opacity": "Прозрачность шейдера",
+      "style6patternonly": "Только шейдер",
+      "style6clientcolor": "Цвет клиента",
+      "style6color": "Цвет шейдера"
+    },
+    "modes": {
+      "Тип шейдера": [
+        "NEBULA",
+        "STARS",
+        "WEB",
+        "PLASMA"
+      ]
+    }
+  },
+  "Full Bright": {
+    "id": "bright"
+  },
+  "Hitbox Customizer": {
+    "id": "hitboxes",
+    "defaults": {
+      "variant": "STYLE6",
+      "overridecolor": false
+    },
+    "fields": {
+      "style6mode": "Режим обводки",
+      "style6cornerlength": "Длина углов",
+      "style6looklines": "Линии взгляда",
+      "style6fill": "Заполнять",
+      "style6clientcolor": "Цвет клиента",
+      "style6color": "Кастомный цвет"
+    },
+    "modes": {
+      "Режим обводки": [
+        "NORMAL",
+        "CORNERS"
+      ]
+    }
+  },
+  "Hit Bubble": {
+    "id": "hitbubbles",
+    "defaults": {
+      "variant": "STYLE6"
+    },
+    "fields": {
+      "style6lifetime": "Время жизни",
+      "style6texture": "Текстура",
+      "style6clientcolor": "Цвет клиента",
+      "style6color": "Кастомный цвет"
+    },
+    "modes": {
+      "Текстура": [
+        "BUBBLE_1",
+        "BUBBLE_2"
+      ]
+    }
+  },
+  "Hit Color": {
+    "id": "hitcolor",
+    "defaults": {
+      "variant": "STYLE6"
+    },
+    "fields": {
+      "style6mode": "Режим",
+      "style6clientcolor": "Цвет клиента",
+      "style6color": "Кастомный цвет"
+    },
+    "modes": {
+      "Режим": [
+        "WHOLE",
+        "SKIN"
+      ]
+    }
+  },
+  "Hit Range": {
+    "id": "hitrange",
+    "defaults": {
+      "variant": "STYLE6"
+    },
+    "fields": {
+      "own": "Свой круг",
+      "others": "Чужие круги",
+      "fill": "Заливка",
+      "fillalpha": "Прозрачность заливки",
+      "linewidth": "Толщина линии",
+      "lift": "Высота над полом",
+      "reachcolor": "Цель в радиусе",
+      "idlecolor": "Нет цели"
+    }
+  },
+  "Item Physic": {
+    "id": "itemphysics"
+  },
+  "Jump Circles": {
+    "id": "jumpcircles",
+    "defaults": {
+      "variant": "STYLE6"
+    },
+    "fields": {
+      "style6mode": "Режим прыжка",
+      "style6firstperson": "Показывать от первого лица",
+      "style6wavespeed": "Скорость волны",
+      "style6shaderspeed": "Скорость волны",
+      "style6radius": "Радиус",
+      "style6shaderradius": "Радиус",
+      "style6shaderamplitude": "Амплитуда",
+      "style6shaderwidth": "Толщина",
+      "style6particlelifetime": "Время жизни",
+      "style6shaderlifetime": "Время жизни",
+      "style6speed": "Скорость",
+      "style6clientcolor": "Цвет клиента",
+      "style6particleclientcolor": "Цвет клиента",
+      "style6waveclientcolor": "Цвет клиента",
+      "style6color": "Кастомный цвет",
+      "style6particlecolor": "Кастомный цвет",
+      "style6wavecolor": "Кастомный цвет",
+      "style6particletexture": "Тип частиц",
+      "style6particlemotion": "Режим физики",
+      "style6particlecount": "Количество частиц",
+      "style6particlesize": "Размер частиц",
+      "style6particlespread": "Сила разлёта",
+      "style6waveradius": "Радиус волны",
+      "style6ringwidth": "Толщина кольца",
+      "style6waveoutline": "Обводка",
+      "style6wavelinewidth": "Толщина линий",
+      "style6wavefill": "Заливка",
+      "style6wavefillalpha": "Прозрачность заливки"
+    },
+    "modes": {
+      "Режим прыжка": [
+        "CIRCLE",
+        "PARTICLES",
+        "CIRCLE_AND_PARTICLES",
+        "BLOCK_WAVE",
+        "SHADER_WAVE"
+      ],
+      "Тип частиц": [
+        "STAR",
+        "CIRCLE",
+        "TWIRL",
+        "FLARE"
+      ],
+      "Режим физики": [
+        "REALISTIC",
+        "NO_COLLISION",
+        "NONE",
+        "ATTRACT",
+        "REPEL",
+        "ORBIT",
+        "TURBULENCE",
+        "SPIRAL"
+      ]
+    }
+  },
+  "Kill Effect": {
+    "id": "killeffect",
+    "defaults": {
+      "variant": "SPIRIT"
+    },
+    "fields": {
+      "spiriteffect": "Эффект",
+      "spiritcolor": "Цвет",
+      "spirittargets": "Срабатывать на",
+      "spiritvolley": "Включить",
+      "spiritvolleycolor": "Цвет залпа"
+    },
+    "modes": {
+      "Эффект": [
+        "LIGHTNING",
+        "SHOCKWAVE",
+        "SPIRIT"
+      ],
+      "Срабатывать на": [
+        "PLAYERS",
+        "ANIMALS",
+        "MOBS"
+      ]
+    }
+  },
+  "Nimb": {
+    "id": "halo",
+    "fields": {
+      "thickness": "Толщина кольца",
+      "radius": "Внутренний радиус",
+      "height": "Высота",
+      "clientcolor": "Цвет клиента",
+      "color": "Кастомный цвет"
+    }
+  },
+  "Particles": {
+    "id": "hitparticles",
+    "defaults": {
+      "variant": "STYLE6"
+    },
+    "fields": {
+      "style6conditions": "Условия",
+      "style6individual": "Индивидуальные настройки",
+      "style6texture": "Тип частиц",
+      "style6attacktexture": "Тип частиц",
+      "style6totemtexture": "Тип частиц",
+      "style6motion": "Режим физики",
+      "style6attackmotion": "Режим физики",
+      "style6totemmotion": "Режим физики",
+      "style6count": "Количество",
+      "style6attackcount": "Количество",
+      "style6size": "Размер",
+      "style6attacksize": "Размер",
+      "style6totemsize": "Размер",
+      "style6lifetime": "Время жизни",
+      "style6attacklifetime": "Время жизни",
+      "style6totemlifetime": "Время жизни",
+      "style6spread": "Сила разлёта",
+      "style6attackspread": "Сила разлёта",
+      "style6scalestart": "Масштаб начало",
+      "style6scalepeak": "Масштаб пик",
+      "style6scaleend": "Масштаб конец",
+      "style6clientcolor": "Цвет клиента",
+      "style6attackclientcolor": "Цвет клиента",
+      "style6color": "Кастомный цвет",
+      "style6attackcolor": "Кастомный цвет",
+      "style6gradient": "Градиент",
+      "style6attackgradient": "Градиент",
+      "style6endcolor": "Конечный цвет",
+      "style6attackendcolor": "Конечный цвет"
+    },
+    "modes": {
+      "Условия": [
+        "ATTACK",
+        "TOTEM"
+      ],
+      "Тип частиц": [
+        "STAR",
+        "CIRCLE",
+        "TWIRL",
+        "FLARE"
+      ],
+      "Режим физики": [
+        "REALISTIC",
+        "NO_COLLISION",
+        "NONE",
+        "ATTRACT",
+        "REPEL",
+        "ORBIT",
+        "TURBULENCE",
+        "SPIRAL"
+      ]
+    }
+  },
+  "Tab Customizer": {
+    "id": "tablist",
+    "defaults": {
+      "variant": "STYLE6"
+    },
+    "fields": {
+      "style6self": "Подсветка себя",
+      "style6friends": "Подсветка друзей",
+      "style6friendcolor": "Цвет друзей",
+      "style6heads": "Головы игроков",
+      "style6ping": "Пинг",
+      "style6friendsfirst": "Друзья наверху",
+      "style6hideheader": "Скрыть шапку",
+      "style6hidefooter": "Скрыть подвал"
+    },
+    "modes": {
+      "Пинг": [
+        "BARS",
+        "NUMBERS",
+        "HIDDEN"
+      ]
+    }
+  },
+  "Target ESP": {
+    "id": "targetrender",
+    "defaults": {
+      "variant": "STYLE6",
+      "overridecolor": false
+    },
+    "fields": {
+      "style6mode": "Режим",
+      "style6ringrange": "Дальность",
+      "style6ringstep": "Шаг колец",
+      "style6ringwidth": "Толщина",
+      "style6ringspeed": "Скорость",
+      "style6ghostspeed": "Скорость анимации",
+      "style6circlespeed": "Скорость анимации",
+      "style6squarespeed": "Скорость анимации",
+      "style6orbitspeed": "Скорость анимации",
+      "style6ghostsize": "Размер частиц",
+      "style6ghostcount": "Количество призраков",
+      "style6squaresize": "Размер квадратика",
+      "style6shape": "Форма",
+      "style6orbitcount": "Фигур по кругу",
+      "style6orbitlayers": "Слоёв по высоте",
+      "style6orbitspacing": "Отступ между слоями",
+      "style6orbitdistance": "Дистанция",
+      "style6orbitsize": "Размер фигур",
+      "style6orbitspin": "Вращение",
+      "style6orbitglow": "Свечение",
+      "style6ribbonglow": "Свечение",
+      "style6orbitglowsize": "Размер свечения",
+      "style6orbitglowalpha": "Прозрачность свечения",
+      "style6ribboncount": "Количество лент",
+      "style6ribbonlength": "Длина",
+      "style6ribbonspeed": "Скорость вращения",
+      "style6ribbonsize": "Размер",
+      "style6ribbontrail": "Хвост за движением",
+      "style6clientcolor": "Цвет клиента",
+      "style6color": "Кастомный цвет",
+      "style6hit": "Включить",
+      "style6hittint": "Изменять цвет",
+      "style6hitcolor": "Цвет урона",
+      "style6hitspeedup": "Ускорять анимацию",
+      "style6hitmultiplier": "Множитель ускорения",
+      "style6hitduration": "Длительность эффекта"
+    },
+    "modes": {
+      "Режим": [
+        "GHOSTS",
+        "CIRCLE",
+        "SQUARE",
+        "ORBIT",
+        "RINGS",
+        "RIBBONS"
+      ],
+      "Форма": [
+        "ARROWS",
+        "DIAMONDS",
+        "CUBES"
+      ]
+    }
+  },
+  "Trails": {
+    "id": "trails",
+    "defaults": {
+      "variant": "STYLE6"
+    },
+    "fields": {
+      "style6mode": "Режим ходьбы",
+      "style6firstperson": "Показывать от первого лица",
+      "style6trailtype": "Тип следа",
+      "style6length": "Длина",
+      "style6ribbonduration": "Длительность лент",
+      "style6ribbonsize": "Размер лент",
+      "style6ribbonglow": "Свечение лент",
+      "style6clientcolor": "Цвет клиента",
+      "style6color": "Кастомный цвет",
+      "style6particlemode": "Режим частиц",
+      "style6particletexture": "Тип частиц",
+      "style6particlemotion": "Режим физики",
+      "style6particlegradient": "Градиент частиц",
+      "style6particleendcolor": "Конечный цвет частиц",
+      "style6particlecount": "Количество частиц",
+      "style6particlesize": "Размер частиц",
+      "style6particlelifetime": "Время жизни",
+      "style6particlespread": "Сила разлёта",
+      "style6particleclientcolor": "Цвет клиента частиц",
+      "style6particlecolor": "Кастомный цвет частиц"
+    },
+    "modes": {
+      "Режим ходьбы": [
+        "TRAIL",
+        "PARTICLES",
+        "TRAIL_AND_PARTICLES"
+      ],
+      "Тип следа": [
+        "SOLID",
+        "RIBBONS"
+      ],
+      "Режим частиц": [
+        "FEET",
+        "BODY"
+      ],
+      "Тип частиц": [
+        "STAR",
+        "CIRCLE",
+        "TWIRL",
+        "FLARE"
+      ],
+      "Режим физики": [
+        "REALISTIC",
+        "NO_COLLISION",
+        "NONE",
+        "ATTRACT",
+        "REPEL",
+        "ORBIT",
+        "TURBULENCE",
+        "SPIRAL"
+      ]
+    }
+  },
+  "World Customizer": {
+    "id": "fog",
+    "defaults": {
+      "variant": "STYLE6"
+    },
+    "fields": {
+      "style6customize": "Настроить туман",
+      "style6remove": "Убрать туман",
+      "style6customrange": "Кастомная дальность",
+      "style6range": "Дальность тумана",
+      "style6clientcolor": "Цвет клиента",
+      "style6color": "Кастомный цвет"
+    }
+  },
+  "World Particles": {
+    "id": "ambientparticles",
+    "defaults": {
+      "variant": "STYLE6"
+    },
+    "fields": {
+      "style6kinds": "Стиль",
+      "style6texture": "Тип частиц",
+      "style6rotation": "Скорость вращения",
+      "style6physics": "Режим физики",
+      "style6rate": "Частота спавна",
+      "style6count": "Количество за спавн",
+      "style6radius": "Радиус спавна",
+      "style6height": "Высота спавна",
+      "style6size": "Размер",
+      "style6lifetime": "Время жизни",
+      "style6gravity": "Сила притяжения",
+      "style6drift": "Горизонтальное движение",
+      "style6driftspeed": "Скорость движения",
+      "style6sources": "Источники",
+      "style6density": "Плотность",
+      "style6clientcolor": "Цвет клиента",
+      "style6color": "Кастомный цвет"
+    },
+    "modes": {
+      "Стиль": [
+        "CLASSIC",
+        "STARS"
+      ],
+      "Тип частиц": [
+        "STAR",
+        "CIRCLE",
+        "TWIRL",
+        "FLARE",
+        "CUBE",
+        "DIAMOND"
+      ],
+      "Режим физики": [
+        "REALISTIC",
+        "NO_COLLISION",
+        "NONE",
+        "TURBULENCE"
+      ],
+      "Источники": [
+        "WORLD",
+        "PROJECTILES"
+      ]
+    }
+  },
+  "Fake Player": {
+    "id": "fakeplayer"
+  }
+}

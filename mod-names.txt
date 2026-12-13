@@ -70,6 +70,7 @@ allow system modules/hooks/src/main/java/dev/kuruma/hooks/VisualWeatherEnvironme
 # Weather.
 allow rain modules/api/src/main/java/dev/kuruma/api/client/OverrideSlots.java weather
 allow RAIN modules/api/src/main/java/dev/kuruma/api/client/OverrideSlots.java weather preset
+allow RAIN modules/core/src/main/resources/dev/kuruma/core/config/legacy-profiles.json weather preset in the profile format
 allow RAIN modules/features-world/src/main/java/dev/kuruma/features/world/TimeFeature.java weather preset
 allow RAIN modules/features-world/src/main/java/dev/kuruma/features/world/AutumnWetCycle.java weather preset (VisualWeather.RAIN)
 allow RAIN modules/features-world/src/test/java/dev/kuruma/features/world/AutumnWetCycleTest.java weather preset (VisualWeather.RAIN)

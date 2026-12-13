@@ -1,0 +1,172 @@
+0 catalog blockhighlight hitboxes chinahat halo halosprites halotorus orbitspheres emotes graffiti kurumacape parrot cosmeticmodels cosmeticcapes wavecape ninjarun rudycharacter lightwear jumpcircles targetrender friendstargetrender trails borders particletweaks breakhighlight hitparticles hitcolor damagenumbers tnttimer arrownametag totemparticles hitbubbles ambientparticles killeffect endcrystal trinket handsshader screenfilters glint armorcolor fogblur worldtint playerscaler nametags playeroutlines droppeditems trajectories itemradius shulkerpreview cursorparticles cubes dashcubes jumphit ghost playeranimations hitwaves hitrange skinswap
+0 command gamerule minecraft:send_command_feedback false
+0 command tp @s 2500.5 -60 2640.5 0 0
+0 look 0
+3 friend QA-Friend
+4 command gamemode creative @s
+4 command item replace entity @s weapon.mainhand with minecraft:air
+4 command item replace entity @s weapon.offhand with minecraft:air
+5 command fill ~-5 ~ ~-5 ~5 ~3 ~8 minecraft:air
+8 avatar QA-Friend 0 0 3.1 0 24
+11 command summon minecraft:pig ~ ~ ~5.5 {NoAI:1b,PersistenceRequired:1b}
+18 command tp @s ~-2.3 ~ ~ -35 7
+26 aim minecraft:player
+37 set nametags.enabled=true
+41 label NameTags friend and equipment
+90 set nametags.enabled=false
+90 set playeroutlines.enabled=true
+98 set playeroutlines.mode=SILHOUETTE
+102 label Player Outlines SILHOUETTE
+153 set playeroutlines.mode=AURA
+157 label Player Outlines AURA
+208 set playeroutlines.mode=STYLE6
+212 label Player Outlines STYLE6
+263 set playeroutlines.mode=GLOW
+267 label Player Outlines GLOW
+318 set playeroutlines.enabled=false
+318 set playerscaler.enabled=true
+326 set playerscaler.proportional=true
+330 label Player Scaler proportional
+380 set playerscaler.proportional=false
+384 label Player Scaler independent
+434 set playerscaler.enabled=false
+434 set skinswap.enabled=true
+440 set skinswap.scope=OTHERS
+444 label Skin Swap OTHERS
+495 set skinswap.scope=EVERYONE
+499 label Skin Swap EVERYONE
+550 set skinswap.scope=SELF
+550 aim off
+550 camera THIRD_PERSON_FRONT
+550 look 2
+554 label Skin Swap SELF
+605 set skinswap.enabled=false
+605 set friendstargetrender.enabled=true
+605 aim minecraft:pig
+605 camera FIRST_PERSON
+605 look 8
+613 set friendstargetrender.rendertype=LEGACY
+617 label Friends Target Render LEGACY
+668 set friendstargetrender.rendertype=CIRCLE
+672 label Friends Target Render CIRCLE
+723 set friendstargetrender.rendertype=GHOSTS
+727 label Friends Target Render GHOSTS
+920 set friendstargetrender.enabled=false
+920 aim off
+920 camera THIRD_PERSON_BACK
+920 command tp @s 2570.5 -60 2600.5 0 25
+920 look 25
+923 command gamemode creative @s
+924 command item replace entity @s weapon.mainhand with minecraft:air
+924 command item replace entity @s weapon.offhand with minecraft:air
+932 command kill @e[type=minecraft:villager,distance=..40]
+935 run true
+935 strafe true
+955 set trails.enabled=true
+955 set trails.variant=STYLE2
+955 set trails.style2mode=PARTICLES
+958 label Trails 2 PARTICLES
+1016 set trails.style2mode=STRIP
+1019 label Trails 2 STRIP
+1077 set trails.variant=STYLE6
+1077 set trails.style6mode=TRAIL
+1077 set trails.style6trailtype=SOLID
+1080 label Trails 6 SOLID
+1138 set trails.style6trailtype=DASHED
+1141 label Trails 6 DASHED
+1199 set trails.style6trailtype=FADING
+1202 label Trails 6 FADING
+1260 set trails.style6trailtype=RIBBONS
+1263 label Trails 6 RIBBONS
+1321 set trails.style6trailtype=ECHO
+1324 label Trails 6 ECHO
+1382 set trails.style6trailtype=SOLID
+1382 set trails.style6mode=PARTICLES
+1385 label Trails 6 PARTICLES
+1443 set trails.style6mode=TRAIL_AND_PARTICLES
+1446 label Trails 6 TRAIL_AND_PARTICLES
+1504 set trails.variant=STYLE7
+1504 set trails.style7mode=STEPS
+1507 label Trails 7 STEPS
+1565 set trails.style7mode=LINE
+1568 label Trails 7 LINE
+1626 set trails.style7mode=SPRITES
+1629 label Trails 7 SPRITES
+1687 set trails.variant=STYLE9
+1687 set trails.style9rainbow=true
+1690 label Trails 9 Rainbow true
+1748 set trails.style9rainbow=false
+1751 label Trails 9 Rainbow false
+1809 set trails.enabled=false
+1809 set ghost.enabled=true
+1809 set ghost.mode=BOXES
+1812 label Ghost BOXES
+1870 set ghost.mode=PLAYER
+1873 label Ghost PLAYER
+1931 set ghost.enabled=false
+1937 camera THIRD_PERSON_BACK
+1937 look -7
+1937 run false
+1937 strafe false
+1942 command item replace entity @s weapon.mainhand with minecraft:bow
+1950 label Trails 9 projectile arrow
+2010 command item replace entity @s weapon.mainhand with minecraft:air
+2010 look 18
+2060 set orbitspheres.enabled=true
+2060 set orbitspheres.mode=SPIRAL_V2
+2060 set orbitspheres.effect=NONE
+2060 set ghost.enabled=false
+2060 run false
+2060 camera THIRD_PERSON_BACK
+2064 label Orbit Spheres SPIRAL_V2 NONE
+2114 set orbitspheres.enabled=true
+2114 set orbitspheres.mode=SPIRAL_V2
+2114 set orbitspheres.effect=NONE
+2119 set orbitspheres.effect=TRAIL
+2123 label Orbit Spheres SPIRAL_V2 TRAIL
+2175 set orbitspheres.effect=TRAIL
+2178 set orbitspheres.effect=FIRE_TRAIL
+2182 label Orbit Spheres SPIRAL_V2 FIRE_TRAIL
+2230 set orbitspheres.enabled=false
+2230 camera THIRD_PERSON_FRONT
+2230 look 7
+2230 command gamemode survival @s
+2230 set killeffect.enabled=true
+2230 set killeffect.variant=STYLE2
+2230 set killeffect.killmode=NONE
+2236 set orbitspheres.effect=FIRE_TRAIL
+2250 set killeffect.totemmode=NONE
+2250 command effect clear @s
+2250 command item replace entity @s weapon.offhand with minecraft:totem_of_undying
+2258 label Kill Effect 2 Totem NONE
+2262 command damage @s 100 minecraft:magic
+2316 set killeffect.totemmode=LIGHTNING
+2316 command effect clear @s
+2316 command item replace entity @s weapon.offhand with minecraft:totem_of_undying
+2324 label Kill Effect 2 Totem LIGHTNING
+2328 command damage @s 100 minecraft:magic
+2382 set killeffect.totemmode=PARTICLES
+2382 command effect clear @s
+2382 command item replace entity @s weapon.offhand with minecraft:totem_of_undying
+2390 label Kill Effect 2 Totem PARTICLES
+2394 command damage @s 100 minecraft:magic
+2448 set killeffect.totemmode=FLASH
+2448 command effect clear @s
+2448 command item replace entity @s weapon.offhand with minecraft:totem_of_undying
+2456 label Kill Effect 2 Totem FLASH
+2460 command damage @s 100 minecraft:magic
+2514 set killeffect.totemmode=SHOCKWAVE
+2514 command effect clear @s
+2514 command item replace entity @s weapon.offhand with minecraft:totem_of_undying
+2522 label Kill Effect 2 Totem SHOCKWAVE
+2526 command damage @s 100 minecraft:magic
+2580 set killeffect.totemmode=VANILLA
+2580 command effect clear @s
+2580 command item replace entity @s weapon.offhand with minecraft:totem_of_undying
+2588 label Kill Effect 2 Totem VANILLA
+2592 command damage @s 100 minecraft:magic
+2646 set killeffect.totemmode=COMBO
+2646 command effect clear @s
+2646 command item replace entity @s weapon.offhand with minecraft:totem_of_undying
+2654 label Kill Effect 2 Totem COMBO
+2658 command damage @s 100 minecraft:magic

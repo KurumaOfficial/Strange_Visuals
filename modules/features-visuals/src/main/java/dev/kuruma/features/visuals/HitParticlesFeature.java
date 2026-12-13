@@ -97,8 +97,6 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         .enumValue("shadertheme", Style2ShaderTheme.class, Style2ShaderTheme.COSMOS);
     private final FloatSetting style2Size = settings().in(style2Group).floating("style2size", 0.5f, 0.0f, 1.0f);
     private final Style2PlayerParticles style2Particles = new Style2PlayerParticles();
-    private final Style2SlashEffect slash = new Style2SlashEffect();
-    private ClientLevel slashLevel;
     private final GroupSetting strikeGroup = settings().when(this::strike).group("strike");
     private final ColorSetting strikeColor = settings().in(strikeGroup).color("strikecolor", 0xFFAFC6FF);
     private final FloatSetting strikeSize = settings().in(strikeGroup).steppedFloat("strikesize", 1.0f, 0.3f, 2.5f, 0.05f);
@@ -180,11 +178,10 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
     public HitParticlesFeature() {
         super("hitparticles", FeatureCategory.PARTICLES);
         variant.addListener(selected -> {
-            resetSlash(null);
             resetStrikes(null);
             bursts.clear();
             style7Burst.clear();
-            if (selected == Variant.STYLE2_SLASH || strike(selected)) {
+            if (strike(selected)) {
                 style4.clear();
                 emitters.clear();
                 style2Particles.clear();
@@ -204,40 +201,20 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
     public void landed(Attacks.Hit hit) {
         if (variant.value() == Variant.STYLE2) {
             style2Particles.landed(hit.target(), style2Look());
-        } else if (variant.value() == Variant.STYLE2_SLASH) {
-            slashHit(hit);
         }
-    }
-
-    private void slashHit(Attacks.Hit hit) {
-        Minecraft minecraft = Minecraft.getInstance();
-        LocalPlayer player = minecraft.player;
-        var target = hit.target();
-        if (player == null || minecraft.level == null || target.level() != minecraft.level
-            || target.isRemoved() || target.isSpectator() || target.isInvisible() || target.isInvisibleTo(player)
-            || !player.hasLineOfSight(target) || EffectLimits.of(overrides).particles(1) == 0) {
-            return;
-        }
-        if (slashLevel != minecraft.level) {
-            resetSlash(minecraft.level);
-        }
-        Vec3 eye = player.getEyePosition();
-        var bounds = target.getBoundingBox();
-        Vec3 point = minecraft.hitResult instanceof EntityHitResult aim && aim.getEntity() == target
-            ? aim.getLocation()
-            : bounds.clip(eye, bounds.getCenter()).orElseGet(bounds::getCenter);
-        slash.add(eye, point, hit.strength(), theme.accent(), System.nanoTime());
     }
 
     private boolean strike() {
         return strike(variant.value());
     }
 
+    /** The reference's hit effects: Impact, Slash, Shock and Bubble share one pool and the strike settings (ADR-0502). */
     private static boolean strike(Variant selected) {
-        return selected == Variant.IMPACT || selected == Variant.SHOCK || selected == Variant.BUBBLE;
+        return selected == Variant.IMPACT || selected == Variant.STYLE2_SLASH || selected == Variant.SHOCK
+            || selected == Variant.BUBBLE;
     }
 
-    /** Impact, Shock and Bubble mark the blow as it is sent, where the crosshair meets the target. */
+    /** Impact, Slash, Shock and Bubble mark the blow as it is sent, where the crosshair meets the target. */
     private void strikeAttack(Entity target) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
@@ -252,7 +229,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         Vec3 point = minecraft.hitResult instanceof EntityHitResult aim && aim.getEntity() == target
             ? aim.getLocation()
             : target.position().add(0.0, target.getBbHeight() * 0.6, 0.0);
-        strikes.add(player.getEyePosition(), point, player.getAttackStrengthScale(0.5f));
+        strikes.add(player.getEyePosition(), point, player.getAttackStrengthScale(0.5f), target.getY());
     }
 
     private void resetStrikes(ClientLevel level) {
@@ -262,11 +239,6 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
             bubbleLens.close();
             bubbleLens = null;
         }
-    }
-
-    private void resetSlash(ClientLevel level) {
-        slash.clear();
-        slashLevel = level;
     }
 
     private boolean custom() {
@@ -304,7 +276,6 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
         style4.clear();
         emitters.clear();
         style2Particles.clear();
-        resetSlash(null);
         resetStrikes(null);
         resetStyle4(null);
         style7Burst.clear();
@@ -324,9 +295,6 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
             strikeAttack(target);
             return;
         }
-        if (variant.value() == Variant.STYLE2_SLASH) {
-            return;
-        }
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && player.getAttackStrengthScale(0.5f) > 0.9f) {
             lastAttackCrit = critical(player);
@@ -335,7 +303,7 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
 
     @Override
     public void afterAttack(Entity target) {
-        if (variant.value() == Variant.STYLE2_SLASH || strike()) {
+        if (strike()) {
             return;
         }
         if (variant.value() == Variant.STYLE6) {
@@ -375,12 +343,6 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
     public void onTick(ServiceRegistry services) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (variant.value() == Variant.STYLE2_SLASH) {
-            if (slashLevel != minecraft.level) {
-                resetSlash(minecraft.level);
-            }
-            return;
-        }
         if (strike()) {
             if (strikeLevel != minecraft.level) {
                 resetStrikes(minecraft.level);
@@ -540,18 +502,6 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
             renderStyle7(context);
             return;
         }
-        if (variant.value() == Variant.STYLE2_SLASH) {
-            var level = Minecraft.getInstance().level;
-            if (slashLevel != level) {
-                resetSlash(level);
-            }
-            if (EffectLimits.of(overrides).particles(1) == 0) {
-                slash.clear();
-            } else {
-                slash.render(context, System.nanoTime());
-            }
-            return;
-        }
         if (variant.value() == Variant.STYLE4) {
             Minecraft minecraft = Minecraft.getInstance();
             if (style4Level == null || minecraft.level != style4Level || EffectLimits.of(overrides).particles(1) == 0) {
@@ -593,7 +543,12 @@ public final class HitParticlesFeature extends Feature implements WorldRender.Li
             renderBubbles(context, color);
             return;
         }
-        strikes.render(context, variant.value() == Variant.SHOCK ? StrikeEffects.Style.SHOCK : StrikeEffects.Style.IMPACT,
+        StrikeEffects.Style style = switch (variant.value()) {
+            case SHOCK -> StrikeEffects.Style.SHOCK;
+            case STYLE2_SLASH -> StrikeEffects.Style.SLASH;
+            default -> StrikeEffects.Style.IMPACT;
+        };
+        strikes.render(context, style,
             color, (color >>> 24) / 255.0f, strikeSize.get(), strikeDuration.get());
     }
 

@@ -582,7 +582,7 @@ public final class AmbientParticlesFeature extends Feature implements WorldRende
                 age -= 2;
             } else if (player.distanceToSqr(x, y, z) > 100) {
                 age -= 4;
-            } else if (!minecraft.level.getBlockState(BlockPos.containing((int) x, (int) y, (int) z)).isAir()) {
+            } else if (!minecraft.level.getBlockState(BlockPos.containing(x, y, z)).isAir()) {
                 age -= 8;
             } else {
                 age--;

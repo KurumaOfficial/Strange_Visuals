@@ -3,6 +3,7 @@ package dev.kuruma.render.menu;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.kuruma.api.client.ClientTheme.MenuBlur;
 import dev.kuruma.api.client.Sounds.InterfaceEvent;
+import dev.kuruma.api.client.CommandBinds;
 import dev.kuruma.api.feature.Feature;
 import dev.kuruma.api.feature.FeatureCatalog;
 import dev.kuruma.api.gui.GuiThemeContext;
@@ -33,8 +34,7 @@ import org.lwjgl.glfw.GLFW;
  * added by name. Bindings already shared by several features stay intact. The screen fades in
  * and out over 0.2 s (out-quart) over style 6's dark backdrop.
  *
- * <p>Departures: style 6 also binds chat commands to keys; that sends to the server for the player
- * and is left out (owner's rule), so a key takes a feature only. The welcome note names this client.
+ * <p>Slash commands are chat drafts. Only the player can send them.
  */
 public final class KeysScreen extends BrandedMenuScreen {
 
@@ -102,7 +102,11 @@ public final class KeysScreen extends BrandedMenuScreen {
     private final List<Key> keys = new ArrayList<>();
     private final List<Zone> zones = new ArrayList<>();
     private final List<Feature> features = new ArrayList<>();
-    private final Feature[] byCode = new Feature[GLFW.GLFW_KEY_LAST + 1];
+    record Binding(Feature feature, int code, String command) { }
+
+    private final CommandBinds commands;
+    private final List<Binding> rows = new ArrayList<>();
+    private final Binding[] byCode = new Binding[GLFW.GLFW_KEY_LAST + 1];
     private final List<Popup> popups = new ArrayList<>();
     private final List<Integer> recentShown = new ArrayList<>(MenuMemory.RECENT_KEYS);
     private final Map<String, String> widgetKeys = new HashMap<>();
@@ -138,6 +142,7 @@ public final class KeysScreen extends BrandedMenuScreen {
         super(context);
         this.context = context;
         this.catalog = context.features();
+        this.commands = context.services().require(CommandBinds.class);
         this.memory = context.services().require(MenuMemory.class);
         this.paint = new FadingPaint(paint);
         this.widgetPrefix = widgetPrefix;
@@ -147,6 +152,7 @@ public final class KeysScreen extends BrandedMenuScreen {
                 features.add(feature);
             }
         }
+        refreshBinds();
         welcomeGone = memory.keysWelcomeClosed();
         buildKeyboard();
         // Style 6's mouse: the left and right buttons, the wheel and four side buttons, drawn from the
@@ -282,40 +288,75 @@ public final class KeysScreen extends BrandedMenuScreen {
         return lang(feature.nameKey());
     }
 
-    String category(Feature feature) {
-        return lang(feature.category().nameKey());
+    String name(Binding binding) {
+        return binding.feature() != null ? name(binding.feature()) : binding.command();
+    }
+
+    String category(Binding binding) {
+        return binding.feature() != null ? lang(binding.feature().category().nameKey()) : text("keys.command");
+    }
+
+    private String recentName(int code) {
+        return KeysKit.fit(paint, KeysKit.SMALL, name(boundTo(code)), 72, true);
     }
 
     /** The first feature, in the catalog's order, on {@code code}; {@code null} for none. */
-    Feature boundTo(int code) {
+    Binding boundTo(int code) {
         return code >= 0 && code < byCode.length ? byCode[code] : null;
     }
 
     private void refreshBinds() {
         java.util.Arrays.fill(byCode, null);
-        for (int i = features.size() - 1; i >= 0; i--) {
-            Feature feature = features.get(i);
+        rows.clear();
+        for (Feature feature : features) {
             int code = catalog.bind(feature.id());
             if (code >= 0 && code < byCode.length) {
-                byCode[code] = feature;
+                Binding binding = new Binding(feature, code, null);
+                rows.add(binding);
+                if (byCode[code] == null) {
+                    byCode[code] = binding;
+                }
             }
         }
+        commands.entries().forEach((code, draft) -> {
+            if (byCode[code] == null) {
+                Binding binding = new Binding(null, code, draft);
+                byCode[code] = binding;
+                rows.add(binding);
+            }
+        });
     }
 
     /** Assigns the selected feature through the same catalog used by the click menu. */
     void bind(int code, Feature feature) {
+        commands.set(code, null);
         catalog.setBind(feature.id(), code);
+        assigned(code);
+    }
+
+    void bindCommand(int code, String text) {
+        if (boundTo(code) == null && CommandBinds.valid(text)) {
+            commands.set(code, text);
+            assigned(code);
+        }
+    }
+
+    private void assigned(int code) {
         memory.noteKey(code);
         refreshBinds();
         closeAll();
     }
 
     void unbind(int code) {
-        Feature shown = boundTo(code);
+        Binding shown = boundTo(code);
         if (shown == null) {
             return;
         }
-        catalog.setBind(shown.id(), KeyBindSetting.UNBOUND);
+        if (shown.feature() == null) {
+            commands.set(code, null);
+        } else {
+            catalog.setBind(shown.feature().id(), KeyBindSetting.UNBOUND);
+        }
         refreshBinds();
         if (boundTo(code) == null) {
             memory.forgetKey(code);
@@ -328,6 +369,7 @@ public final class KeysScreen extends BrandedMenuScreen {
                 catalog.setBind(feature.id(), KeyBindSetting.UNBOUND);
             }
         }
+        commands.clear();
         memory.forgetKeys();
         refreshBinds();
         closeAll();
@@ -386,7 +428,6 @@ public final class KeysScreen extends BrandedMenuScreen {
         paint.fade = shown;
         pointing = false;
         place();
-        refreshBinds();
         pointerX = (mouseX - width / 2f) / scale;
         pointerY = (mouseY - height / 2f) / scale;
         if (context.theme().menuBlur() == MenuBlur.ENABLED) {
@@ -510,7 +551,7 @@ public final class KeysScreen extends BrandedMenuScreen {
 
     private float recentWidth(int code) {
         return 4 + KeysKit.badgeWidth(paint, keyName(code)) + 4.5f
-            + paint.measure(KeysKit.SMALL, name(boundTo(code))) + 4;
+            + paint.measure(KeysKit.SMALL, recentName(code)) + 4;
     }
 
     private void drawFooter(double mx, double my) {
@@ -538,7 +579,7 @@ public final class KeysScreen extends BrandedMenuScreen {
             float lit = recent[i].update(this, Row.inside(mx, my, pillX, pillY, pillWidth, 19));
             paint.rect(pillX, pillY, pillWidth, 19, 6, KeysKit.at(kit.accent, 0.2f + 0.2f * lit));
             float badge = KeysKit.badge(paint, pillX + 4, pillY + 3.5f, keyName(code), kit.accent, kit.white, 1);
-            DockRows.middleMedium(paint, KeysKit.SMALL, name(boundTo(code)), pillX + 4 + badge + 4.5f, pillY + 9.5f,
+            DockRows.middleMedium(paint, KeysKit.SMALL, recentName(code), pillX + 4 + badge + 4.5f, pillY + 9.5f,
                 kit.white);
             right = pillX - 4;
         }
@@ -554,13 +595,7 @@ public final class KeysScreen extends BrandedMenuScreen {
     }
 
     private int boundCount() {
-        int count = 0;
-        for (Feature feature : features) {
-            if (catalog.bind(feature.id()) != KeyBindSetting.UNBOUND) {
-                count++;
-            }
-        }
-        return count;
+        return rows.size();
     }
 
     private float allX() {
@@ -583,11 +618,8 @@ public final class KeysScreen extends BrandedMenuScreen {
         clip(x + 8, top, 116, LIST_VIEW);
         boolean inList = Row.inside(mx, my, x + 8, top, 112, LIST_VIEW);
         int index = 0;
-        for (Feature feature : features) {
-            int code = catalog.bind(feature.id());
-            if (code == KeyBindSetting.UNBOUND) {
-                continue;
-            }
+        for (Binding binding : rows) {
+            int code = binding.code();
             float rowY = top + index * ROW_STEP - scrolled;
             index++;
             if (rowY + ROW < top || rowY > top + LIST_VIEW) {
@@ -596,7 +628,7 @@ public final class KeysScreen extends BrandedMenuScreen {
             if (inList && Row.inside(mx, my, x + 8, rowY, 112, ROW)) {
                 point();
             }
-            drawBindRow(feature, code, x + 8, rowY);
+            drawBindRow(binding, code, x + 8, rowY);
         }
         paint.graphics().disableScissor();
         if (max > 0) {
@@ -611,7 +643,7 @@ public final class KeysScreen extends BrandedMenuScreen {
         }
     }
 
-    private void drawBindRow(Feature feature, int code, float x, float y) {
+    private void drawBindRow(Binding feature, int code, float x, float y) {
         paint.rect(x, y, 112, ROW, 4, kit.key);
         String keyName = keyName(code);
         float badgeWidth = KeysKit.badgeWidth(paint, keyName);
@@ -870,11 +902,8 @@ public final class KeysScreen extends BrandedMenuScreen {
             return false;
         }
         int index = 0;
-        for (Feature feature : features) {
-            int code = catalog.bind(feature.id());
-            if (code == KeyBindSetting.UNBOUND) {
-                continue;
-            }
+        for (Binding binding : rows) {
+            int code = binding.code();
             float rowY = top + index * ROW_STEP - scrolled;
             index++;
             if (Row.inside(x, y, left + 8, rowY, 112, ROW)) {

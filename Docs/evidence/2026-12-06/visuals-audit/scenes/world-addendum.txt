@@ -1,0 +1,15 @@
+0 command tp @s 2480.5 -60 2610.5 0 0
+2 command gamemode creative @s
+4 command summon minecraft:arrow ~ ~1 ~4 {NoGravity:1b,Motion:[0d,0d,0d],CustomName:{text:"QA named arrow"},pickup:1b}
+20 set arrownametag.enabled=true
+28 label Arrow Nametag named stationary arrow
+95 set arrownametag.enabled=false
+95 command kill @e[type=minecraft:arrow,distance=..12]
+105 set itemradius.enabled=true
+105 look 30
+106 command item replace entity @s weapon.mainhand with minecraft:ender_eye[minecraft:custom_name={text:"Дезориентация"}]
+112 label Item Radius DISORIENT
+168 command item replace entity @s weapon.mainhand with minecraft:sugar[minecraft:custom_name={text:"Явка"}]
+174 label Item Radius REVEAL
+230 command item replace entity @s weapon.mainhand with minecraft:fire_charge[minecraft:custom_name={text:"Сфера"}]
+236 label Item Radius FIRE_CHARGE

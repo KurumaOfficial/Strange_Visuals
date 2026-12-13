@@ -85,7 +85,8 @@ final class Style5BlockOutline {
         int first = palette == Palette.AURORA ? theme.accent(18) : palette.first;
         int middle = palette == Palette.AURORA ? theme.accent(162) : palette.middle;
         int last = palette == Palette.AURORA ? theme.accent(306) : palette.last;
-        float phase = (float) ((System.nanoTime() - START) / 4_000_000_000.0);
+        // the reference's one unit per four seconds times the shader speed, for the plain colours as well (ADR-0499)
+        float phase = (float) ((System.nanoTime() - START) / 4_000_000_000.0) * shaderSpeed;
         PoseStack.Pose pose = context.pose().last();
         if (fillAlpha > 0) {
             if (shaderFill) {

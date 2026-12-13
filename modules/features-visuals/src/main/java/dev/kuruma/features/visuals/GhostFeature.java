@@ -42,7 +42,8 @@ public final class GhostFeature extends Feature implements WorldRender.Listener 
     public enum Mode { BOXES, PLAYER }
 
     private final IntSetting trail = settings().integer("trail", 1, 1, 10);
-    private final IntSetting time = settings().integer("time", 950, 300, 5000);
+    // the reference's 300-3000 ms (ADR-0501)
+    private final IntSetting time = settings().integer("time", 950, 300, 3000);
     private final EnumSetting<Mode> mode = settings().enumValue("mode", Mode.class, Mode.BOXES);
     private final BooleanSetting shaderFill = settings().when(() -> mode.value() == Mode.BOXES).bool("shaderfill", false);
     private final EnumSetting<Style2ShaderTheme> shaderTheme = settings()

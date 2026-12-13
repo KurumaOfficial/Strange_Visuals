@@ -171,6 +171,11 @@ public final class OrbitSpheresFeature extends Feature implements WorldRender.Li
         int limit = trailLength.get();
         int count = OrbitSpheres.count(shown);
         int[] colors = {first.get(), second.get(), third.get()};
+        // A trail left from before the effect was switched off, or from a sphere no longer shown, would come back as
+        // stray dots where the sphere once was (ADR-0500).
+        for (int i = trailing ? count : 0; i < trails.size(); i++) {
+            trails.get(i).clear();
+        }
         VertexConsumer balls = context.buffers().getBuffer(WorldPipelines.TRIANGLES);
         for (int i = 0; i < count; i++) {
             double[] where = spots[i];
