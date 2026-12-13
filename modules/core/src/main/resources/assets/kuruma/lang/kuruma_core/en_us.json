@@ -1,4 +1,7 @@
 {
+  "connection.risk.title": "Strange Visuals • Risk of a ban",
+  "connection.risk.body": "We could not confirm that FunTime or HolyWorld allow this version of Strange Visuals. Using it on these or other servers may result in a ban.\n\nCheck the server rules. If you continue, you play at your own risk.",
+  "connection.risk.join": "Join anyway",
   "client.name.alternate": "Strange",
   "cosmetics.title": "Cosmetics",
   "cosmetics.category.hats": "Hats",

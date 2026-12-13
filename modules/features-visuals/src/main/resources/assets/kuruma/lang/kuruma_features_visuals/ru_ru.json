@@ -1,4 +1,12 @@
 {
+  "setting.targetrender.overridecolor.name": "Свой цвет",
+  "setting.targetrender.overridecolor.desc": "Задаёт основной цвет для всех вариантов. Выключите, чтобы вернуть цвета выбранного варианта.",
+  "setting.targetrender.maincolor.name": "Основной цвет",
+  "setting.targetrender.maincolor.desc": "Цвет цели. Эффекты при получении урона сохраняются.",
+  "setting.hitboxes.overridecolor.name": "Свой цвет",
+  "setting.hitboxes.overridecolor.desc": "Задаёт основной цвет для всех вариантов. Выключите, чтобы вернуть цвета выбранного варианта.",
+  "setting.hitboxes.maincolor.name": "Основной цвет",
+  "setting.hitboxes.maincolor.desc": "Цвет хитбоксов. Подсветка друзей и урона сохраняется.",
   "cosmetics.category.pets": "Питомцы",
   "feature.parrot.name": "Попугай на плече",
   "feature.parrot.desc": "Посадить декоративного попугая на плечо",

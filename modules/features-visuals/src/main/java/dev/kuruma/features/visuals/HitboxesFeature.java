@@ -54,6 +54,7 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
     public enum OutlineMode { NORMAL, CORNERS }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
+    private final VisualTint tint = new VisualTint(settings());
     private final java.util.function.BooleanSupplier style1 = () -> variant.value() == Variant.STYLE1;
     private final java.util.function.BooleanSupplier style2 = () -> variant.value() == Variant.STYLE2;
     private final GroupSetting renderGroup = settings().when(style1).group("render");
@@ -218,20 +219,22 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         if (style2.getAsBoolean()) {
             boolean limited = dev.kuruma.api.client.OverrideSlots.EffectLimits.of(overrides).limitEntityEsp();
             style2Boxes.render(context, new Style2Boxes.Look(style2Mode.value(), targets.contains(Style2Boxes.Targets.PLAYERS),
-                targets.contains(Style2Boxes.Targets.MOBS), style.value(), shaderTheme.value(), shaderFill.get(),
-                friendShader.get() ? friendTheme.value() : null, style2Color.get(), hitColorize.get(), hitColor.get(), range.get(),
+                targets.contains(Style2Boxes.Targets.MOBS), tint.active() ? Style2Boxes.Style.DEFAULT : style.value(),
+                shaderTheme.value(), shaderFill.get(),
+                friendShader.get() ? friendTheme.value() : null, tint.apply(style2Color.get()),
+                hitColorize.get(), hitColor.get(), range.get(),
                 glowSize.get(), limited), friends::isFriend);
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
         if (variant.value() == Variant.STYLE7) {
-            style7Boxes.render(context, theme);
+            style7Boxes.render(context, theme, tint);
             return;
         }
         boolean debug = debugEnabled(minecraft);
         if (variant.value() == Variant.STYLE4) {
             if ((debug || playerMarkers.active()) && !minecraft.showOnlyReducedInfo()) {
-                style4Boxes.render(minecraft, context, friends, style4Player.get(), style4Friend.get(),
+                style4Boxes.render(minecraft, context, friends, tint.apply(style4Player.get()), style4Friend.get(),
                     style4HoverColor.get(), style4ImpactColor.get(), style4Duration.get(), style4Fade.get() / 100f,
                     debug, playerMarkers);
             }
@@ -247,7 +250,7 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
         Entity cameraEntity = minecraft.getCameraEntity();
         boolean custom = colorMode.value() == ColorMode.CUSTOM;
-        int base = (custom ? color.value() : theme.accent()) | 0xFF000000;
+        int base = tint.apply(custom ? color.value() : theme.accent()) | 0xFF000000;
         int friend = (custom ? friendColor.value() : theme.palette().friend()) | 0xFF000000;
         boolean outline = mode.value() != Mode.FILL;
         boolean fill = mode.value() != Mode.OUTLINE;
@@ -295,7 +298,7 @@ public final class HitboxesFeature extends Feature implements WorldRender.Listen
         }
         boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
         Entity cameraEntity = minecraft.getCameraEntity();
-        int rgb = (style6ClientColor.get() ? theme.accent() : style6Color.get()) & 0xFFFFFF;
+        int rgb = tint.apply(style6ClientColor.get() ? theme.accent() : style6Color.get()) & 0xFFFFFF;
         int line = 0xFF000000 | rgb;
         boolean corners = style6Mode.value() == OutlineMode.CORNERS;
         float stroke = CornerHitboxes.cornerStroke(style6Corner.get());

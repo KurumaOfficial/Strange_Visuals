@@ -174,7 +174,7 @@ final class Style7Boxes {
         return next;
     }
 
-    void render(WorldRender.Context context, ClientTheme theme) {
+    void render(WorldRender.Context context, ClientTheme theme, VisualTint tint) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null) {
             return;
@@ -189,7 +189,7 @@ final class Style7Boxes {
         boolean players = onlyPlayers.get();
         Vec3 camera = context.camera();
         float partial = context.partialTick();
-        int base = clientColor.get() ? theme.accent() | 0xFF000000 : color.get();
+        int base = tint.apply(clientColor.get() ? theme.accent() | 0xFF000000 : color.get());
         boolean hurtEffect = damageEffect.get();
         long now = System.currentTimeMillis();
         shown.clear();

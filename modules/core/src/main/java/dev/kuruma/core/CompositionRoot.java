@@ -21,6 +21,7 @@ import dev.kuruma.api.client.LatePasses;
 import dev.kuruma.api.client.InventoryOverlays;
 import dev.kuruma.api.client.Jumps;
 import dev.kuruma.api.client.HudOverlays;
+import dev.kuruma.api.client.CommandBinds;
 import dev.kuruma.api.client.KeyPresses;
 import dev.kuruma.api.client.MenuService;
 import dev.kuruma.api.client.Notifications;
@@ -76,6 +77,7 @@ import dev.kuruma.core.config.FeatureDefaults;
 import dev.kuruma.core.client.FriendList;
 import dev.kuruma.core.client.HandPassDispatcher;
 import dev.kuruma.core.client.LatePassDispatcher;
+import dev.kuruma.core.client.CommandBindsImpl;
 import dev.kuruma.core.client.InputDispatcher;
 import dev.kuruma.core.client.InventoryOverlayDispatcher;
 import dev.kuruma.core.client.JumpDispatcher;
@@ -199,6 +201,22 @@ public final class CompositionRoot {
             InputDispatcher input = new InputDispatcher(services);
             services.register(ClientInput.class, input);
             services.register(KeyPresses.class, input);
+            CommandBindsImpl drafts = new CommandBindsImpl(text -> {
+                Minecraft client = Minecraft.getInstance();
+                if (client.screen != null || client.player == null || client.level == null) {
+                    return false;
+                }
+                // Let the character event for the trigger key finish before focusing chat.
+                client.schedule(() -> {
+                    if (client.screen == null && client.player != null && client.level != null) {
+                        client.setScreen(new net.minecraft.client.gui.screens.ChatScreen(text, false));
+                    }
+                });
+                return true;
+            });
+            services.register(CommandBinds.class, drafts);
+            input.addListener(drafts::pressed);
+            config.addSection(drafts);
             ChatDispatcher chatMessages = new ChatDispatcher();
             services.register(ChatMessages.class, chatMessages);
             AtomicReference<GuiThemeContext> overlayContext = new AtomicReference<>();

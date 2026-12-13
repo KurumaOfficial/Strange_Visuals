@@ -85,12 +85,38 @@ public final class ConfigProfilesImpl implements ConfigProfiles, ConfigSection {
         }
         String stored = find(active);
         if (stored == null) {
+            // An unreadable or newer file must never become the destination of autosave.
+            if (Files.exists(file(active))) {
+                active = unusedName("recovered");
+                config.requestSave();
+            }
             names.add(active);
-            saveAsync(active, config.featuresSnapshot());
+            if (!config.isReadOnly()) {
+                saveAsync(active, config.featuresSnapshot());
+            }
         } else {
             active = stored;
+            if (!config.isReadOnly()) {
+                JsonObject sections = profileFeatures(active);
+                if (sections != null && config.preferProfile(file(active), sections)) {
+                    apply(sections);
+                    config.requestSave();
+                }
+            }
+        }
+        if (!config.isReadOnly()) {
+            LegacyProfiles.scan(config.directory(), features, this::importProfile);
         }
         sort();
+    }
+
+    private void importProfile(LegacyProfiles.Imported profile) {
+        String safe = profile.name().replaceAll("[^\\p{L}\\p{N}_-]+", "_");
+        String base = "P-" + safe;
+        String name = unusedName(base.substring(0, Math.min(base.length(), MAX_NAME)));
+        names.add(name);
+        saveAsync(name, profile.sections(), null, profile.receipt());
+        LOGGER.info("Imported profile '{}' with {} matching features", name, profile.sections().size());
     }
 
     @Override
@@ -115,7 +141,7 @@ public final class ConfigProfilesImpl implements ConfigProfiles, ConfigSection {
 
     @Override
     public boolean create(String name) {
-        if (!valid(name) || exists(name)) {
+        if (config.isReadOnly() || !valid(name) || exists(name) || Files.exists(file(name))) {
             return false;
         }
         // The active profile is the live settings: it keeps them, and the new one starts from them.
@@ -130,6 +156,9 @@ public final class ConfigProfilesImpl implements ConfigProfiles, ConfigSection {
 
     @Override
     public boolean load(String name) {
+        if (config.isReadOnly()) {
+            return false;
+        }
         String target = find(name);
         if (target == null) {
             return false;
@@ -142,6 +171,12 @@ public final class ConfigProfilesImpl implements ConfigProfiles, ConfigSection {
             return false;
         }
         saveAsync(active, config.featuresSnapshot());
+        apply(sections);
+        setActive(target);
+        return true;
+    }
+
+    private void apply(JsonObject sections) {
         // One quiet change for the whole profile, not a notice for every feature it turns on or off.
         QuietToggles.run(() -> {
             for (Feature feature : features.all()) {
@@ -150,12 +185,13 @@ public final class ConfigProfilesImpl implements ConfigProfiles, ConfigSection {
                 }
             }
         });
-        setActive(target);
-        return true;
     }
 
     @Override
     public boolean delete(String name) {
+        if (config.isReadOnly()) {
+            return false;
+        }
         String target = find(name);
         if (target == null || names.size() <= 1) {
             return false;
@@ -176,6 +212,9 @@ public final class ConfigProfilesImpl implements ConfigProfiles, ConfigSection {
 
     @Override
     public boolean rename(String from, String to) {
+        if (config.isReadOnly() || (valid(to) && !to.equalsIgnoreCase(from) && Files.isRegularFile(file(to)))) {
+            return false;
+        }
         String source = find(from);
         if (source == null || !valid(to)) {
             return false;
@@ -261,11 +300,22 @@ public final class ConfigProfilesImpl implements ConfigProfiles, ConfigSection {
     }
 
     private void saveAsync(String name, JsonObject sections, Path oldFile) {
+        saveAsync(name, sections, oldFile, null);
+    }
+
+    private void saveAsync(String name, JsonObject sections, Path oldFile, Path receipt) {
         Path target = file(name);
         pendingWrites.put(target, sections);
         io.execute(() -> {
             if (save(name, sections)) {
                 pendingWrites.computeIfPresent(target, (path, latest) -> latest == sections ? null : latest);
+                if (receipt != null) {
+                    try {
+                        AtomicFiles.write(receipt, name);
+                    } catch (IOException e) {
+                        LOGGER.warn("Could not record import of {}", name, e);
+                    }
+                }
                 if (oldFile != null && !oldFile.equals(target)) {
                     deleteFile(oldFile);
                 }
@@ -314,9 +364,20 @@ public final class ConfigProfilesImpl implements ConfigProfiles, ConfigSection {
                 return null;
             }
             // Older profiles also receive defaults for keys that did not exist when they were saved.
-            if (root.get(ConfigService.KEY_SCHEMA_VERSION) instanceof JsonPrimitive version && version.isNumber()
-                && version.getAsInt() < ConfigService.SCHEMA_VERSION) {
-                ConfigMigration.upgradeProfile(root, version.getAsInt());
+            if (!(root.get(ConfigService.KEY_FEATURES) instanceof JsonObject)) {
+                return null;
+            }
+            if (root.has(ConfigService.KEY_SCHEMA_VERSION)) {
+                if (!(root.get(ConfigService.KEY_SCHEMA_VERSION) instanceof JsonPrimitive version) || !version.isNumber()) {
+                    return null;
+                }
+                int schema = version.getAsBigDecimal().intValueExact();
+                if (schema < 0 || schema > ConfigService.SCHEMA_VERSION) {
+                    return null;
+                }
+                if (schema < ConfigService.SCHEMA_VERSION) {
+                    ConfigMigration.upgradeProfile(root, schema);
+                }
             }
             return root;
         } catch (IOException | RuntimeException e) {
@@ -353,6 +414,15 @@ public final class ConfigProfilesImpl implements ConfigProfiles, ConfigSection {
             }
         }
         return null;
+    }
+
+    private String unusedName(String base) {
+        String candidate = base;
+        for (int n = 2; exists(candidate) || Files.exists(file(candidate)); n++) {
+            String suffix = "-" + n;
+            candidate = base.substring(0, Math.min(base.length(), MAX_NAME - suffix.length())) + suffix;
+        }
+        return candidate;
     }
 
     private void sort() {

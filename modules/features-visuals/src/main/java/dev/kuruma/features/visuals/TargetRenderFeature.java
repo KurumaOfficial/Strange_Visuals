@@ -65,6 +65,7 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
     public enum Variant { STYLE1, STYLE2, STYLE4, RIG, STYLE7, STYLE6, STYLE5 }
 
     private final EnumSetting<Variant> variant = settings().enumValue("variant", Variant.class, Variant.STYLE1);
+    private final VisualTint tint = new VisualTint(settings());
     private final java.util.function.BooleanSupplier style1 = () -> variant.value() == Variant.STYLE1;
     private final java.util.function.BooleanSupplier style2 = () -> variant.value() == Variant.STYLE2;
     private final GroupSetting colors = settings().when(style1).group("colors");
@@ -338,7 +339,7 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
 
         @Override
         public int argb() {
-            return style7ClientColor.get() ? theme.accent() : style7Color.get();
+            return tint.apply(style7ClientColor.get() ? theme.accent() : style7Color.get());
         }
 
         @Override
@@ -397,7 +398,7 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
 
     private Style5TargetEsp.Look style5Look() {
         return new Style5TargetEsp.Look(style5Mode.value(), style5Npcs.get(), style5Size.get(), style5Speed.get(),
-            style5Crystals.get(), theme.accent());
+            style5Crystals.get(), tint.apply(theme.accent()));
     }
 
     private boolean custom() {
@@ -614,8 +615,8 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
             }
         } else if (style4()) {
             if (player != null && minecraft.screen == null) {
-                int base = rainbow.get() ? java.awt.Color.HSBtoRGB((frameNow % 3000L) / 3000f, 0.8f, 1f)
-                    : style4Color.get() | 0xFF000000;
+                int base = tint.apply(rainbow.get() ? java.awt.Color.HSBtoRGB((frameNow % 3000L) / 3000f, 0.8f, 1f)
+                    : style4Color.get()) | 0xFF000000;
                 style4Esp.render(context, minecraft.gameRenderer.getMainCamera(), player, style4Texture.value(),
                     base, hitFlash.get() ? hitColor.get() : base, (int) hitDuration.get(), fadeStart.get() / 100f, frameNow,
                     allowed);
@@ -647,7 +648,7 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
     }
 
     private TargetRig.Look rigLook() {
-        int color = rigColor.get();
+        int color = tint.apply(rigColor.get());
         return new TargetRig.Look(rigStyle.value(), rigReact.get(), color, (color >>> 24) / 255.0f,
             rigSize.get(), rigHold.get(), rigSpeed.get());
     }
@@ -655,12 +656,12 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
     private Style2TargetEsp.Look style2Look() {
         return new Style2TargetEsp.Look(style2Mode.value(), style2GhostMode.value(), style2CubeMode.value(),
             imageSize.get(), cubeSize.get(), cubeCount.get(), risingSize.get(), spawnRate.get(), style2GhostCount.get(),
-            ghostRadius.get(), ghostSpeed.get(), ghostPath.get(), style2Color.get(),
-            shaderColors.get() ? shaderTheme.value() : null);
+            ghostRadius.get(), ghostSpeed.get(), ghostPath.get(), tint.apply(style2Color.get()),
+            !tint.active() && shaderColors.get() ? shaderTheme.value() : null);
     }
 
     private Style6TargetEsp.Look style6Look() {
-        int base = style6ClientColor.get() ? theme.accent() : style6Color.get();
+        int base = tint.apply(style6ClientColor.get() ? theme.accent() : style6Color.get());
         return new Style6TargetEsp.Look(style6Mode.value(), style6GhostSpeed.get(), style6GhostSize.get(),
             style6GhostCount.get(), style6CircleSpeed.get(), style6SquareSpeed.get(), style6SquareSize.get(),
             style6Shape.value(), style6OrbitSpeed.get(), style6OrbitCount.get(), style6OrbitLayers.get(),
@@ -696,6 +697,9 @@ public final class TargetRenderFeature extends Feature implements WorldRender.Li
 
     @Override
     public int[] palette() {
+        if (tint.active()) {
+            return new int[] {tint.apply(theme.accent())};
+        }
         if (!custom()) {
             return null;
         }

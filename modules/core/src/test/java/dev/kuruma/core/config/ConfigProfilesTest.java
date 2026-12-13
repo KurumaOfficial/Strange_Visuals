@@ -86,6 +86,116 @@ class ConfigProfilesTest {
     }
 
     @Test
+    void restoredDefaultIsReadBeforeTheFirstAutosave() throws IOException {
+        writeProfile("default", ConfigService.SCHEMA_VERSION, """
+            {"probe":{"enabled":true,"settings":{"level":1.75}}}
+            """);
+        Session session = start();
+        assertEquals(1.75f, session.probe.level.get());
+        assertTrue(session.features.isEnabled("probe"));
+        session.flush(clock);
+        assertEquals(1.75f, start().probe.level.get());
+    }
+
+    @Test
+    void newestActiveDocumentWinsAfterInterruptedSaveOrManualRestore() throws IOException {
+        Session first = start();
+        first.probe.level.set(0.5f);
+        first.flush(clock);
+        Path profile = directory.resolve("profiles/default.json");
+        writeProfile("default", ConfigService.SCHEMA_VERSION, """
+            {"probe":{"settings":{"level":1.5}}}
+            """);
+        Files.setLastModifiedTime(profile, java.nio.file.attribute.FileTime.fromMillis(1));
+        assertEquals(0.5f, start().probe.level.get());
+        Files.setLastModifiedTime(directory.resolve("client.json"), java.nio.file.attribute.FileTime.fromMillis(0));
+        assertEquals(1.5f, start().probe.level.get());
+    }
+
+    @Test
+    void aNewerOrCorruptFileIsNeverAnAutosaveDestination() throws IOException {
+        writeProfile("default", ConfigService.SCHEMA_VERSION + 1, "{}");
+        Path future = directory.resolve("profiles/default.json");
+        String original = Files.readString(future);
+        Path broken = Files.writeString(directory.resolve("profiles/broken.json"), "{");
+        Session session = start();
+        assertEquals("recovered", session.profiles.active());
+        assertFalse(session.profiles.create("Broken"));
+        assertFalse(session.profiles.rename("recovered", "default"));
+        session.flush(clock);
+        assertEquals(original, Files.readString(future));
+        assertEquals("{", Files.readString(broken));
+    }
+
+    @Test
+    void failedWriteDoesNotAdvanceTheProfileAndRetriesWithoutAnotherEdit() throws IOException {
+        Session session = start();
+        Path profile = directory.resolve("profiles/default.json");
+        String previous = Files.readString(profile);
+        Path blocked = Files.createDirectory(directory.resolve("client.json"));
+        session.probe.level.set(1.75f);
+        session.flush(clock);
+        assertEquals(previous, Files.readString(profile));
+        Files.delete(blocked);
+        session.flush(clock);
+        assertTrue(Files.isRegularFile(blocked));
+        assertEquals(1.75f, start().probe.level.get());
+    }
+
+    @Test
+    void wrappedExternalConfigBecomesAnIndependentProfileAndImportsOnlyOnce() throws IOException {
+        Path folder = Files.createDirectories(directory.resolve("imports"));
+        String original = """
+            {"name":"PvP","version":42,"data":{"version":1,"modules":{
+              "Hitbox Customizer":{"enabled":true,"key":72,"settings":{
+                "Цвет клиента":{"type":"boolean","value":false},
+                "Кастомный цвет":{"type":"color","hue":0,"saturation":1,"brightness":1},
+                "Длина углов":{"type":"number","value":0.75}}},
+              "Unrelated":{"enabled":true}},"keybindCommands":{"72":"/example"}}}
+            """;
+        Path file = Files.writeString(folder.resolve("pvp.json"), original);
+        ProfileFeature boxes = new ProfileFeature("hitboxes");
+        var client = boxes.controls().bool("style6clientcolor", true);
+        var color = boxes.controls().color("style6color", 0xFFFFFFFF);
+        var corner = boxes.controls().floating("style6cornerlength", 0.5f, 0.1f, 1.0f);
+        Session session = start(boxes);
+        assertEquals(List.of("default", "P-PvP"), session.profiles.names());
+        assertFalse(session.features.isEnabled("hitboxes"));
+        assertTrue(session.profiles.load("p-pvp"));
+        assertTrue(session.features.isEnabled("hitboxes"));
+        assertEquals(72, session.features.bind("hitboxes"));
+        assertFalse(client.get());
+        assertEquals(0xFFFF0000, color.get());
+        assertEquals(0.75f, corner.get());
+        assertTrue(session.profiles.load("default"));
+        assertEquals(0xFFFFFFFF, color.get());
+        assertTrue(session.profiles.delete("P-PvP"));
+        assertEquals(List.of("default"), start(boxes).profiles.names());
+        assertEquals(original, Files.readString(file));
+    }
+
+    private enum Trail { SOLID, ECHO, RIBBONS }
+
+    @Test
+    void exportedModesUseTheirSourceOrderAndBrokenSiblingsAreIgnored() throws IOException {
+        Path folder = Files.createDirectories(directory.resolve("imports"));
+        Files.writeString(folder.resolve("bad.json"), "{");
+        Files.writeString(folder.resolve("invalid.json"), """
+            {"version":"bad","modules":{"Trails":{"enabled":true}}}
+            """);
+        Files.writeString(folder.resolve("trail.json"), """
+            {"version":2,"modules":{"Trails":{"key":0,"settings":{"Тип следа":{"type":"mode","value":1}}}}}
+            """);
+        ProfileFeature trails = new ProfileFeature("trails");
+        var style = trails.controls().enumValue("style6trailtype", Trail.class, Trail.SOLID);
+        Session session = start(trails);
+        assertEquals(List.of("default", "P-trail"), session.profiles.names());
+        assertTrue(session.profiles.load("P-trail"));
+        assertEquals(Trail.RIBBONS, style.value());
+        assertEquals(KeyBindSetting.UNBOUND, session.features.bind("trails"));
+    }
+
+    @Test
     void firstStartHasTheDefaultProfile() {
         Session session = start();
         assertEquals(List.of("default"), session.profiles.names());
